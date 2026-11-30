@@ -1808,9 +1808,7 @@
 
       const { textX, bandTop, bandH, probe, textYDev, yScale } = layout;
       const wCss = canvas.clientWidth || LAYOUT_CSS_W;
-      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
       const xScale = wCss / canvas.width;
-      const yScale = hCss / canvas.height;
       const textXDev = textX / xScale;
       const segs = measureTitleInkSegments(probe, track, song, textXDev);
       const toCss = (xDev, wDev) => ({
