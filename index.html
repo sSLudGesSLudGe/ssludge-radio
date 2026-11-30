@@ -1429,20 +1429,18 @@
       return track.artists.map((a) => a.name.toUpperCase()).join(", ");
     }
 
-    function artistPlatformLineGap() {
-      return Math.round(fontSize * 0.14);
+    function artistPlatformLineStep(lineH) {
+      return lineH * 1.5;
     }
 
     function artistPlatformStackHeight(bctx) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
-      const gap = artistPlatformLineGap();
-      const n = ARTIST_PLATFORM_LABELS.length;
-      return gap + n * lineH + (n - 1) * gap;
+      return artistPlatformLineStep(lineH) * ARTIST_PLATFORM_LABELS.length;
     }
 
     function drawArtistPlatformStacks(bctx, regions, fillStyle) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
-      const gap = artistPlatformLineGap();
+      const step = artistPlatformLineStep(lineH);
       bctx.letterSpacing = TITLE_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
@@ -1451,10 +1449,10 @@
       applyVcrTextSoftness(bctx);
       regions.forEach((region) => {
         if (region.artistIndex == null || !isArtistExpanded(region.artistIndex)) return;
-        let y = region.baselineY + lineH + gap;
+        let y = region.baselineY;
         for (const label of ARTIST_PLATFORM_LABELS) {
+          y += step;
           bctx.fillText(label, region.x, y);
-          y += lineH + gap;
         }
       });
       clearVcrTextSoftness(bctx);
@@ -1483,13 +1481,13 @@
 
     function artistPlatformBaselines(region, bctx) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
-      const gap = artistPlatformLineGap();
+      const step = artistPlatformLineStep(lineH);
       const rows = [];
-      let y = region.baselineY + lineH + gap;
+      let y = region.baselineY;
       for (const label of ARTIST_PLATFORM_LABELS) {
+        y += step;
         const metrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
         rows.push({ label, baselineY: y, metrics });
-        y += lineH + gap;
       }
       return rows;
     }
@@ -1533,11 +1531,11 @@
       drawLabeledLine(bctx, label, x, baselineY, nameMetrics, fontSize, fillStyle, titlePanel);
       if (!isArtistExpanded(artistIndex)) return;
       const lineH = nameMetrics.height;
-      const gap = artistPlatformLineGap();
-      let y = baselineY + lineH + gap;
+      const step = artistPlatformLineStep(lineH);
+      let y = baselineY;
       for (const platformLabel of ARTIST_PLATFORM_LABELS) {
+        y += step;
         drawPlainTitleText(bctx, platformLabel, x, y, fillStyle);
-        y += lineH + gap;
       }
     }
 
