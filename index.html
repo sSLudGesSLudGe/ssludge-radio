@@ -1414,6 +1414,37 @@
       return track.artists.map((a) => a.name.toUpperCase()).join(", ");
     }
 
+    function artistPlatformLineGap() {
+      return Math.round(fontSize * 0.14);
+    }
+
+    function artistPlatformStackHeight(bctx) {
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const gap = artistPlatformLineGap();
+      const n = ARTIST_PLATFORM_LABELS.length;
+      return gap + n * lineH + (n - 1) * gap;
+    }
+
+    function drawArtistPlatformStacks(bctx, regions, fillStyle) {
+      if (!regions.length) return;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const gap = artistPlatformLineGap();
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = fontOf(fontSize);
+      bctx.fillStyle = fillStyle;
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      applyVcrTextSoftness(bctx);
+      regions.forEach((region) => {
+        let y = region.baselineY + lineH + gap;
+        for (const label of ARTIST_PLATFORM_LABELS) {
+          bctx.fillText(label, region.x, y);
+          y += lineH + gap;
+        }
+      });
+      clearVcrTextSoftness(bctx);
+    }
+
     function titleSegmentWidth(bctx, text) {
       if (!text) return 0;
       return muteTextMetrics(bctx, text, fontSize, TITLE_LETTER_SPACING).width;
@@ -1447,7 +1478,7 @@
       return { artists, gap, song };
     }
 
-    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
+    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle, drawPlatforms = true) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
@@ -1456,6 +1487,7 @@
       applyVcrTextSoftness(bctx);
 
       let x = textXDev;
+      const regions = [];
       track.artists.forEach((artist, index) => {
         if (index > 0) {
           const sep = ", ";
@@ -1463,10 +1495,20 @@
           x += titleSegmentWidth(bctx, sep);
         }
         const label = artist.name.toUpperCase();
-        bctx.fillText(label, x, textY);
-        x += titleSegmentWidth(bctx, label);
+        const nameX = x;
+        const nameW = titleSegmentWidth(bctx, label);
+        bctx.fillText(label, nameX, textY);
+        regions.push({
+          x: nameX,
+          baselineY: textY,
+          w: nameW,
+          href: artist.href,
+          name: artist.name
+        });
+        x += nameW;
       });
       clearVcrTextSoftness(bctx);
+      if (drawPlatforms) drawArtistPlatformStacks(bctx, regions, fillStyle);
     }
 
     function drawTitleInkSegments(bctx, track, songUpper, textXDev, textY, fillStyle) {
@@ -1494,16 +1536,18 @@
       const xScale = wCss / canvas.width;
       const yScale = hCss / canvas.height;
       const midYDev = canvas.height * 0.5;
+      const platformH = artistPlatformStackHeight(probe);
+      const layoutBlockH = block.blockH + platformH;
 
       let textXDev = (canvas.width - block.blockW) / 2 + block.inset.x;
       textXDev = Math.max(block.inset.x, Math.min(textXDev, canvas.width - block.blockW - block.inset.x));
       const textX = textXDev * xScale;
 
-      const textYDev = midYDev - block.blockH / 2 + block.inset.y + block.metrics.ascent;
+      const textYDev = midYDev - layoutBlockH / 2 + block.inset.y + block.metrics.ascent;
       const bandTop = (textYDev - block.metrics.ascent) * yScale;
       const bandH = block.metrics.height * yScale;
 
-      return { textX, bandTop, bandH, probe };
+      return { textX, bandTop, bandH, probe, platformH, layoutBlockH, block };
     }
 
     function charIndexToCanvasX(bctx, mobile, lines, artistLine, charIndex, canvasWidthDev) {
@@ -1524,21 +1568,9 @@
       return centeredLineX(bctx, lines[lines.length - 1] || "", canvasWidthDev);
     }
 
-    function layoutTitleLinksMobile(track) {
-      if (!titleLinksHost || !canvas) return;
-      titleLinksHost.innerHTML = "";
-
-      const song = track.song.toUpperCase();
+    function eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev) {
       const artistLine = artistLineUpper(track);
-      const probe = layers.white.getContext("2d");
-      const wDev = canvas.width;
-      const wCss = canvas.clientWidth || titleLayoutCssWidth();
-      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
-      const xScale = wCss / wDev;
-      const yScale = hCss / canvas.height;
-      const mobile = mobileTitleBlockMetrics(probe, artistLine, song, wDev);
-      const midYDev = canvas.height * 0.5;
-      const blockTopDev = midYDev - mobile.blockH / 2;
+      const regions = [];
       track.artists.forEach((artist, index) => {
         let charIndex = 0;
         for (let i = 0; i < index; i++) {
@@ -1576,28 +1608,55 @@
           cursor = lineEnd;
           if (li < mobile.artistLines.length - 1 && cursor < artistLine.length) cursor += 1;
         }
+        const baselineY = lineBaselineY(
+          blockTopDev,
+          mobile.inset,
+          mobile.lineMetrics,
+          lineIndex,
+          mobile.lineH,
+          mobile.lineGap
+        );
+        regions.push({
+          x: Math.min(xStartDev, xEndDev),
+          baselineY,
+          w: Math.max(Math.abs(xEndDev - xStartDev), 1),
+          href: artist.href,
+          name: artist.name
+        });
+      });
+      return regions;
+    }
+
+    function layoutTitleLinksMobile(track) {
+      if (!titleLinksHost || !canvas) return;
+      titleLinksHost.innerHTML = "";
+
+      const song = track.song.toUpperCase();
+      const artistLine = artistLineUpper(track);
+      const probe = layers.white.getContext("2d");
+      const wDev = canvas.width;
+      const wCss = canvas.clientWidth || titleLayoutCssWidth();
+      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
+      const xScale = wCss / wDev;
+      const yScale = hCss / canvas.height;
+      const mobile = mobileTitleBlockMetrics(probe, artistLine, song, wDev);
+      const midYDev = canvas.height * 0.5;
+      const blockTopDev = midYDev - mobile.blockH / 2;
+      const platExtraDev = mobile.platformH || 0;
+      eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
         const bandTop =
-          (lineBaselineY(
-            blockTopDev,
-            mobile.inset,
-            mobile.lineMetrics,
-            lineIndex,
-            mobile.lineH,
-            mobile.lineGap
-          ) -
-            mobile.lineMetrics.ascent) *
-          yScale;
-        const bandH = mobile.lineH * yScale;
-        const left = Math.min(xStartDev, xEndDev) * xScale;
-        const width = Math.max(Math.abs(xEndDev - xStartDev), 1) * xScale;
+          (region.baselineY - mobile.lineMetrics.ascent) * yScale;
+        const bandH = (mobile.lineH + platExtraDev) * yScale;
+        const left = region.x * xScale;
+        const width = Math.max(1, region.w * xScale);
         const a = document.createElement("a");
-        a.href = artist.href;
+        a.href = region.href;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.setAttribute("aria-label", `${artist.name} on Instagram`);
+        a.setAttribute("aria-label", `${region.name} — Bc, Ig, SC`);
         a.style.left = `${left}px`;
         a.style.top = `${bandTop}px`;
-        a.style.width = `${Math.max(1, width)}px`;
+        a.style.width = `${width}px`;
         a.style.height = `${bandH}px`;
         titleLinksHost.appendChild(a);
       });
@@ -1636,9 +1695,12 @@
 
       const { textX, bandTop, bandH, probe } = layout;
       const wCss = canvas.clientWidth || LAYOUT_CSS_W;
+      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
       const xScale = wCss / canvas.width;
+      const yScale = hCss / canvas.height;
       const textXDev = textX / xScale;
       const segs = measureTitleInkSegments(probe, track, song, textXDev);
+      const platExtraCss = artistPlatformStackHeight(probe) * yScale;
 
       const toCss = (xDev, wDev) => ({
         left: xDev * xScale,
@@ -1666,11 +1728,11 @@
         a.href = seg.href;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.setAttribute("aria-label", `${seg.name} on Instagram`);
+        a.setAttribute("aria-label", `${seg.name} — Bc, Ig, SC`);
         a.style.left = `${box.left}px`;
         a.style.top = `${bandTop}px`;
         a.style.width = `${Math.max(1, box.width)}px`;
-        a.style.height = `${bandH}px`;
+        a.style.height = `${bandH + platExtraCss}px`;
         titleLinksHost.appendChild(a);
       });
     }
@@ -2212,6 +2274,7 @@
 
     const titleFont = '"IBM Plex Mono", monospace';
     const TITLE_LETTER_SPACING = "0.11em";
+    const ARTIST_PLATFORM_LABELS = ["Bc", "Ig", "SC"];
     const HUD_LETTER_SPACING = "0.09em";
     let fontSize = 16;
     let hudFontSize = 12;
@@ -3130,9 +3193,11 @@
       }
       const blockW = inset.x * 2 + contentW;
       const wrappedLineCount = Math.max(0, artistLines.length + songLines.length - 2);
+      const platformH = artistLines.length > 0 ? artistPlatformStackHeight(bctx) : 0;
       const blockH =
         inset.y * 2 +
         artistLines.length * lineH +
+        platformH +
         (artistLines.length > 0 && songLines.length > 0 ? blockGap : 0) +
         songLines.length * lineH +
         wrappedLineCount * lineGap;
@@ -3144,6 +3209,7 @@
         blockGap,
         blockW,
         blockH,
+        platformH,
         inset,
         lineMetrics,
         contentW
@@ -3207,7 +3273,7 @@
           } else {
             const line = titleLineText(artist, song);
             const { blockH } = titleLineMetrics(probe, line, size);
-            tallest = Math.max(tallest, blockH);
+            tallest = Math.max(tallest, blockH + artistPlatformStackHeight(probe));
           }
         }
       }
@@ -3303,7 +3369,8 @@
       const afterArtists =
         artistStartY +
         mobile.artistLines.length * mobile.lineH +
-        Math.max(0, mobile.artistLines.length - 1) * mobile.lineGap;
+        Math.max(0, mobile.artistLines.length - 1) * mobile.lineGap +
+        (mobile.platformH || 0);
       if (mobile.artistLines.length > 0 && mobile.songLines.length > 0) {
         return afterArtists + mobile.blockGap;
       }
@@ -3316,9 +3383,7 @@
 
       const cssW = titleLayoutCssWidth();
       const probe = layers.white.getContext("2d");
-      const cssH = useWrappedTitleLayout()
-        ? titleLayoutCssHeight(probe, cssW)
-        : LAYOUT_TITLE_H;
+      const cssH = titleLayoutCssHeight(probe, cssW);
 
       fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
@@ -3371,6 +3436,10 @@
           drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle);
         } else if (mobile.artistLines.length > 0) {
           drawWrappedTitleLines(bctx, mobile.artistLines, w, artistStartY, fillStyle);
+          if (track) {
+            const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
+            drawArtistPlatformStacks(bctx, regions, fillStyle);
+          }
         }
 
         drawWrappedTitleLines(
@@ -3385,9 +3454,11 @@
 
       const block = titleLineMetrics(bctx, titleDisplayText);
       if (!block) return;
+      const platformH = track ? artistPlatformStackHeight(bctx) : 0;
+      const layoutBlockH = block.blockH + platformH;
       let textX = (w - block.blockW) / 2 + block.inset.x;
       textX = Math.max(block.inset.x, Math.min(textX, w - block.blockW - block.inset.x));
-      const blockTop = midY - block.blockH / 2;
+      const blockTop = midY - layoutBlockH / 2;
       const textY = blockTop + block.inset.y + block.metrics.ascent;
 
       if (track) {
@@ -3396,7 +3467,7 @@
           textX - block.inset.x,
           blockTop,
           block.blockW,
-          block.blockH,
+          layoutBlockH,
           titlePanel
         );
         drawTitleInkSegments(bctx, track, songText, textX, textY, fillStyle);
