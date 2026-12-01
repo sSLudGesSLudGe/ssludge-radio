@@ -1500,10 +1500,10 @@
         return ARTIST_PLATFORM_ORDER.filter((id) => {
           const href = artist.links[id];
           return typeof href === "string" && href.trim().length > 0;
-        }).map((id) => ({ id, label: id, href: artist.links[id].trim() }));
+        }).map((id) => ({ id, label: artistPlatformLabel(id), href: artist.links[id].trim() }));
       }
       if (artist.href) {
-        return [{ id: "IG", label: "IG", href: artist.href }];
+        return [{ id: "IG", label: artistPlatformLabel("IG"), href: artist.href }];
       }
       return [];
     }
@@ -2529,6 +2529,23 @@
     const titleFont = '"IBM Plex Mono", monospace';
     const TITLE_LETTER_SPACING = "0.11em";
     const ARTIST_PLATFORM_ORDER = ["AM", "AP", "BC", "BP", "DC", "FB", "IG", "RA", "SC", "SP", "X"];
+    const ARTIST_PLATFORM_LABELS = {
+      AM: "AMAZON",
+      AP: "APPLE",
+      BC: "BANDCAMP",
+      BP: "BEATPORT",
+      DC: "DISCOGS",
+      FB: "FACEBOOK",
+      IG: "INSTAGRAM",
+      RA: "RESIDENT ADVISOR",
+      SC: "SOUNDCLOUD",
+      SP: "SPOTIFY",
+      X: "X"
+    };
+
+    function artistPlatformLabel(id) {
+      return ARTIST_PLATFORM_LABELS[id] || id;
+    }
     const HUD_LETTER_SPACING = "0.09em";
     let fontSize = 16;
     let hudFontSize = 12;
