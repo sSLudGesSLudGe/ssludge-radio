@@ -1406,7 +1406,7 @@
         if (region.artistIndex == null || !isArtistExpanded(region.artistIndex)) return;
         let y = region.baselineY;
         for (const label of ARTIST_PLATFORM_LABELS) {
-          y += step;
+          y -= step;
           bctx.fillText(label, region.x, y);
         }
       });
@@ -1429,6 +1429,11 @@
       );
     }
 
+    function titleContentTopPad(bctx, track) {
+      if (!track || !trackHasExpandedArtist(track)) return 0;
+      return artistPlatformStackHeight(bctx);
+    }
+
     function trackHasExpandedArtist(track) {
       if (!track) return false;
       return track.artists.some((_, i) => isArtistExpanded(i));
@@ -1440,7 +1445,7 @@
       const rows = [];
       let y = region.baselineY;
       for (const label of ARTIST_PLATFORM_LABELS) {
-        y += step;
+        y -= step;
         const metrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
         rows.push({ label, baselineY: y, metrics });
       }
@@ -1489,7 +1494,7 @@
       const step = artistPlatformLineStep(lineH);
       let y = baselineY;
       for (const platformLabel of ARTIST_PLATFORM_LABELS) {
-        y += step;
+        y -= step;
         drawPlainTitleText(bctx, platformLabel, x, y, fillStyle);
       }
     }
@@ -1590,7 +1595,9 @@
       textXDev = Math.max(block.inset.x, Math.min(textXDev, canvas.width - block.blockW - block.inset.x));
       const textX = textXDev * xScale;
 
-      const textYDev = midYDev - block.blockH / 2 + block.inset.y + block.metrics.ascent;
+      const topPad =
+        track && trackHasExpandedArtist(track) ? artistPlatformStackHeight(probe) : 0;
+      const textYDev = midYDev - block.blockH / 2 + block.inset.y + block.metrics.ascent + topPad;
       const bandTop = (textYDev - block.metrics.ascent) * yScale;
       const bandH = block.metrics.height * yScale;
 
@@ -1689,7 +1696,8 @@
       const yScale = hCss / canvas.height;
       const mobile = mobileTitleBlockMetrics(probe, artistLine, song, wDev, track);
       const midYDev = canvas.height * 0.5;
-      const blockTopDev = midYDev - (mobile.anchorBlockH || mobile.blockH) / 2;
+      const topPad = trackHasExpandedArtist(track) ? artistPlatformStackHeight(probe) : 0;
+      const blockTopDev = midYDev - (mobile.anchorBlockH || mobile.blockH) / 2 + topPad;
       eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
         const bandTop = (region.baselineY - mobile.lineMetrics.ascent) * yScale;
         const bandH = mobile.lineH * yScale;
@@ -3512,7 +3520,8 @@
       if (useWrappedTitleLayout()) {
         const mobile = mobileTitleBlockMetrics(bctx, artistText, songText, w, track);
         const anchorH = mobile.anchorBlockH || mobile.blockH;
-        const blockTop = midY - anchorH / 2;
+        const topPad = titleContentTopPad(bctx, track);
+        const blockTop = midY - anchorH / 2 + topPad;
         const blockLeft = (w - mobile.blockW) / 2;
         drawHudHighlight(bctx, blockLeft, blockTop, mobile.blockW, anchorH, titlePanel);
 
@@ -3542,7 +3551,8 @@
       if (!block) return;
       let textX = (w - block.blockW) / 2 + block.inset.x;
       textX = Math.max(block.inset.x, Math.min(textX, w - block.blockW - block.inset.x));
-      const blockTop = midY - block.blockH / 2;
+      const topPad = titleContentTopPad(bctx, track);
+      const blockTop = midY - block.blockH / 2 + topPad;
       const textY = blockTop + block.inset.y + block.metrics.ascent;
 
       if (track) {
