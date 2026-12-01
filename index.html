@@ -520,53 +520,99 @@
         tracks: [
           {
             endSec: 377,
-            artists: [{ name: "Phasmid", href: "https://www.instagram.com/__phasmid__/" }],
+            artists: [{
+              name: "Phasmid",
+              links: {
+                BC: "https://phasmidmusic.bandcamp.com/",
+                IG: "https://www.instagram.com/__phasmid__/",
+                RA: "https://ra.co/dj/phasmid",
+                SC: "https://soundcloud.com/phasmidmusic",
+                SP: "https://open.spotify.com/artist/22grf6P7h22LYi08PjdT67"
+              }
+            }],
             song: "Hadal Zone"
           },
           {
             endSec: 702,
-            artists: [{ name: "Aloka", href: "https://www.instagram.com/aloka_music" }],
+            artists: [{
+              name: "Aloka",
+              links: {
+                BC: "https://alokamusic.bandcamp.com/",
+                FB: "https://www.facebook.com/AlokaMusic",
+                IG: "https://www.instagram.com/aloka_music",
+                RA: "https://ra.co/dj/aloka",
+                SC: "https://soundcloud.com/alokamusic",
+                SP: "https://open.spotify.com/artist/4UbgpaTDik0SDhBQq5Ucmt"
+              }
+            }],
             song: "Convex"
           },
           {
             endSec: 943,
-            artists: [{ name: "Josef Tumari", href: "https://open.spotify.com/artist/5FEcPQzadwHaPcFXmwyE6X" }],
+            artists: [{
+              name: "Josef Tumari",
+              links: { SP: "https://open.spotify.com/artist/5FEcPQzadwHaPcFXmwyE6X" }
+            }],
             song: "IKKI"
           },
           {
             endSec: 1184,
             artists: [
-              { name: "Sharkey", href: "https://open.spotify.com/artist/4bXomDYpCESGt9XzbhdJCz" },
-              { name: "Club Designs", href: "https://open.spotify.com/artist/6U7IlYFG18hA6NOr094oIt" }
+              { name: "Sharkey", links: { SP: "https://open.spotify.com/artist/4bXomDYpCESGt9XzbhdJCz" } },
+              { name: "Club Designs", links: { SP: "https://open.spotify.com/artist/6U7IlYFG18hA6NOr094oIt" } }
             ],
             song: "Style Factory"
           },
           {
             endSec: 1527,
-            artists: [{ name: "Zakir", href: "https://open.spotify.com/artist/23AJwTrTnLHpOMUxNZP6Xv" }],
+            artists: [{
+              name: "Zakir",
+              links: { SP: "https://open.spotify.com/artist/23AJwTrTnLHpOMUxNZP6Xv" }
+            }],
             song: "Money Caster - (Short Version)"
           },
           {
             endSec: 1931,
             artists: [
-              { name: "Luca Lozano", href: "https://open.spotify.com/artist/57YTLw15CKLrwSJKUFN5ep" },
-              { name: "Mr. Ho", href: "https://open.spotify.com/artist/44LzZsFXgy7Ft4EsT3WlI8" }
+              { name: "Luca Lozano", links: { SP: "https://open.spotify.com/artist/57YTLw15CKLrwSJKUFN5ep" } },
+              { name: "Mr. Ho", links: { SP: "https://open.spotify.com/artist/44LzZsFXgy7Ft4EsT3WlI8" } }
             ],
             song: "This Beat"
           },
           {
             endSec: 2242,
-            artists: [{ name: "Donald Dust", href: "https://www.instagram.com/donald_dust" }],
+            artists: [{
+              name: "Donald Dust",
+              links: {
+                BC: "https://enterplanetdust.bandcamp.com/",
+                IG: "https://www.instagram.com/donald_dust",
+                RA: "https://ra.co/dj/donalddust",
+                SC: "https://soundcloud.com/enterplanetdust",
+                SP: "https://open.spotify.com/artist/5a0csEELRfkHHoaL6i9qnV"
+              }
+            }],
             song: "Max Out"
           },
           {
             endSec: 2559,
-            artists: [{ name: "Vsebe", href: "https://open.spotify.com/artist/4j2oJZypO8cUG6YJKXbYWI" }],
+            artists: [{
+              name: "Vsebe",
+              links: { SP: "https://open.spotify.com/artist/4j2oJZypO8cUG6YJKXbYWI" }
+            }],
             song: "Ne mogu"
           },
           {
             endSec: 2913,
-            artists: [{ name: "Meibe", href: "https://www.instagram.com/meiberecorded" }],
+            artists: [{
+              name: "Meibe",
+              links: {
+                BC: "https://meiberecorded.bandcamp.com/",
+                IG: "https://www.instagram.com/meiberecorded",
+                RA: "https://ra.co/dj/meibe",
+                SC: "https://soundcloud.com/meiberecorded",
+                SP: "https://open.spotify.com/artist/5w4Vif2eB7pKRGcQt4ABZB"
+              }
+            }],
             song: "Are we a moment or a lifetime?"
           }
         ]
@@ -1384,13 +1430,51 @@
       return track.artists.map((a) => a.name.toUpperCase()).join(", ");
     }
 
+
+    function artistPlatformEntries(artist) {
+      if (!artist) return [];
+      if (artist.links && typeof artist.links === "object") {
+        return ARTIST_PLATFORM_ORDER.filter((id) => artist.links[id]).map((id) => ({
+          id,
+          label: id,
+          href: artist.links[id]
+        }));
+      }
+      if (artist.href) {
+        return [{ id: "IG", label: "IG", href: artist.href }];
+      }
+      return [];
+    }
+
+    function appendArtistPlatformLinkRows(host, region, artist, probe, xScale, yScale) {
+      artistPlatformBaselines(region, probe, artist).forEach((row) => {
+        if (!row.href) return;
+        const top = (row.baselineY - row.metrics.ascent) * yScale;
+        const left = region.x * xScale;
+        const width = Math.max(row.metrics.width, region.w || row.metrics.width) * xScale;
+        const height = row.metrics.height * yScale;
+        const a = document.createElement("a");
+        a.href = row.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "title-platform-link";
+        a.setAttribute("aria-label", `${artist.name} on ${row.label}`);
+        a.style.left = `${left}px`;
+        a.style.top = `${top}px`;
+        a.style.width = `${width}px`;
+        a.style.height = `${height}px`;
+        titleLinksHost.appendChild(a);
+      });
+    }
+
     function artistPlatformLineStep(lineH) {
       return lineH * 1.5;
     }
 
-    function artistPlatformStackHeight(bctx) {
+    function artistPlatformStackHeight(bctx, lineCount) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
-      return artistPlatformLineStep(lineH) * ARTIST_PLATFORM_LABELS.length;
+      const n = Math.max(0, lineCount ?? ARTIST_PLATFORM_ORDER.length);
+      return n > 0 ? artistPlatformLineStep(lineH) * n : 0;
     }
 
     function drawArtistPlatformStacks(bctx, regions, fillStyle) {
@@ -1403,11 +1487,12 @@
       bctx.textBaseline = "alphabetic";
       applyVcrTextSoftness(bctx);
       regions.forEach((region) => {
-        if (region.artistIndex == null || !isArtistExpanded(region.artistIndex)) return;
+        if (region.artistIndex == null || !isArtistExpanded(region.artistIndex) || !region.artist) return;
+        const entries = artistPlatformEntries(region.artist);
         let y = region.baselineY;
-        for (const label of ARTIST_PLATFORM_LABELS) {
+        for (const entry of entries) {
           y -= step;
-          bctx.fillText(label, region.x, y);
+          bctx.fillText(entry.label, region.x, y);
         }
       });
       clearVcrTextSoftness(bctx);
@@ -1434,15 +1519,15 @@
       return track.artists.some((_, i) => isArtistExpanded(i));
     }
 
-    function artistPlatformBaselines(region, bctx) {
+    function artistPlatformBaselines(region, bctx, artist) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
       const step = artistPlatformLineStep(lineH);
       const rows = [];
       let y = region.baselineY;
-      for (const label of ARTIST_PLATFORM_LABELS) {
+      for (const entry of artistPlatformEntries(artist)) {
         y -= step;
-        const metrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
-        rows.push({ label, baselineY: y, metrics });
+        const metrics = muteTextMetrics(bctx, entry.label, fontSize, TITLE_LETTER_SPACING);
+        rows.push({ label: entry.label, href: entry.href, baselineY: y, metrics });
       }
       return rows;
     }
@@ -1481,9 +1566,9 @@
       const lineH = nameMetrics.height;
       const step = artistPlatformLineStep(lineH);
       let y = baselineY;
-      for (const platformLabel of ARTIST_PLATFORM_LABELS) {
+      for (const entry of artistPlatformEntries(artist)) {
         y -= step;
-        drawPlainTitleText(bctx, platformLabel, x, y, fillStyle);
+        drawPlainTitleText(bctx, entry.label, x, y, fillStyle);
       }
     }
 
@@ -1509,7 +1594,7 @@
         if (index > 0) x += titleSegmentWidth(bctx, ", ");
         const label = artist.name.toUpperCase();
         const w = titleSegmentWidth(bctx, label);
-        artists.push({ href: artist.href, name: artist.name, x: x, w: w });
+        artists.push({ name: artist.name, x: x, w: w });
         x += w;
       });
       const gapW = titleSegmentWidth(bctx, "   ");
@@ -1544,9 +1629,9 @@
           x: nameX,
           baselineY: textY,
           w: nameW,
-          href: artist.href,
           name: artist.name,
-          artistIndex: index
+          artistIndex: index,
+          artist
         });
         x += nameW;
       });
@@ -1660,9 +1745,9 @@
           x: Math.min(xStartDev, xEndDev),
           baselineY,
           w: Math.max(Math.abs(xEndDev - xStartDev), 1),
-          href: artist.href,
           name: artist.name,
-          artistIndex: index
+          artistIndex: index,
+          artist
         });
       });
       return regions;
@@ -1697,22 +1782,7 @@
         btn.addEventListener("click", (e) => { e.preventDefault(); toggleArtistExpand(region.artistIndex); });
         titleLinksHost.appendChild(btn);
         if (isArtistExpanded(region.artistIndex)) {
-          artistPlatformBaselines(region, probe).forEach((row, i) => {
-            const label = ARTIST_PLATFORM_LABELS[i];
-            const top = (row.baselineY - row.metrics.ascent) * yScale;
-            const left = region.x * xScale;
-            const w = Math.max(row.metrics.width, region.w) * xScale;
-            const h = row.metrics.height * yScale;
-            if (label === "IG" && region.href) {
-              const a = document.createElement("a");
-              a.href = region.href;
-              a.target = "_blank";
-              a.rel = "noopener noreferrer";
-              a.className = "title-platform-link";
-              a.style.left = `${left}px`; a.style.top = `${top}px`; a.style.width = `${w}px`; a.style.height = `${h}px`;
-              titleLinksHost.appendChild(a);
-            }
-          });
+          appendArtistPlatformLinkRows(titleLinksHost, region, region.artist, probe, xScale, yScale);
         }
       });
 
@@ -1786,20 +1856,14 @@
         titleLinksHost.appendChild(btn);
         if (isArtistExpanded(artistIndex)) {
           const region = { x: seg.x, baselineY: textYDev, w: seg.w };
-          artistPlatformBaselines(region, probe).forEach((row, i) => {
-            if (ARTIST_PLATFORM_LABELS[i] !== "IG" || !seg.href) return;
-            const a = document.createElement("a");
-            a.href = seg.href;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            a.className = "title-platform-link";
-            const top = (row.baselineY - row.metrics.ascent) * yScale;
-            a.style.left = `${seg.x * xScale}px`;
-            a.style.top = `${top}px`;
-            a.style.width = `${Math.max(row.metrics.width, seg.w) * xScale}px`;
-            a.style.height = `${row.metrics.height * yScale}px`;
-            titleLinksHost.appendChild(a);
-          });
+          appendArtistPlatformLinkRows(
+            titleLinksHost,
+            region,
+            track.artists[artistIndex],
+            probe,
+            xScale,
+            yScale
+          );
         }
       });
     }
@@ -2342,7 +2406,7 @@
 
     const titleFont = '"IBM Plex Mono", monospace';
     const TITLE_LETTER_SPACING = "0.11em";
-    const ARTIST_PLATFORM_LABELS = ["BC", "IG", "SC"];
+    const ARTIST_PLATFORM_ORDER = ["BC", "FB", "IG", "RA", "SC", "SP", "X"];
     const HUD_LETTER_SPACING = "0.09em";
     let fontSize = 16;
     let hudFontSize = 12;
