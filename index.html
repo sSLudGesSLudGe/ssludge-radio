@@ -1509,6 +1509,10 @@
       return lineH * 1.5;
     }
 
+    function artistPlatformBaselineY(nameBaselineY, step, index, count) {
+      return nameBaselineY - step * (count - index);
+    }
+
     function artistPlatformStackHeight(bctx, lineCount) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
       const n = Math.max(0, lineCount ?? ARTIST_PLATFORM_ORDER.length);
@@ -1527,11 +1531,10 @@
       regions.forEach((region) => {
         if (region.artistIndex == null || !isArtistExpanded(region.artistIndex) || !region.artist) return;
         const entries = artistPlatformEntries(region.artist);
-        let y = region.baselineY;
-        for (const entry of entries) {
-          y -= step;
+        entries.forEach((entry, index) => {
+          const y = artistPlatformBaselineY(region.baselineY, step, index, entries.length);
           bctx.fillText(entry.label, region.x, y);
-        }
+        });
       });
       clearVcrTextSoftness(bctx);
     }
@@ -1560,14 +1563,16 @@
     function artistPlatformBaselines(region, bctx, artist) {
       const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
       const step = artistPlatformLineStep(lineH);
-      const rows = [];
-      let y = region.baselineY;
-      for (const entry of artistPlatformEntries(artist)) {
-        y -= step;
+      const entries = artistPlatformEntries(artist);
+      return entries.map((entry, index) => {
         const metrics = muteTextMetrics(bctx, entry.label, fontSize, TITLE_LETTER_SPACING);
-        rows.push({ label: entry.label, href: entry.href, baselineY: y, metrics });
-      }
-      return rows;
+        return {
+          label: entry.label,
+          href: entry.href,
+          baselineY: artistPlatformBaselineY(region.baselineY, step, index, entries.length),
+          metrics
+        };
+      });
     }
 
     function syncTitleLayoutAfterArtistToggle(track) {
@@ -1611,11 +1616,11 @@
       if (!isArtistExpanded(artistIndex)) return;
       const lineH = nameMetrics.height;
       const step = artistPlatformLineStep(lineH);
-      let y = baselineY;
-      for (const entry of artistPlatformEntries(artist)) {
-        y -= step;
+      const entries = artistPlatformEntries(artist);
+      entries.forEach((entry, index) => {
+        const y = artistPlatformBaselineY(baselineY, step, index, entries.length);
         drawPlainTitleText(bctx, entry.label, x, y, fillStyle);
-      }
+      });
     }
 
     function titleSegmentWidth(bctx, text) {
