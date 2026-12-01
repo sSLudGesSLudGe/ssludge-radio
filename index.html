@@ -662,6 +662,7 @@
     let songText = "";
     let titleDisplayText = "";
     const expandedArtists = new Set();
+    let titleDropdownPadCss = 0;
     const SLIDE_HOLD_MS = 8000;
     const SLIDE_GAP_MIN_MS = 3700;
     const SLIDE_GAP_MAX_MS = 4000;
@@ -1484,6 +1485,26 @@
       });
     }
 
+
+    function titleDropdownPadDev(bctx, track) {
+      if (!track || !trackHasExpandedArtist(track)) return 0;
+      let maxLines = 0;
+      track.artists.forEach((artist, index) => {
+        if (!isArtistExpanded(index)) return;
+        maxLines = Math.max(maxLines, artistPlatformEntries(artist).length);
+      });
+      return artistPlatformStackHeight(bctx, maxLines);
+    }
+
+    function titleDropdownPadCssForTrack(track, probe) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      return Math.ceil(titleDropdownPadDev(probe, track) / dpr);
+    }
+
+    function titleContentMidY(canvasHeightDev, padDev) {
+      return padDev + (canvasHeightDev - padDev) / 2;
+    }
+
     function artistPlatformLineStep(lineH) {
       return lineH * 1.5;
     }
@@ -1551,6 +1572,14 @@
 
     function syncTitleLayoutAfterArtistToggle(track) {
       layoutTitleLinks(track);
+      const probe = layers.white.getContext("2d");
+      const cssW = titleLayoutCssWidth();
+      titleDropdownPadCss = titleDropdownPadCssForTrack(track, probe);
+      const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fontSize = FIXED_FONT_PX;
+      lockTitleCanvasToLayout(cssW, cssH, dpr);
+      syncTitleVerticalPosition();
       visualMarkTitleDirty();
     }
 
@@ -1680,7 +1709,8 @@
       const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
       const xScale = wCss / canvas.width;
       const yScale = hCss / canvas.height;
-      const midYDev = canvas.height * 0.5;
+      const padDev = titleDropdownPadDev(probe, track);
+      const midYDev = titleContentMidY(canvas.height, padDev);
       let textXDev = (canvas.width - block.blockW) / 2 + block.inset.x;
       textXDev = Math.max(block.inset.x, Math.min(textXDev, canvas.width - block.blockW - block.inset.x));
       const textX = textXDev * xScale;
@@ -1783,7 +1813,8 @@
       const xScale = wCss / wDev;
       const yScale = hCss / canvas.height;
       const mobile = mobileTitleBlockMetrics(probe, artistLine, song, wDev, track);
-      const midYDev = canvas.height * 0.5;
+      const padDev = titleDropdownPadDev(probe, track);
+      const midYDev = titleContentMidY(canvas.height, padDev);
       const anchorH = mobile.anchorBlockH || mobile.blockH;
       const blockTopDev = midYDev - anchorH / 2;
       eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
@@ -1887,6 +1918,7 @@
 
     function applyNowPlaying(track) {
       expandedArtists.clear();
+      titleDropdownPadCss = 0;
       const artistLine = artistLineFor(track);
       artistText = artistLine.toUpperCase();
       songText = track.song.toUpperCase();
@@ -3499,8 +3531,9 @@
         const bandBottom = dateEl
           ? dateEl.getBoundingClientRect().top
           : window.innerHeight * 0.62;
-        const available = Math.max(titleH + 8, bandBottom - bandTop);
-        const top = bandTop + (available - titleH) / 2;
+        const contentH = Math.max(1, titleH - titleDropdownPadCss);
+        const available = Math.max(contentH + 8, bandBottom - bandTop);
+        const top = bandTop + (available - contentH) / 2 - titleDropdownPadCss;
         titleEl.style.top = `${Math.max(0, Math.round(top))}px`;
         titleEl.style.left = "50%";
         titleEl.style.transform = "translateX(-50%)";
@@ -3516,7 +3549,8 @@
       titleEl.style.width = "";
       titleEl.style.maxWidth = "";
       const barTop = dockBar.getBoundingClientRect().top;
-      const top = (barTop - titleH) / 2;
+      const contentH = Math.max(1, titleH - titleDropdownPadCss);
+      const top = (barTop - contentH) / 2 - titleDropdownPadCss;
       titleEl.style.top = `${Math.max(0, Math.round(top))}px`;
     }
 
@@ -3639,7 +3673,13 @@
       const h = canvas.height;
       const shake =
         phase === "distort" ? (Math.random() - 0.5) * 12 : (Math.random() - 0.5) * 0.8;
-      const midY = h * 0.5 + shake;
+      const track =
+        nowPlayingMixIndex >= 0 && nowPlayingTrackIndex >= 0
+          ? broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
+          : null;
+      const padProbe = layers.white.getContext("2d");
+      const padDev = titleDropdownPadDev(padProbe, track);
+      const midY = titleContentMidY(h, padDev) + shake;
 
       for (const [name, layer] of Object.entries(layers)) {
         const bctx = layer.getContext("2d");
