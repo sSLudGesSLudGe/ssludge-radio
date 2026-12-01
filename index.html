@@ -132,6 +132,10 @@
       pointer-events: none;
     }
 
+    .title-links a.title-platform-link {
+      z-index: 3;
+    }
+
     .title-links a,
     .title-links button.title-artist-trigger,
     .title-links .title-platform-link {
@@ -1452,16 +1456,34 @@
     function artistPlatformEntries(artist) {
       if (!artist) return [];
       if (artist.links && typeof artist.links === "object") {
-        return ARTIST_PLATFORM_ORDER.filter((id) => artist.links[id]).map((id) => ({
-          id,
-          label: id,
-          href: artist.links[id]
-        }));
+        return ARTIST_PLATFORM_ORDER.filter((id) => {
+          const href = artist.links[id];
+          return typeof href === "string" && href.trim().length > 0;
+        }).map((id) => ({ id, label: id, href: artist.links[id].trim() }));
       }
       if (artist.href) {
         return [{ id: "IG", label: "IG", href: artist.href }];
       }
       return [];
+    }
+
+
+    function appendArtistExpandTrigger(host, box, artistIndex, artist) {
+      if (!artistPlatformEntries(artist).length) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "title-artist-trigger";
+      btn.setAttribute("aria-expanded", isArtistExpanded(artistIndex) ? "true" : "false");
+      btn.style.left = `${box.left}px`;
+      btn.style.top = `${box.top}px`;
+      btn.style.width = `${Math.max(1, box.width)}px`;
+      btn.style.height = `${Math.max(1, box.height)}px`;
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleArtistExpand(artistIndex);
+      });
+      host.appendChild(btn);
     }
 
     function appendArtistPlatformLinkRows(host, region, artist, probe, xScale, yScale) {
@@ -1481,7 +1503,8 @@
         a.style.top = `${top}px`;
         a.style.width = `${width}px`;
         a.style.height = `${height}px`;
-        titleLinksHost.appendChild(a);
+        a.addEventListener("click", (e) => e.stopPropagation());
+        host.appendChild(a);
       });
     }
 
@@ -1825,15 +1848,17 @@
       eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
         const bandTop = (region.baselineY - mobile.lineMetrics.ascent) * yScale;
         const bandH = mobile.lineH * yScale;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "title-artist-trigger";
-        btn.style.left = `${region.x * xScale}px`;
-        btn.style.top = `${bandTop}px`;
-        btn.style.width = `${Math.max(1, region.w * xScale)}px`;
-        btn.style.height = `${bandH}px`;
-        btn.addEventListener("click", (e) => { e.preventDefault(); toggleArtistExpand(region.artistIndex); });
-        titleLinksHost.appendChild(btn);
+        appendArtistExpandTrigger(
+          titleLinksHost,
+          {
+            left: region.x * xScale,
+            top: bandTop,
+            width: Math.max(1, region.w * xScale),
+            height: bandH
+          },
+          region.artistIndex,
+          region.artist
+        );
         if (isArtistExpanded(region.artistIndex)) {
           appendArtistPlatformLinkRows(titleLinksHost, region, region.artist, probe, xScale, yScale);
         }
@@ -1898,15 +1923,12 @@
 
       segs.artists.forEach((seg, artistIndex) => {
         const box = toCss(seg.x, seg.w);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "title-artist-trigger";
-        btn.style.left = `${box.left}px`;
-        btn.style.top = `${bandTop}px`;
-        btn.style.width = `${Math.max(1, box.width)}px`;
-        btn.style.height = `${bandH}px`;
-        btn.addEventListener("click", (e) => { e.preventDefault(); toggleArtistExpand(artistIndex); });
-        titleLinksHost.appendChild(btn);
+        appendArtistExpandTrigger(
+          titleLinksHost,
+          { left: box.left, top: bandTop, width: Math.max(1, box.width), height: bandH },
+          artistIndex,
+          track.artists[artistIndex]
+        );
         if (isArtistExpanded(artistIndex)) {
           const region = { x: seg.x, baselineY: textYDev, w: seg.w };
           appendArtistPlatformLinkRows(
