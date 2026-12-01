@@ -155,6 +155,10 @@
       background: transparent;
     }
 
+    .title-links button.title-artist-trigger[aria-expanded="true"] {
+      z-index: 1;
+    }
+
     .title-links .title-platform-link--disabled {
       cursor: default;
       pointer-events: none;
@@ -1503,7 +1507,12 @@
         a.style.top = `${top}px`;
         a.style.width = `${width}px`;
         a.style.height = `${height}px`;
-        a.addEventListener("click", (e) => e.stopPropagation());
+        const swallow = (e) => {
+          e.stopPropagation();
+        };
+        a.addEventListener("pointerdown", swallow);
+        a.addEventListener("mousedown", swallow);
+        a.addEventListener("click", swallow);
         host.appendChild(a);
       });
     }
@@ -1599,7 +1608,6 @@
     }
 
     function syncTitleLayoutAfterArtistToggle(track) {
-      layoutTitleLinks(track);
       const probe = layers.white.getContext("2d");
       const cssW = titleLayoutCssWidth();
       titleDropdownPadCss = titleDropdownPadCssForTrack(track, probe);
@@ -1608,6 +1616,7 @@
       fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
       syncTitleVerticalPosition();
+      layoutTitleLinks(track);
       visualMarkTitleDirty();
     }
 
@@ -3599,7 +3608,7 @@
 
       const cssW = titleLayoutCssWidth();
       const probe = layers.white.getContext("2d");
-      const cssH = titleLayoutCssHeight(probe, cssW);
+      const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
 
       fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
@@ -3623,7 +3632,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssW = titleLayoutCssWidth();
       const probe = layers.white.getContext("2d");
-      const cssH = titleLayoutCssHeight(probe, cssW);
+      const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
       fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
       syncTitleVerticalPosition();
