@@ -1,0 +1,4310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sSLudGe</title>
+  <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="ssludge_favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: block;
+      background-color: #8b0000;
+      background-image: radial-gradient(
+        115% 88% at 50% 46%,
+        #a31515 0%,
+        #7a0000 48%,
+        #4a0000 100%
+      );
+      overflow: hidden;
+      min-height: 100%;
+      will-change: transform, filter;
+    }
+
+    #bg-tv {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0.68;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(210, 228, 238, 0.042) 0,
+          rgba(210, 228, 238, 0.042) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(200, 218, 228, 0.032) 0,
+          rgba(200, 218, 228, 0.032) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28) 0,
+        rgba(0, 0, 0, 0.28) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.72);
+    }
+
+    body.is-screen-glitching::before {
+      opacity: 0.62;
+    }
+
+    body.is-screen-glitching::after {
+      opacity: 0.34;
+    }
+
+    h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: pre;
+      border: 0;
+    }
+
+    .title-wrap {
+      display: block;
+      position: fixed;
+      z-index: 2;
+      left: 50%;
+      width: min(1100px, calc(100vw - 1.5rem));
+      max-width: 1100px;
+      margin: 0;
+      transform: translateX(-50%);
+      box-sizing: border-box;
+    }
+
+    .title-wrap canvas {
+      display: block;
+      pointer-events: none;
+      filter: blur(0.72px);
+    }
+
+    .vcr-dock-inner canvas,
+    #scanner-tv {
+      filter: blur(0.72px);
+    }
+
+    .title-links {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .title-links a.title-platform-link {
+      z-index: 3;
+    }
+
+    .title-links a,
+    .title-links button.title-artist-trigger,
+    .title-links .title-platform-link {
+      position: absolute;
+      z-index: 2;
+      pointer-events: auto;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .title-links button.title-artist-trigger {
+      border: none;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+    }
+
+    .title-links button.title-artist-trigger[aria-expanded="true"] {
+      z-index: 1;
+    }
+
+    .title-links .title-platform-link--disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .title-links .title-song-shield,
+    .title-links .title-gap-shield {
+      position: absolute;
+      z-index: 1;
+      pointer-events: auto;
+      cursor: default;
+      background: transparent;
+    }
+
+    .vcr-dock {
+      position: fixed;
+      z-index: 3;
+      left: 0.95rem;
+      right: 0.95rem;
+      bottom: 2.05rem;
+      overflow: hidden;
+    }
+
+    .vcr-dock-inner {
+      position: relative;
+      z-index: 1;
+      display: block;
+    }
+
+    .vcr-dock-inner .vcr-time,
+    .vcr-dock-inner .vcr-date,
+    .vcr-dock-inner .vcr-mute,
+    .vcr-dock-inner .vcr-sludge,
+    .vcr-dock-inner .vcr-brand {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      margin: 0;
+    }
+
+    .vcr-dock-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+
+    .vcr-mute {
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .vcr-mute canvas,
+    .vcr-brand canvas,
+    .vcr-time canvas,
+    .vcr-date canvas,
+    .vcr-sludge canvas {
+      display: block;
+    }
+
+    .vcr-sludge {
+      pointer-events: none;
+    }
+
+    .vcr-time,
+    .vcr-date {
+      pointer-events: none;
+    }
+
+    .vcr-brand {
+      pointer-events: none;
+    }
+
+    .vcr-mute-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .vcr-mute:focus-visible {
+      outline: 1px solid rgba(255, 255, 255, 0.45);
+      outline-offset: 3px;
+    }
+
+  /* Mobile: stack bottom dock row vertically; desktop layout unchanged above this breakpoint */
+    @media (max-width: 767px) {
+      .vcr-dock {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding:
+          0
+          max(0.85rem, env(safe-area-inset-right, 0px))
+          max(0.85rem, env(safe-area-inset-bottom, 0px))
+          max(0.85rem, env(safe-area-inset-left, 0px));
+        box-sizing: border-box;
+        overflow: visible;
+      }
+
+      .vcr-dock-bar {
+        display: none;
+      }
+
+      .vcr-dock-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 0.55rem;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        box-sizing: border-box;
+      }
+
+      .vcr-dock-inner .vcr-time,
+      .vcr-dock-inner .vcr-date,
+      .vcr-dock-inner .vcr-mute,
+      .vcr-dock-inner .vcr-sludge,
+      .vcr-dock-inner .vcr-brand {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        transform: none !important;
+        margin: 0;
+        max-width: 100%;
+        flex-shrink: 0;
+      }
+
+      .vcr-dock-inner canvas {
+        max-width: 100%;
+        height: auto;
+      }
+
+      .vcr-mute {
+        align-self: flex-start;
+      }
+
+      .title-wrap {
+        left: 50%;
+        right: auto;
+        width: 100%;
+        max-width: 100vw;
+        margin: 0;
+        padding-left: max(1rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1rem, env(safe-area-inset-right, 0px));
+        box-sizing: border-box;
+        transform: translateX(-50%);
+      }
+
+      .title-wrap canvas {
+        display: block;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-tv" aria-hidden="true"></canvas>
+  <nav class="vcr-dock" aria-label="Status">
+    <canvas id="dock-bar-tv" class="vcr-dock-bar" aria-hidden="true"></canvas>
+    <div class="vcr-dock-inner">
+      <div class="vcr-time">
+        <canvas id="time-tv" aria-hidden="true"></canvas>
+      </div>
+      <div class="vcr-date">
+        <canvas id="date-tv" aria-hidden="true"></canvas>
+      </div>
+      <button type="button" class="vcr-mute" id="mute" aria-pressed="false">
+        <canvas id="mute-tv" aria-hidden="true"></canvas>
+        <span class="vcr-mute-sr" id="mute-label">Unmute</span>
+      </button>
+      <div class="vcr-sludge" aria-hidden="true">
+        <canvas id="sludge-tv"></canvas>
+      </div>
+      <div class="vcr-brand" aria-hidden="true">
+        <!-- <canvas id="brand-tv" aria-hidden="true"></canvas> -->
+        <canvas id="scanner-tv"></canvas>
+      </div>
+    </div>
+  </nav>
+  <audio id="bgm-a" hidden playsinline preload="auto"></audio>
+  <audio id="bgm-b" hidden playsinline preload="auto"></audio>
+  <div class="title-wrap" id="title-wrap">
+    <h1 id="title-heading">Madd Rod, Altered View Dead Man Walking</h1>
+    <canvas id="tv" width="1100" height="260" aria-hidden="true"></canvas>
+    <div class="title-links" id="title-links"></div>
+  </div>
+  <script>
+    // Broadcast epoch — edit this single value to reschedule (ISO 8601 with UTC offset).
+    const BROADCAST_START_ISO = "2026-11-19T18:52:16.750-06:00";
+    const BROADCAST_START_MS = Date.parse(BROADCAST_START_ISO);
+    const BROADCAST_DRIFT_THRESHOLD_SEC = 8;
+    const BROADCAST_DRIFT_RECOVER_THRESHOLD_SEC = 4;
+    const BROADCAST_DRIFT_MIN_INTERVAL_MS = 45000;
+    const BROADCAST_SEEK_BUFFER_AHEAD_SEC = 2;
+    const BROADCAST_RECOVERY_DEBOUNCE_MS = 1500;
+    const BROADCAST_SEEK_PROGRESS_DEBOUNCE_MS = 300;
+    const BROADCAST_PRELOAD_LEAD_SEC = 120;
+    const BROADCAST_TICK_MS = 200;
+    const BROADCAST_PREP_MAX_ATTEMPTS = 5;
+    const BROADCAST_HANDOFF_POLL_MS = 50;
+    const BROADCAST_HANDOFF_BOUNDARY_WAIT_MS = 10000;
+    const BROADCAST_HANDOFF_RECOVERY_WAIT_MS = 20000;
+
+    const bgmA = document.getElementById("bgm-a");
+    const bgmB = document.getElementById("bgm-b");
+    let bgm = bgmA;
+    let activeAudioSide = 0;
+    const slotMixIndex = [-1, -1];
+    const slotSeekTarget = [0, 0];
+    const slotPrepAttempts = [0, 0];
+    const slotSeekProgressLastMs = [0, 0];
+    let broadcastRecoveryPending = false;
+    let lastBroadcastRecoveryMs = 0;
+    let handoffRecoveryExtendCount = 0;
+    let broadcastTickTimer = null;
+    let boundaryHandoffTimer = null;
+    let preloadLeadTimer = null;
+    let handoffRecoveryTimer = null;
+    let handoffRecoveryDeadlineMs = 0;
+    let handoffRecoveryAtBoundary = false;
+
+    function radioLog(level, event, detail = {}) {
+      const payload = { event, t: Date.now(), ...detail };
+      const line = `[sSLudGe-radio] ${event}`;
+      if (level === "error") console.error(line, payload);
+      else if (level === "warn") console.warn(line, payload);
+      else console.info(line, payload);
+      if (typeof window !== "undefined") {
+        if (!window.__radioDiagLog) window.__radioDiagLog = [];
+        window.__radioDiagLog.push({ level, ...payload });
+        const cap = window.__radioDiagLog;
+        if (cap.length > 200) cap.splice(0, cap.length - 200);
+      }
+    }
+
+    function radioDiagEnabled() {
+      try {
+        return (
+          /(?:^|[?&])radioDiag=1(?:&|$)/.test(location.search) ||
+          localStorage.getItem("radioDiag") === "1"
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    let radioDiagSamplerTimer = null;
+
+    function audioElSnapshot(el, side = null) {
+      if (!el) return null;
+      const resolvedSide =
+        side !== null ? side : el.id === "bgm-a" ? 0 : el.id === "bgm-b" ? 1 : -1;
+      const buf = [];
+      for (let i = 0; i < el.buffered.length; i++) {
+        buf.push({
+          s: +el.buffered.start(i).toFixed(2),
+          e: +el.buffered.end(i).toFixed(2)
+        });
+      }
+      const state = resolveBroadcastState();
+      let clockDiffSec = null;
+      if (state && resolvedSide >= 0 && slotMixIndex[resolvedSide] === state.mixIndex) {
+        clockDiffSec = +Math.abs(el.currentTime - state.positionSec).toFixed(3);
+      }
+      return {
+        side: resolvedSide,
+        activeSide: activeAudioSide,
+        slotMixIndex: resolvedSide >= 0 ? slotMixIndex[resolvedSide] : null,
+        broadcast: state
+          ? { mixIndex: state.mixIndex, positionSec: +state.positionSec.toFixed(3) }
+          : null,
+        clockDiffSec,
+        currentTime: +el.currentTime.toFixed(3),
+        readyState: el.readyState,
+        networkState: el.networkState,
+        paused: el.paused,
+        seeking: el.seeking,
+        playbackRate: el.playbackRate,
+        buffered: buf,
+        bufferedAheadSec:
+          buf.length > 0 ? +Math.max(0, buf[buf.length - 1].e - el.currentTime).toFixed(2) : null,
+        seekTarget: resolvedSide >= 0 ? slotSeekTarget[resolvedSide] : null,
+        srcTail: el.currentSrc?.split("/").pop() || "",
+        err: el.error?.code ?? null
+      };
+    }
+
+    function radioDiag(event, detail = {}) {
+      if (!radioDiagEnabled()) return;
+      const payload = { level: "diag", event, t: Date.now(), ...detail };
+      if (!window.__radioDiagLog) window.__radioDiagLog = [];
+      window.__radioDiagLog.push(payload);
+      if (window.__radioDiagLog.length > 3000) {
+        window.__radioDiagLog.splice(0, 600);
+      }
+      console.info(`[radio-diag] ${event}`, payload);
+    }
+
+    function startRadioDiagSampler() {
+      if (!radioDiagEnabled() || radioDiagSamplerTimer !== null) return;
+      let lastPeriodicMs = 0;
+      radioDiagSamplerTimer = setInterval(() => {
+        const now = Date.now();
+        if (!bgmA.paused && !bgmB.paused) {
+          radioDiag("dual_play_detected", {
+            a: audioElSnapshot(bgmA, 0),
+            b: audioElSnapshot(bgmB, 1)
+          });
+        }
+        if (now - lastPeriodicMs < 5000) return;
+        lastPeriodicMs = now;
+        const active = activeAudioEl();
+        radioDiag("periodic_sample", {
+          active: audioElSnapshot(active, activeAudioSide),
+          standby: audioElSnapshot(standbyAudioEl(), standbyAudioSide())
+        });
+      }, 1000);
+    }
+
+    function wireAudioDiagEvents(side) {
+      if (!radioDiagEnabled()) return;
+      const el = audioSideEl(side);
+      const mk =
+        (name) =>
+        () => {
+          radioDiag(`media_${name}`, { side, ...audioElSnapshot(el, side) });
+        };
+      for (const name of [
+        "waiting",
+        "stalled",
+        "playing",
+        "seeking",
+        "seeked",
+        "error",
+        "suspend",
+        "abort",
+        "emptied"
+      ]) {
+        el.addEventListener(name, mk(name));
+      }
+    }
+
+
+    const artistSocialLinks = {
+      "Aloka": {
+        BC: "https://alokamusic.bandcamp.com/",
+        FB: "https://www.facebook.com/AlokaMusic",
+        IG: "https://www.instagram.com/aloka_music",
+        RA: "https://ra.co/dj/aloka",
+        SC: "https://soundcloud.com/alokamusic",
+        SP: "https://open.spotify.com/artist/4UbgpaTDik0SDhBQq5Ucmt?si=5e15c17c752e454c"
+      },
+      "Club Cab": {
+        IG: "https://www.instagram.com/club_cab_/",
+        MO: "https://events.musicofourdesire.com/artist/club-cab",
+        SC: "https://soundcloud.com/clubcab",
+        SP: "https://open.spotify.com/artist/5aK7y3jNDc8eBsbJzecH7p"
+      },
+      "Club Designs": {
+        AM: "https://music.amazon.com/artists/B0GV4WTK4P",
+        BC: "https://clubdesigns.bandcamp.com/",
+        BP: "https://www.beatport.com/label/club-designs/85956",
+        FB: "https://www.facebook.com/clubdesignslabel",
+        IG: "https://www.instagram.com/clubdesigns_/",
+        RA: "https://ra.co/labels/21866",
+        SC: "https://soundcloud.com/clubdesignslabel",
+        SP: "https://open.spotify.com/artist/6U7IlYFG18hA6NOr094oIt?si=389409008d6c4d4f",
+        X: "https://x.com/clubdesigns_"
+      },
+      "Control Vertex": {
+        BP: "https://www.beatport.com/artist/control-vertex/1483231",
+        IG: "https://www.instagram.com/control.vertex/",
+        SC: "https://soundcloud.com/controlvertex"
+      },
+      "CYRK": {
+        BC: "https://cyrkmusic.bandcamp.com/",
+        FB: "https://www.facebook.com/cyrkmusic",
+        IG: "https://www.instagram.com/cyrkmusic/",
+        RA: "https://ra.co/dj/cyrk-de",
+        SC: "https://soundcloud.com/cyrkmusic"
+      },
+      "Donald Dust": {
+        BC: "https://enterplanetdust.bandcamp.com/",
+        IG: "https://www.instagram.com/donald_dust",
+        RA: "https://ra.co/dj/donalddust",
+        SC: "https://soundcloud.com/enterplanetdust",
+        SP: "https://open.spotify.com/artist/5a0csEELRfkHHoaL6i9qnV?si=9eec2717bba24188"
+      },
+      "Fabrizio Mammarella": {
+        AP: "https://music.apple.com/us/artist/fabrizio-mammarella/276686760",
+        BC: "https://fabriziomammarella.bandcamp.com/",
+        BP: "https://www.beatport.com/artist/fabrizio-mammarella/15782",
+        IG: "https://www.instagram.com/fabriziomammarella/",
+        RA: "https://ra.co/dj/fabriziomammarella",
+        SC: "https://soundcloud.com/mammarella"
+      },
+      "Fantastic Fresh": {
+        BC: "https://fantasticfresh.bandcamp.com/",
+        SC: "https://soundcloud.com/fantastic-fresh",
+        YT: "https://www.youtube.com/channel/UCDm5EqEV37e0c4F8eMXwOew"
+      },
+      "Front De Cadeaux": {
+        AP: "https://music.apple.com/us/artist/front-de-cadeaux/781416954",
+        BC: "https://frontdecadeaux.bandcamp.com/",
+        DZ: "https://www.deezer.com/artist/5419273",
+        RA: "https://ra.co/dj/frontdecadeaux",
+        SC: "https://soundcloud.com/front-de-cadeaux",
+        SP: "https://open.spotify.com/artist/6U5NyEGFn0luiu0emae0iD",
+        YM: "https://music.youtube.com/channel/UCmW6a73G5qbMcJxGD_-NPUw",
+        YT: "https://www.youtube.com/channel/UCmW6a73G5qbMcJxGD_-NPUw"
+      },
+      "Innershades": {
+        BC: "https://innershades.bandcamp.com/",
+        DC: "https://www.discogs.com/artist/3234812-Innershades",
+        IG: "https://www.instagram.com/innershades/",
+        RA: "https://ra.co/dj/innershades",
+        SC: "https://soundcloud.com/innershades"
+      },
+      "James Infiltrate": {
+        AP: "https://music.apple.com/us/artist/james-infiltrate/1475254149",
+        BC: "https://infiltraterec.bandcamp.com/",
+        DC: "https://www.discogs.com/artist/6310935-James-Infiltrate",
+        IG: "https://www.instagram.com/infiltrate_records_/",
+        SP: "https://open.spotify.com/artist/3LOdx1QxWtQx8RfCs1FGB5"
+      },
+      "Josef Tumari": {
+        BC: "https://joseftumari.bandcamp.com/",
+        IG: "https://www.instagram.com/joseftumari/",
+        SC: "https://soundcloud.com/joseftumari",
+        SP: "https://open.spotify.com/artist/5FEcPQzadwHaPcFXmwyE6X?si=45fee7a607694e08"
+      },
+      "Luca Lozano": {
+        BC: "https://klassewrecks.bandcamp.com/",
+        FB: "https://www.facebook.com/lucalozano",
+        IG: "https://www.instagram.com/djlucalozano",
+        RA: "https://ra.co/dj/lucalozano",
+        SC: "https://soundcloud.com/lucalozano",
+        SP: "https://open.spotify.com/artist/57YTLw15CKLrwSJKUFN5ep?si=c2cc98be1b524b77",
+        X: "https://x.com/lucalozano"
+      },
+      "Meibe": {
+        BC: "https://meiberecorded.bandcamp.com/",
+        FB: "https://www.facebook.com/meibenesss/",
+        IG: "https://www.instagram.com/meiberecorded",
+        SP: "https://open.spotify.com/artist/5w4Vif2eB7pKRGcQt4ABZB?si=7de129424d7442f4"
+      },
+      "Mr. Ho": {
+        BC: "https://mrhodj.bandcamp.com/",
+        DC: "https://www.discogs.com/artist/2008555-Mr-Ho-2",
+        FB: "https://www.facebook.com/mrhomusic",
+        IG: "https://www.instagram.com/mrhodj",
+        RA: "https://ra.co/dj/mr.ho",
+        SC: "https://soundcloud.com/mrho",
+        SP: "https://open.spotify.com/artist/44LzZsFXgy7Ft4EsT3WlI8?si=5092ca29c779493f"
+      },
+      "Pastor Napas": {
+        SC: "https://soundcloud.com/pastor-napas",
+        VK: "https://vk.com/pastornapas",
+        YT: "https://www.youtube.com/@pastornapastankograd"
+      },
+      "Phasmid": {
+        RA: "https://ra.co/dj/phasmid",
+        SC: "https://soundcloud.com/phasmidmusic",
+        SP: "https://open.spotify.com/artist/22grf6P7h22LYi08PjdT67?si=333192381c204045"
+      },
+      "Sarah Wild": {
+        BC: "https://sarahwildmusic.bandcamp.com/",
+        BP: "https://www.beatport.com/artist/sarah-wild/743475",
+        FB: "https://www.facebook.com/sarahwildmusic",
+        IG: "https://www.instagram.com/sarahwild_music/",
+        RA: "https://ra.co/dj/sarahwild",
+        SC: "https://soundcloud.com/sarahwild",
+        SP: "https://open.spotify.com/artist/1GN1ifXtMB2ckfsSmbxNlq",
+        WEB: "https://sarahwild.dance/"
+      },
+      "Sharkey": {
+        IG: "https://www.instagram.com/sharkkeey/",
+        SC: "https://soundcloud.com/sharkkeey",
+        SP: "https://open.spotify.com/artist/4bXomDYpCESGt9XzbhdJCz?si=f0b1e12c85184fe5"
+      },
+      "She Teiks": {
+        AP: "https://music.apple.com/us/artist/she-teiks/1020418340",
+        BC: "https://sheteiks.bandcamp.com/",
+        BP: "https://www.beatport.com/artist/she-teiks/430846",
+        DC: "https://www.discogs.com/artist/6029308-She-Teiks",
+        FB: "https://www.facebook.com/sheteiks/",
+        IG: "https://www.instagram.com/sheteiks/",
+        SC: "https://soundcloud.com/she-teiks",
+        SP: "https://open.spotify.com/artist/3LOdx1QxWtQx8RfCs1FGB5"
+      },
+      "THE DAWLESS": {
+        AP: "https://music.apple.com/us/artist/the-dawless/1628843592",
+        BC: "https://thedawless.bandcamp.com/",
+        IG: "https://www.instagram.com/thedawless/",
+        SC: "https://soundcloud.com/thedawless",
+        SP: "https://open.spotify.com/artist/7tS8S5m1B9ul95Wh0VZPEX",
+        YM: "https://music.youtube.com/channel/UCNAqOPulyGHsNT45cLHljNw",
+        YT: "https://www.youtube.com/channel/UCNAqOPulyGHsNT45cLHljNw"
+      },
+      "The Populists": {
+        BP: "https://www.beatport.com/artist/the-populists/365112",
+        FB: "https://www.facebook.com/the.populists/",
+        SC: "https://soundcloud.com/the-populists",
+        SP: "https://open.spotify.com/artist/3HQnlw1ltcQBL50M4zxkzN"
+      },
+      "Vsebe": {
+        AP: "https://music.apple.com/us/artist/vsebe/1537439528",
+        IG: "https://www.instagram.com/vsebee/",
+        SC: "https://soundcloud.com/artem_devin",
+        SP: "https://open.spotify.com/artist/4j2oJZypO8cUG6YJKXbYWI?si=b13300125ee24b8d"
+      },
+      "Zakir": {
+        BP: "https://www.beatport.com/artist/zakir/177547",
+        FB: "https://www.facebook.com/zakiralisultan/",
+        IG: "https://www.instagram.com/zakirmusic/",
+        RA: "https://ra.co/dj/zakir",
+        SC: "https://soundcloud.com/zakir_a",
+        SP: "https://open.spotify.com/artist/23AJwTrTnLHpOMUxNZP6Xv?si=7e5b1c28f2fb4788",
+        X: "https://x.com/zakir_sultan"
+      }
+    };
+
+    function artistLinks(artist) {
+      if (!artist) return null;
+      if (artist.name && artistSocialLinks[artist.name]) {
+        return artistSocialLinks[artist.name];
+      }
+      if (artist.links && typeof artist.links === "object") {
+        const keys = Object.keys(artist.links);
+        if (keys.length) return artist.links;
+      }
+      return null;
+    }
+
+    const broadcastMixes = [
+      {
+        number: "001",
+        title: "Mix 001",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/001.mp3",
+        durationSec: 2913,
+        tracks: [
+          {
+            endSec: 377,
+            artists: [{ name: "Phasmid" }],
+            song: "Hadal Zone"
+          },
+          {
+            endSec: 702,
+            artists: [{ name: "Aloka" }],
+            song: "Convex"
+          },
+          {
+            endSec: 943,
+            artists: [{ name: "Josef Tumari" }],
+            song: "IKKI"
+          },
+          {
+            endSec: 1184,
+            artists: [
+              { name: "Sharkey" },
+              { name: "Club Designs" }
+            ],
+            song: "Style Factory"
+          },
+          {
+            endSec: 1527,
+            artists: [{ name: "Zakir" }],
+            song: "Money Caster - (Short Version)"
+          },
+          {
+            endSec: 1931,
+            artists: [
+              { name: "Luca Lozano" },
+              { name: "Mr. Ho" }
+            ],
+            song: "This Beat"
+          },
+          {
+            endSec: 2242,
+            artists: [{ name: "Donald Dust" }],
+            song: "Max Out"
+          },
+          {
+            endSec: 2559,
+            artists: [{ name: "Vsebe" }],
+            song: "Ne mogu"
+          },
+          {
+            endSec: 2913,
+            artists: [{ name: "Meibe" }],
+
+            song: "Are we a moment or a lifetime?"
+          }
+        ]
+      },
+      {
+        number: "002",
+        title: "MIX 002",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/002.mp3",
+        durationSec: 2895,
+        tracks: [
+          {
+            endSec: 359,
+            artists: [{ name: "She Teiks" }],
+            song: "Border"
+          },
+          {
+            endSec: 642,
+            artists: [{ name: "James Infiltrate" }],
+            song: "Chaos - Mixed"
+          },
+          {
+            endSec: 763,
+            artists: [
+              { name: "THE DAWLESS" },
+              { name: "Pastor Napas" },
+              { name: "Fantastic Fresh" }
+            ],
+            song: "Insomnia"
+          },
+          {
+            endSec: 1048,
+            artists: [{ name: "Sarah Wild" }],
+            song: "Kissing On The Dancefloor"
+          },
+          {
+            endSec: 1283,
+            artists: [{ name: "The Populists" }],
+            song: "Acidité"
+          },
+          {
+            endSec: 1590,
+            artists: [{ name: "Innershades" }],
+            song: "This Is Belgium"
+          },
+          {
+            endSec: 1906,
+            artists: [{ name: "Control Vertex" }],
+            song: "Kanalizacija"
+          },
+          {
+            endSec: 2186,
+            artists: [
+              { name: "Club Cab" },
+              { name: "Club Designs" }
+            ],
+            song: "Give U A Call"
+          },
+          {
+            endSec: 2476,
+            artists: [
+              { name: "Madd Rod" },
+              { name: "CYRK" }
+            ],
+            song: "As the Sun Rises East - CYRK Remix"
+          },
+          {
+            endSec: 2895,
+            artists: [
+              { name: "Front De Cadeaux" },
+              { name: "Fabrizio Mammarella" }
+            ],
+            song: "Something Wrong - Fabrizio Mammarella Remix"
+          }
+        ]
+      }
+    ];
+
+    const mixSequenceOffsets = (() => {
+      const offsets = [];
+      let acc = 0;
+      for (const mix of broadcastMixes) {
+        offsets.push(acc);
+        acc += mix.durationSec;
+      }
+      return offsets;
+    })();
+    const BROADCAST_SEQUENCE_DURATION_SEC = mixSequenceOffsets.length
+      ? mixSequenceOffsets[mixSequenceOffsets.length - 1] + broadcastMixes[broadcastMixes.length - 1].durationSec
+      : 0;
+
+    let nowPlayingMixIndex = -1;
+    let nowPlayingTrackIndex = -1;
+    let playbackUnlocked = false;
+    let lastDriftCorrectMs = 0;
+    let broadcastWaitTimer = null;
+
+    const titleWrap = document.getElementById("title-wrap");
+    const titleLinksHost = document.getElementById("title-links");
+    const heading = document.getElementById("title-heading");
+    let artistText = "";
+    let songText = "";
+    let titleDisplayText = "";
+    const expandedArtists = new Set();
+    let titleDropdownPadCss = 0;
+    const SLIDE_HOLD_MS = 8000;
+    const SLIDE_GAP_MIN_MS = 3700;
+    const SLIDE_GAP_MAX_MS = 4000;
+    const TITLE_GLITCH_MIN_MS = 12000;
+    const TITLE_GLITCH_MAX_MS = 15000;
+    const SCREEN_GLITCH_MIN_MS = 39000;
+    const SCREEN_GLITCH_MAX_MS = 87000;
+    let slideCycleTimer = null;
+    let titleGlitchTimer = null;
+    let screenGlitchTimer = null;
+    let screenGlitchBurstActive = false;
+    let screenGlitchBurstStart = 0;
+    let screenGlitchBurstDuration = 0;
+    let screenGlitchIntensity = 0;
+    let titleGlitchBurstActive = false;
+    let titleGlitchBurstStart = 0;
+    let titleGlitchBurstDuration = 0;
+
+    const visualDirty = {
+      title: true,
+      mute: true,
+      sludge: true,
+      dock: true,
+      datetime: true,
+    };
+    function visualMarkAllDirty() {
+      visualDirty.title = true;
+      visualDirty.mute = true;
+      visualDirty.sludge = true;
+      visualDirty.dock = true;
+      visualDirty.datetime = true;
+    }
+    function visualMarkTitleDirty() {
+      visualDirty.title = true;
+    }
+
+    function slideBlankGapMs() {
+      return SLIDE_GAP_MIN_MS + Math.random() * (SLIDE_GAP_MAX_MS - SLIDE_GAP_MIN_MS);
+    }
+
+    function clearSlideCycleTimer() {
+      if (slideCycleTimer !== null) {
+        clearTimeout(slideCycleTimer);
+        slideCycleTimer = null;
+      }
+    }
+
+    function clearTitleGlitchTimer() {
+      if (titleGlitchTimer !== null) {
+        clearTimeout(titleGlitchTimer);
+        titleGlitchTimer = null;
+      }
+    }
+
+    function titleGlitchIntervalMs() {
+      return TITLE_GLITCH_MIN_MS + Math.random() * (TITLE_GLITCH_MAX_MS - TITLE_GLITCH_MIN_MS);
+    }
+
+    function beginTitleGlitchBurst() {
+      if (!titleDisplayText) return;
+      titleGlitchBurstActive = true;
+      titleGlitchBurstStart = performance.now();
+      titleGlitchBurstDuration = 380 + Math.random() * 520;
+    }
+
+    function scheduleTitleGlitch() {
+      clearTitleGlitchTimer();
+      titleGlitchTimer = setTimeout(() => {
+        beginTitleGlitchBurst();
+        scheduleTitleGlitch();
+      }, titleGlitchIntervalMs());
+    }
+
+    function screenGlitchIntervalMs() {
+      return SCREEN_GLITCH_MIN_MS + Math.random() * (SCREEN_GLITCH_MAX_MS - SCREEN_GLITCH_MIN_MS);
+    }
+
+    function clearScreenGlitchTimer() {
+      if (screenGlitchTimer !== null) {
+        clearTimeout(screenGlitchTimer);
+        screenGlitchTimer = null;
+      }
+    }
+
+    function beginScreenGlitchBurst() {
+      screenGlitchBurstActive = true;
+      screenGlitchBurstStart = performance.now();
+      screenGlitchBurstDuration = 30 + Math.random() * 60;
+    }
+
+    function scheduleScreenGlitch() {
+      clearScreenGlitchTimer();
+      screenGlitchTimer = setTimeout(() => {
+        beginScreenGlitchBurst();
+        scheduleScreenGlitch();
+      }, screenGlitchIntervalMs());
+    }
+
+    function screenGlitchStrength(now) {
+      if (!screenGlitchBurstActive) return 0;
+      const elapsed = now - screenGlitchBurstStart;
+      if (elapsed >= screenGlitchBurstDuration) {
+        screenGlitchBurstActive = false;
+        return 0;
+      }
+      return 1;
+    }
+
+    function applyScreenGlitchVisual(now) {
+      const strength = screenGlitchStrength(now);
+      screenGlitchIntensity = strength;
+      if (strength <= 0) {
+        document.body.classList.remove("is-screen-glitching");
+        document.body.style.filter = "";
+        document.body.style.transform = "";
+        return;
+      }
+      document.body.classList.add("is-screen-glitching");
+      const shake = strength * 16;
+      const dx = (Math.random() - 0.5) * shake;
+      const dy = (Math.random() - 0.5) * shake * 0.7;
+      const blur = strength * (1.6 + Math.random() * 3.2);
+      const skew = (Math.random() - 0.5) * 2.8 * strength;
+      const hue = (Math.random() - 0.5) * 14 * strength;
+      const scaleX = 1 + (Math.random() - 0.5) * 0.035 * strength;
+      document.body.style.filter =
+        `blur(${blur}px) contrast(${1 + strength * 0.5}) brightness(${1 + strength * 0.06}) hue-rotate(${hue}deg)`;
+      document.body.style.transform =
+        `translate3d(${dx}px, ${dy}px, 0) skewX(${skew}deg) scaleX(${scaleX})`;
+    }
+
+    function screenGlitchSoft() {
+      return screenGlitchIntensity < 0.12;
+    }
+
+    function tickScreenGlitchVisual(now) {
+      applyScreenGlitchVisual(now);
+    }
+
+    function visualGlitchIdle() {
+      return (
+        screenGlitchIntensity <= 0 &&
+        !titleGlitchBurstActive &&
+        screenGlitchSoft()
+      );
+    }
+
+    function titleGlitchPhase(now) {
+      if (!titleGlitchBurstActive || !titleDisplayText) return "normal";
+      const elapsed = now - titleGlitchBurstStart;
+      if (elapsed >= titleGlitchBurstDuration) {
+        titleGlitchBurstActive = false;
+        return "normal";
+      }
+      const r = elapsed / titleGlitchBurstDuration;
+      if (r < 0.38) return "distort";
+      if (r < 0.72) return "hidden";
+      return "recover";
+    }
+
+    function trackIndexAt(seconds, tracks) {
+      for (let i = 0; i < tracks.length; i++) {
+        if (seconds < tracks[i].endSec) return i;
+      }
+      return tracks.length - 1;
+    }
+
+    function resolveBroadcastState(nowMs = Date.now()) {
+      const elapsed = (nowMs - BROADCAST_START_MS) / 1000;
+      if (elapsed < 0) return null;
+      const seq = elapsed % BROADCAST_SEQUENCE_DURATION_SEC;
+      for (let i = 0; i < broadcastMixes.length; i++) {
+        const start = mixSequenceOffsets[i];
+        const end = start + broadcastMixes[i].durationSec;
+        if (seq < end) {
+          return { mixIndex: i, positionSec: seq - start };
+        }
+      }
+      return { mixIndex: 0, positionSec: 0 };
+    }
+
+    function audioSideEl(side) {
+      return side === 0 ? bgmA : bgmB;
+    }
+
+    function activeAudioEl() {
+      return audioSideEl(activeAudioSide);
+    }
+
+    function standbyAudioSide() {
+      return 1 - activeAudioSide;
+    }
+
+    function standbyAudioEl() {
+      return audioSideEl(standbyAudioSide());
+    }
+
+    function nextMixIndex(mixIndex) {
+      return (mixIndex + 1) % broadcastMixes.length;
+    }
+
+    function mixRemainingSec(state) {
+      return broadcastMixes[state.mixIndex].durationSec - state.positionSec;
+    }
+
+    function mixMp3Url(mixIndex) {
+      return broadcastMixes[mixIndex].mp3;
+    }
+
+    function mixSrcToken(mixIndex) {
+      return decodeURIComponent(mixMp3Url(mixIndex).split("/").pop() || "");
+    }
+
+    function slotHasMixSrc(el, mixIndex) {
+      if (!el.src) return false;
+      const token = mixSrcToken(mixIndex);
+      return decodeURIComponent(el.src).includes(token);
+    }
+
+    function broadcastClockDelta(expected, actual, mixDuration) {
+      let delta = actual - expected;
+      if (delta > mixDuration / 2) delta -= mixDuration;
+      if (delta < -mixDuration / 2) delta += mixDuration;
+      return delta;
+    }
+
+    function shouldCorrectDrift(expected, actual, mixDuration, recoverMode) {
+      const delta = broadcastClockDelta(expected, actual, mixDuration);
+      const threshold = recoverMode
+        ? BROADCAST_DRIFT_RECOVER_THRESHOLD_SEC
+        : BROADCAST_DRIFT_THRESHOLD_SEC;
+      if (delta > 0.2) {
+        radioDiag("drift_skip_ahead", { expected, actual, delta, threshold });
+        return false;
+      }
+      const lagSec = -delta;
+      if (lagSec <= threshold) return false;
+      return true;
+    }
+
+    function isBufferedForSeek(el, seekSec) {
+      if (!Number.isFinite(seekSec) || seekSec < 0) return false;
+      if (seekSec <= 0.25) {
+        return el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+      }
+      if (el.readyState < HTMLMediaElement.HAVE_METADATA) return false;
+      const ranges = el.buffered;
+      const aheadNeed = BROADCAST_SEEK_BUFFER_AHEAD_SEC;
+      for (let i = 0; i < ranges.length; i++) {
+        const start = ranges.start(i);
+        const end = ranges.end(i);
+        if (seekSec >= start - 0.25 && seekSec <= end) {
+          return end - seekSec >= aheadNeed;
+        }
+      }
+      return false;
+    }
+
+    function isSlotPlayable(side, seekSec) {
+      const el = audioSideEl(side);
+      if (slotMixIndex[side] < 0) return false;
+      if (el.error) return false;
+      if (el.readyState < HTMLMediaElement.HAVE_METADATA) return false;
+      if (!Number.isFinite(el.duration) || el.duration <= 0) return false;
+      if (seekSec <= 0.25) {
+        return el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+      }
+      if (isBufferedForSeek(el, seekSec)) return true;
+      if (el.seeking) return false;
+      return Math.abs(el.currentTime - seekSec) <= 0.4;
+    }
+
+    function canAttemptSeek(el, seekSec, strict) {
+      if (!Number.isFinite(seekSec) || seekSec < 0) return false;
+      if (seekSec <= 0.25) {
+        return el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+      }
+      if (el.readyState < HTMLMediaElement.HAVE_METADATA) return false;
+      if (isBufferedForSeek(el, seekSec)) return true;
+      if (strict) return false;
+      return Number.isFinite(el.duration) && seekSec < el.duration - 0.05;
+    }
+
+    function activePlaybackUndisturbed() {
+      const el = activeAudioEl();
+      return (
+        playbackUnlocked &&
+        !audioMuted &&
+        slotMixIndex[activeAudioSide] >= 0 &&
+        !el.paused &&
+        !el.seeking
+      );
+    }
+
+    function applySlotSeek(side, seekSec, strict = true) {
+      const el = audioSideEl(side);
+      if (side === activeAudioSide && activePlaybackUndisturbed()) return;
+      if (el.seeking) return;
+      if (el.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      if (el.error) return;
+      if (Math.abs(el.currentTime - seekSec) <= 0.05) return;
+      if (seekSec > 0.25 && !canAttemptSeek(el, seekSec, strict)) {
+        radioDiag("seek_blocked_unbuffered", {
+          side,
+          seekSec,
+          strict,
+          snap: audioElSnapshot(el, side)
+        });
+        return;
+      }
+      if (
+        seekSec < el.currentTime - 0.35 &&
+        (strict || (side === activeAudioSide && playbackUnlocked && !el.paused))
+      ) {
+        radioDiag("seek_blocked_backward", { side, seekSec, currentTime: el.currentTime });
+        return;
+      }
+      const prev = el.currentTime;
+      try {
+        el.currentTime = seekSec;
+        radioDiag("seek_apply", { side, from: prev, to: seekSec });
+      } catch {
+        /* ignore invalid seek while loading */
+      }
+    }
+
+    function prepareAudioSide(side, mixIndex, positionSec) {
+      const el = audioSideEl(side);
+      const mix = broadcastMixes[mixIndex];
+      slotSeekTarget[side] = positionSec;
+
+      const already = slotMixIndex[side] === mixIndex && slotHasMixSrc(el, mixIndex);
+      if (already) {
+        if (
+          !(side === activeAudioSide && activePlaybackUndisturbed()) &&
+          el.readyState >= HTMLMediaElement.HAVE_METADATA
+        ) {
+          tryApplySlotSeekWhenReady(side);
+        }
+        return;
+      }
+
+      slotMixIndex[side] = mixIndex;
+      slotPrepAttempts[side] = 0;
+      el.preload = "auto";
+      el.loop = false;
+      if (el.error) {
+        el.pause();
+        el.removeAttribute("src");
+        el.load();
+      }
+      el.src = mix.mp3;
+      el.load();
+    }
+
+    function seekStrictnessForSlot(side) {
+      const el = audioSideEl(side);
+      const seek = slotSeekTarget[side];
+      if (!Number.isFinite(seek)) return true;
+      return Math.abs(el.currentTime - seek) <= BROADCAST_DRIFT_THRESHOLD_SEC;
+    }
+
+    function tryApplySlotSeekWhenReady(side, strict = null) {
+      const el = audioSideEl(side);
+      if (side === activeAudioSide && activePlaybackUndisturbed()) return false;
+      const seek = slotSeekTarget[side];
+      if (!Number.isFinite(seek)) return false;
+      if (el.readyState < HTMLMediaElement.HAVE_METADATA) return false;
+      if (el.seeking) return false;
+      if (Math.abs(el.currentTime - seek) <= 0.05) return true;
+      if (
+        side === activeAudioSide &&
+        playbackUnlocked &&
+        !el.paused &&
+        seek < el.currentTime - 0.35
+      ) {
+        slotSeekTarget[side] = el.currentTime;
+        return true;
+      }
+      const useStrict = strict === null ? seekStrictnessForSlot(side) : strict;
+      if (!canAttemptSeek(el, seek, useStrict)) return false;
+      applySlotSeek(side, seek, useStrict);
+      return true;
+    }
+
+    function onSlotMediaReady(side) {
+      const el = audioSideEl(side);
+      const mixIndex = slotMixIndex[side];
+      if (mixIndex < 0) return;
+      if (!(side === activeAudioSide && activePlaybackUndisturbed())) {
+        tryApplySlotSeekWhenReady(side);
+      }
+      const state = resolveBroadcastState();
+      if (!state) return;
+
+      const standby = standbyAudioSide();
+      if (side === standby && mixIndex === nextMixIndex(state.mixIndex) && slotSeekTarget[side] === 0) {
+        return;
+      }
+      if (
+        side === activeAudioSide &&
+        mixIndex === state.mixIndex &&
+        el.paused &&
+        playbackUnlocked &&
+        !audioMuted
+      ) {
+        el.play().catch(() => {});
+      }
+    }
+
+    function wireAudioSlot(side) {
+      const el = audioSideEl(side);
+      const bump = () => onSlotMediaReady(side);
+      el.addEventListener("loadedmetadata", bump);
+      el.addEventListener("canplay", bump);
+      el.addEventListener("progress", () => {
+        const elp = audioSideEl(side);
+        if (side === activeAudioSide && playbackUnlocked && !elp.paused) return;
+        const now = Date.now();
+        if (now - slotSeekProgressLastMs[side] < BROADCAST_SEEK_PROGRESS_DEBOUNCE_MS) return;
+        slotSeekProgressLastMs[side] = now;
+        tryApplySlotSeekWhenReady(side);
+      });
+      el.addEventListener("error", () => {
+        radioLog("error", "slot_media_error", slotReadinessDetail(side, slotSeekTarget[side]));
+        if (slotPrepAttempts[side] >= BROADCAST_PREP_MAX_ATTEMPTS) return;
+        slotPrepAttempts[side] += 1;
+        const mixIndex = slotMixIndex[side];
+        const seek = slotSeekTarget[side];
+        if (mixIndex < 0) return;
+        setTimeout(() => {
+          resetAudioSlot(side);
+          prepareAudioSide(side, mixIndex, seek);
+        }, 800 * slotPrepAttempts[side]);
+      });
+      el.addEventListener("ended", () => {
+        recoverBroadcastFromClock(true);
+      });
+    }
+
+    function clearHandoffRecovery() {
+      if (handoffRecoveryTimer !== null) {
+        clearInterval(handoffRecoveryTimer);
+        handoffRecoveryTimer = null;
+      }
+      handoffRecoveryDeadlineMs = 0;
+      handoffRecoveryAtBoundary = false;
+    }
+
+    function clearBroadcastSchedulers() {
+      if (boundaryHandoffTimer !== null) {
+        clearTimeout(boundaryHandoffTimer);
+        boundaryHandoffTimer = null;
+      }
+      if (preloadLeadTimer !== null) {
+        clearTimeout(preloadLeadTimer);
+        preloadLeadTimer = null;
+      }
+    }
+
+    function ensureStandbyPreparedForNextMix(state) {
+      if (!state) return;
+      const nextIdx = nextMixIndex(state.mixIndex);
+      const standby = standbyAudioSide();
+      if (slotMixIndex[standby] !== nextIdx) {
+        prepareAudioSide(standby, nextIdx, 0);
+      } else {
+        slotSeekTarget[standby] = 0;
+        tryApplySlotSeekWhenReady(standby);
+      }
+    }
+
+    function slotReadinessDetail(side, seekSec) {
+      const el = audioSideEl(side);
+      const buf = [];
+      for (let i = 0; i < el.buffered.length; i++) {
+        buf.push({ s: el.buffered.start(i), e: el.buffered.end(i) });
+      }
+      return {
+        side,
+        mixIndex: slotMixIndex[side],
+        seekSec,
+        readyState: el.readyState,
+        paused: el.paused,
+        currentTime: el.currentTime,
+        buffered: buf,
+        playable: isSlotPlayable(side, seekSec)
+      };
+    }
+
+    function completeGaplessHandoff(handoffSide, needIdx, needPos, mode) {
+      const incoming = audioSideEl(handoffSide);
+      const outgoing = activeAudioEl();
+      incoming.muted = audioMuted;
+      slotSeekTarget[handoffSide] = needPos;
+      tryApplySlotSeekWhenReady(handoffSide);
+
+      if (needPos > 0.25 && !isSlotPlayable(handoffSide, needPos)) {
+        radioLog("warn", "handoff_deferred_not_buffered", {
+          mode,
+          mixIndex: needIdx,
+          positionSec: needPos,
+          ...slotReadinessDetail(handoffSide, needPos)
+        });
+        scheduleStandbyHandoffRecovery(handoffSide, needIdx, needPos, mode.includes("boundary"));
+        return false;
+      }
+
+      const playPromise = incoming.play();
+      if (playPromise) {
+        playPromise.catch((err) => {
+          radioLog("warn", "handoff_play_rejected", { mixIndex: needIdx, message: String(err) });
+        });
+      }
+      outgoing.pause();
+
+      activeAudioSide = handoffSide;
+      bgm = activeAudioEl();
+      lastDriftCorrectMs = Date.now();
+
+      const upcoming = nextMixIndex(needIdx);
+      prepareAudioSide(standbyAudioSide(), upcoming, 0);
+      scheduleBoundaryHandoff();
+      syncNowPlayingFromBroadcast();
+      radioLog("info", "handoff_complete", { mode, mixIndex: needIdx, positionSec: needPos, activeSide: handoffSide });
+      return true;
+    }
+
+    function scheduleStandbyHandoffRecovery(handoffSide, needIdx, needPos, atBoundary) {
+      if (handoffRecoveryTimer !== null) return;
+      handoffRecoveryAtBoundary = atBoundary;
+      handoffRecoveryExtendCount = 0;
+      const waitMs = atBoundary ? BROADCAST_HANDOFF_BOUNDARY_WAIT_MS : BROADCAST_HANDOFF_RECOVERY_WAIT_MS;
+      handoffRecoveryDeadlineMs = Date.now() + waitMs;
+      radioLog("warn", "handoff_standby_not_ready", {
+        ...slotReadinessDetail(handoffSide, needPos),
+        needMixIndex: needIdx,
+        atBoundary,
+        waitMs
+      });
+
+      handoffRecoveryTimer = setInterval(() => {
+        const state = resolveBroadcastState();
+        if (!state || state.mixIndex !== needIdx) {
+          clearHandoffRecovery();
+          performMixHandoffIfNeeded(false);
+          return;
+        }
+        const pos = state.positionSec;
+        if (isSlotPlayable(handoffSide, pos)) {
+          clearHandoffRecovery();
+          completeGaplessHandoff(handoffSide, needIdx, pos, "standby_ready_after_wait");
+          return;
+        }
+        prepareAudioSide(handoffSide, needIdx, pos);
+        slotSeekTarget[handoffSide] = pos;
+        tryApplySlotSeekWhenReady(handoffSide);
+
+        if (Date.now() >= handoffRecoveryDeadlineMs) {
+          if (
+            handoffRecoveryAtBoundary &&
+            handoffRecoveryExtendCount < 3 &&
+            isSlotPlayable(handoffSide, pos) === false
+          ) {
+            handoffRecoveryExtendCount += 1;
+            handoffRecoveryDeadlineMs = Date.now() + waitMs;
+            radioLog("warn", "handoff_boundary_extend_wait", {
+              extend: handoffRecoveryExtendCount,
+              ...slotReadinessDetail(handoffSide, pos),
+              needMixIndex: needIdx
+            });
+            return;
+          }
+          clearHandoffRecovery();
+          radioLog("error", "handoff_recovery_timeout", {
+            ...slotReadinessDetail(handoffSide, pos),
+            needMixIndex: needIdx,
+            atBoundary: handoffRecoveryAtBoundary
+          });
+        }
+      }, BROADCAST_HANDOFF_POLL_MS);
+    }
+
+    function scheduleBoundaryHandoff() {
+      clearBroadcastSchedulers();
+      const state = resolveBroadcastState();
+      if (!state) return;
+
+      const remainMs = mixRemainingSec(state) * 1000;
+      const nextIdx = nextMixIndex(state.mixIndex);
+      const preloadDelay = Math.max(0, remainMs - BROADCAST_PRELOAD_LEAD_SEC * 1000);
+
+      preloadLeadTimer = setTimeout(() => {
+        preloadLeadTimer = null;
+        prepareAudioSide(standbyAudioSide(), nextIdx, 0);
+      }, preloadDelay);
+
+      if (remainMs <= BROADCAST_PRELOAD_LEAD_SEC * 1000) {
+        prepareAudioSide(standbyAudioSide(), nextIdx, 0);
+      }
+
+      boundaryHandoffTimer = setTimeout(() => {
+        boundaryHandoffTimer = null;
+        performMixHandoffIfNeeded(true);
+        scheduleBoundaryHandoff();
+      }, Math.max(0, remainMs));
+    }
+
+    function performMixHandoffIfNeeded(atBoundary = false) {
+      const state = resolveBroadcastState();
+      if (!state) return false;
+
+      const activeMix = slotMixIndex[activeAudioSide];
+      if (activeMix === state.mixIndex) {
+        ensureStandbyPreparedForNextMix(state);
+        scheduleBoundaryHandoff();
+        return false;
+      }
+
+      const needIdx = state.mixIndex;
+      const needPos = state.positionSec;
+      const handoffSide = standbyAudioSide();
+
+      if (slotMixIndex[handoffSide] !== needIdx) {
+        prepareAudioSide(handoffSide, needIdx, needPos);
+      } else {
+        slotSeekTarget[handoffSide] = needPos;
+        tryApplySlotSeekWhenReady(handoffSide);
+      }
+
+      if (!isSlotPlayable(handoffSide, needPos)) {
+        scheduleStandbyHandoffRecovery(handoffSide, needIdx, needPos, atBoundary);
+        return false;
+      }
+
+      clearHandoffRecovery();
+      return completeGaplessHandoff(handoffSide, needIdx, needPos, "standby_ready");
+    }
+
+    function recoverBroadcastFromClock(forceHandoff = false) {
+      const now = Date.now();
+      if (broadcastRecoveryPending || now - lastBroadcastRecoveryMs < BROADCAST_RECOVERY_DEBOUNCE_MS) {
+        return;
+      }
+      broadcastRecoveryPending = true;
+      lastBroadcastRecoveryMs = now;
+      try {
+        const state = resolveBroadcastState();
+        if (!state) return;
+        clearBroadcastSchedulers();
+
+        const activeMix = slotMixIndex[activeAudioSide];
+        const active = activeAudioEl();
+        if (activeMix !== state.mixIndex || forceHandoff) {
+          performMixHandoffIfNeeded(false);
+        } else {
+          if (active.paused || !playbackUnlocked) {
+            syncAudioToBroadcast(true);
+          }
+          scheduleBoundaryHandoff();
+        }
+        if (playbackUnlocked && !activeAudioEl().paused) {
+          syncNowPlayingFromAudio();
+        } else {
+          syncNowPlayingFromBroadcast();
+        }
+      } finally {
+        broadcastRecoveryPending = false;
+      }
+    }
+
+
+    function syncAudioToBroadcast(force = false) {
+      const state = resolveBroadcastState();
+      if (!state) return false;
+
+      if (activePlaybackUndisturbed()) {
+        return true;
+      }
+
+      if (slotMixIndex[activeAudioSide] !== state.mixIndex) {
+        return performMixHandoffIfNeeded(false);
+      }
+
+      if (!force) {
+        return true;
+      }
+
+      prepareAudioSide(activeAudioSide, state.mixIndex, state.positionSec);
+      const active = activeAudioEl();
+      if (active.readyState < HTMLMediaElement.HAVE_METADATA) return true;
+
+      const mixDuration = broadcastMixes[state.mixIndex].durationSec;
+      const expected = state.positionSec;
+      const actual = active.currentTime;
+      const delta = broadcastClockDelta(expected, actual, mixDuration);
+      radioDiag("drift_sync_check", {
+        force: true,
+        expected,
+        actual,
+        delta,
+        recover: true
+      });
+
+      if (!shouldCorrectDrift(expected, actual, mixDuration, true)) {
+        return true;
+      }
+      if (active.seeking) return true;
+      slotSeekTarget[activeAudioSide] = expected;
+      if (tryApplySlotSeekWhenReady(activeAudioSide, false)) {
+        lastDriftCorrectMs = Date.now();
+        radioLog("info", "drift_correct", {
+          expected,
+          actual,
+          delta,
+          recover: true,
+          strictSeek: false
+        });
+      }
+      return true;
+    }
+
+    function broadcastAudioTick() {
+      const state = resolveBroadcastState();
+      if (!state) return;
+
+      if (slotMixIndex[activeAudioSide] !== state.mixIndex) {
+        performMixHandoffIfNeeded(false);
+        return;
+      }
+
+      ensureStandbyPreparedForNextMix(state);
+      const remain = mixRemainingSec(state);
+      const standby = standbyAudioSide();
+      const nextIdx = nextMixIndex(state.mixIndex);
+      if (remain <= BROADCAST_PRELOAD_LEAD_SEC && !isSlotPlayable(standby, 0)) {
+        radioLog("warn", "standby_preload_behind", {
+          remainSec: remain,
+          nextMixIndex: nextIdx,
+          ...slotReadinessDetail(standby, 0)
+        });
+      }
+    }
+
+    function startBroadcastAudioLoop() {
+      if (broadcastTickTimer !== null) return;
+      broadcastTickTimer = setInterval(broadcastAudioTick, BROADCAST_TICK_MS);
+    }
+
+    function scheduleBroadcastStartCheck() {
+      if (broadcastWaitTimer !== null) {
+        clearTimeout(broadcastWaitTimer);
+        broadcastWaitTimer = null;
+      }
+      if (resolveBroadcastState() !== null) return;
+      const msUntil = BROADCAST_START_MS - Date.now();
+      if (msUntil <= 0) return;
+      broadcastWaitTimer = setTimeout(() => {
+        broadcastWaitTimer = null;
+        syncNowPlayingFromBroadcast();
+        tryStartMutedPlayback();
+      }, Math.min(msUntil, 2147483647));
+    }
+
+    function syncNowPlayingFromBroadcast() {
+      const state = resolveBroadcastState();
+      const mixIndex = state?.mixIndex ?? 0;
+      const t = state?.positionSec ?? 0;
+      const tracks = broadcastMixes[mixIndex].tracks;
+      const idx = trackIndexAt(t, tracks);
+      if (idx !== nowPlayingTrackIndex || mixIndex !== nowPlayingMixIndex) {
+        nowPlayingMixIndex = mixIndex;
+        nowPlayingTrackIndex = idx;
+        applyNowPlaying(tracks[idx]);
+      }
+    }
+
+    function artistLineFor(track) {
+      return track.artists.map((a) => a.name).join(", ");
+    }
+
+    function artistLineUpper(track) {
+      return track.artists.map((a) => a.name.toUpperCase()).join(", ");
+    }
+
+
+    function artistPlatformEntries(artist) {
+      if (!artist) return [];
+      const links = artistLinks(artist);
+      if (links) {
+        return ARTIST_PLATFORM_ORDER.filter((id) => {
+          const href = links[id];
+          return typeof href === "string" && href.trim().length > 0;
+        }).map((id) => ({ id, label: artistPlatformLabel(id), href: links[id].trim() }));
+      }
+      if (artist.href) {
+        return [{ id: "IG", label: artistPlatformLabel("IG"), href: artist.href }];
+      }
+      return [];
+    }
+
+
+    function appendArtistExpandTrigger(host, box, artistIndex, artist) {
+      if (!artistPlatformEntries(artist).length) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "title-artist-trigger";
+      btn.setAttribute("aria-expanded", isArtistExpanded(artistIndex) ? "true" : "false");
+      btn.style.left = `${box.left}px`;
+      btn.style.top = `${box.top}px`;
+      btn.style.width = `${Math.max(1, box.width)}px`;
+      btn.style.height = `${Math.max(1, box.height)}px`;
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleArtistExpand(artistIndex);
+      });
+      host.appendChild(btn);
+    }
+
+    function appendArtistPlatformLinkRows(host, region, artist, probe, xScale, yScale) {
+      artistPlatformBaselines(region, probe, artist).forEach((row) => {
+        if (!row.href) return;
+        const top = (row.baselineY - row.metrics.ascent) * yScale;
+        const left = region.x * xScale;
+        const width = Math.max(row.metrics.width, region.w || row.metrics.width) * xScale;
+        const height = row.metrics.height * yScale;
+        const a = document.createElement("a");
+        a.href = row.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "title-platform-link";
+        a.setAttribute("aria-label", `${artist.name} on ${row.label}`);
+        a.style.left = `${left}px`;
+        a.style.top = `${top}px`;
+        a.style.width = `${width}px`;
+        a.style.height = `${height}px`;
+        const swallow = (e) => {
+          e.stopPropagation();
+        };
+        a.addEventListener("pointerdown", swallow);
+        a.addEventListener("mousedown", swallow);
+        a.addEventListener("click", swallow);
+        host.appendChild(a);
+      });
+    }
+
+
+    function titleDropdownPadDev(bctx, track) {
+      if (!track || !trackHasExpandedArtist(track)) return 0;
+      let maxLines = 0;
+      track.artists.forEach((artist, index) => {
+        if (!isArtistExpanded(index)) return;
+        maxLines = Math.max(maxLines, artistPlatformEntries(artist).length);
+      });
+      return artistPlatformStackHeight(bctx, maxLines);
+    }
+
+    function titleDropdownPadCssForTrack(track, probe) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      return Math.ceil(titleDropdownPadDev(probe, track) / dpr);
+    }
+
+    function titleContentMidY(canvasHeightDev, padDev) {
+      return padDev + (canvasHeightDev - padDev) / 2;
+    }
+
+    function artistPlatformLineStep(lineH) {
+      return lineH * 1.5;
+    }
+
+    function artistPlatformBaselineY(nameBaselineY, step, index, count) {
+      return nameBaselineY - step * (count - index);
+    }
+
+    function artistPlatformStackHeight(bctx, lineCount) {
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const n = Math.max(0, lineCount ?? ARTIST_PLATFORM_ORDER.length);
+      return n > 0 ? artistPlatformLineStep(lineH) * n : 0;
+    }
+
+    function drawArtistPlatformStacks(bctx, regions, fillStyle) {
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const step = artistPlatformLineStep(lineH);
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = fontOf(fontSize);
+      bctx.fillStyle = fillStyle;
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      applyVcrTextSoftness(bctx);
+      regions.forEach((region) => {
+        if (region.artistIndex == null || !isArtistExpanded(region.artistIndex) || !region.artist) return;
+        const entries = artistPlatformEntries(region.artist);
+        entries.forEach((entry, index) => {
+          const y = artistPlatformBaselineY(region.baselineY, step, index, entries.length);
+          bctx.fillText(entry.label, region.x, y);
+        });
+      });
+      clearVcrTextSoftness(bctx);
+    }
+
+    function artistExpandKey(mixIndex, trackIndex, artistIndex) {
+      return `${mixIndex}:${trackIndex}:${artistIndex}`;
+    }
+
+    function currentNowPlayingTrack() {
+      if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return null;
+      return broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex];
+    }
+
+    function isArtistExpanded(artistIndex) {
+      if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return false;
+      return expandedArtists.has(
+        artistExpandKey(nowPlayingMixIndex, nowPlayingTrackIndex, artistIndex)
+      );
+    }
+
+    function trackHasExpandedArtist(track) {
+      if (!track) return false;
+      return track.artists.some((_, i) => isArtistExpanded(i));
+    }
+
+    function artistPlatformBaselines(region, bctx, artist) {
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const step = artistPlatformLineStep(lineH);
+      const entries = artistPlatformEntries(artist);
+      return entries.map((entry, index) => {
+        const metrics = muteTextMetrics(bctx, entry.label, fontSize, TITLE_LETTER_SPACING);
+        return {
+          label: entry.label,
+          href: entry.href,
+          baselineY: artistPlatformBaselineY(region.baselineY, step, index, entries.length),
+          metrics
+        };
+      });
+    }
+
+    function syncTitleLayoutAfterArtistToggle(track) {
+      const probe = layers.white.getContext("2d");
+      const cssW = titleLayoutCssWidth();
+      titleDropdownPadCss = titleDropdownPadCssForTrack(track, probe);
+      const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fontSize = FIXED_FONT_PX;
+      lockTitleCanvasToLayout(cssW, cssH, dpr);
+      syncTitleVerticalPosition();
+      layoutTitleLinks(track);
+      visualMarkTitleDirty();
+    }
+
+    function toggleArtistExpand(artistIndex) {
+      if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return;
+      const key = artistExpandKey(nowPlayingMixIndex, nowPlayingTrackIndex, artistIndex);
+      if (expandedArtists.has(key)) expandedArtists.delete(key);
+      else expandedArtists.add(key);
+      syncTitleLayoutAfterArtistToggle(
+        broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
+      );
+    }
+
+    function drawPlainTitleText(bctx, text, x, y, fillStyle) {
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = fontOf(fontSize);
+      bctx.fillStyle = fillStyle;
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      applyVcrTextSoftness(bctx);
+      bctx.fillText(text, x, y);
+      clearVcrTextSoftness(bctx);
+    }
+
+    function drawArtistColumnInk(bctx, artist, artistIndex, x, baselineY, fillStyle) {
+      const label = artist.name.toUpperCase();
+      const nameMetrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
+      drawLabeledLine(bctx, label, x, baselineY, nameMetrics, fontSize, fillStyle, titlePanel);
+      if (!isArtistExpanded(artistIndex)) return;
+      const lineH = nameMetrics.height;
+      const step = artistPlatformLineStep(lineH);
+      const entries = artistPlatformEntries(artist);
+      entries.forEach((entry, index) => {
+        const y = artistPlatformBaselineY(baselineY, step, index, entries.length);
+        drawPlainTitleText(bctx, entry.label, x, y, fillStyle);
+      });
+    }
+
+    function titleSegmentWidth(bctx, text) {
+      if (!text) return 0;
+      return muteTextMetrics(bctx, text, fontSize, TITLE_LETTER_SPACING).width;
+    }
+
+    function titlePrefixWidth(bctx, fullLine, endIndex) {
+      if (endIndex <= 0) return 0;
+      return titleSegmentWidth(bctx, fullLine.slice(0, endIndex));
+    }
+
+    function titleSliceWidth(bctx, fullLine, startIndex, endIndex) {
+      if (endIndex <= startIndex) return 0;
+      return titlePrefixWidth(bctx, fullLine, endIndex) - titlePrefixWidth(bctx, fullLine, startIndex);
+    }
+
+    function measureTitleInkSegments(bctx, track, songUpper, startXDev) {
+      let x = startXDev;
+      const artists = [];
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(bctx, ", ");
+        const label = artist.name.toUpperCase();
+        const w = titleSegmentWidth(bctx, label);
+        artists.push({ name: artist.name, x: x, w: w });
+        x += w;
+      });
+      const gapW = titleSegmentWidth(bctx, "   ");
+      const gap = { x: x, w: gapW };
+      x += gapW;
+      const songW = titleSegmentWidth(bctx, songUpper);
+      const song = { x: x, w: songW };
+      return { artists, gap, song };
+    }
+
+    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = fontOf(fontSize);
+      bctx.fillStyle = fillStyle;
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      applyVcrTextSoftness(bctx);
+
+      let x = textXDev;
+      const regions = [];
+      track.artists.forEach((artist, index) => {
+        if (index > 0) {
+          const sep = ", ";
+          bctx.fillText(sep, x, textY);
+          x += titleSegmentWidth(bctx, sep);
+        }
+        const label = artist.name.toUpperCase();
+        const nameX = x;
+        const nameW = titleSegmentWidth(bctx, label);
+        bctx.fillText(label, nameX, textY);
+        regions.push({
+          x: nameX,
+          baselineY: textY,
+          w: nameW,
+          name: artist.name,
+          artistIndex: index,
+          artist
+        });
+        x += nameW;
+      });
+      clearVcrTextSoftness(bctx);
+      drawArtistPlatformStacks(bctx, regions, fillStyle);
+    }
+
+    function drawTitleInkSegments(bctx, track, songUpper, textXDev, textY, fillStyle) {
+      drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle);
+      let x = textXDev;
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(bctx, ", ");
+        x += titleSegmentWidth(bctx, artist.name.toUpperCase());
+      });
+      const gap = "   ";
+      applyVcrTextSoftness(bctx);
+      bctx.fillText(gap, x, textY);
+      x += titleSegmentWidth(bctx, gap);
+      bctx.fillText(songUpper, x, textY);
+      clearVcrTextSoftness(bctx);
+    }
+
+    function titleLinkLayout(line, track) {
+      const probe = layers.white.getContext("2d");
+      const block = titleLineMetrics(probe, line);
+      if (!block) return null;
+
+      const wCss = canvas.clientWidth || LAYOUT_CSS_W;
+      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
+      const xScale = wCss / canvas.width;
+      const yScale = hCss / canvas.height;
+      const padDev = titleDropdownPadDev(probe, track);
+      const midYDev = titleContentMidY(canvas.height, padDev);
+      let textXDev = (canvas.width - block.blockW) / 2 + block.inset.x;
+      textXDev = Math.max(block.inset.x, Math.min(textXDev, canvas.width - block.blockW - block.inset.x));
+      const textX = textXDev * xScale;
+
+      const textYDev = midYDev - block.blockH / 2 + block.inset.y + block.metrics.ascent;
+      const bandTop = (textYDev - block.metrics.ascent) * yScale;
+      const bandH = block.metrics.height * yScale;
+
+      return { textX, bandTop, bandH, probe, textYDev, yScale };
+    }
+
+    function charIndexToCanvasX(bctx, mobile, lines, artistLine, charIndex, canvasWidthDev) {
+      let cursor = 0;
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
+        const lineStart = cursor;
+        const lineEnd = cursor + line.length;
+        if (charIndex >= lineStart && charIndex <= lineEnd) {
+          const offsetInLine = Math.min(line.length, charIndex - lineStart);
+          const prefix = line.slice(0, offsetInLine);
+          const lineX = centeredLineX(bctx, line, canvasWidthDev);
+          return lineX + muteTextMetrics(bctx, prefix, fontSize, TITLE_LETTER_SPACING).width;
+        }
+        cursor = lineEnd;
+        if (li < lines.length - 1 && cursor < artistLine.length) cursor += 1;
+      }
+      return centeredLineX(bctx, lines[lines.length - 1] || "", canvasWidthDev);
+    }
+
+    function eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev) {
+      const artistLine = artistLineUpper(track);
+      const regions = [];
+      track.artists.forEach((artist, index) => {
+        let charIndex = 0;
+        for (let i = 0; i < index; i++) {
+          charIndex += track.artists[i].name.toUpperCase().length;
+          charIndex += 2;
+        }
+        const label = artist.name.toUpperCase();
+        const start = charIndex;
+        const end = charIndex + label.length;
+        const xStartDev = charIndexToCanvasX(
+          probe,
+          mobile,
+          mobile.artistLines,
+          artistLine,
+          start,
+          wDev
+        );
+        const xEndDev = charIndexToCanvasX(
+          probe,
+          mobile,
+          mobile.artistLines,
+          artistLine,
+          end,
+          wDev
+        );
+        let lineIndex = 0;
+        let cursor = 0;
+        for (let li = 0; li < mobile.artistLines.length; li++) {
+          const line = mobile.artistLines[li];
+          const lineEnd = cursor + line.length;
+          if (start < lineEnd) {
+            lineIndex = li;
+            break;
+          }
+          cursor = lineEnd;
+          if (li < mobile.artistLines.length - 1 && cursor < artistLine.length) cursor += 1;
+        }
+        const baselineY = lineBaselineY(
+          blockTopDev,
+          mobile.inset,
+          mobile.lineMetrics,
+          lineIndex,
+          mobile.lineH,
+          mobile.lineGap
+        );
+        regions.push({
+          x: Math.min(xStartDev, xEndDev),
+          baselineY,
+          w: Math.max(Math.abs(xEndDev - xStartDev), 1),
+          name: artist.name,
+          artistIndex: index,
+          artist
+        });
+      });
+      return regions;
+    }
+
+    function layoutTitleLinksMobile(track) {
+      if (!titleLinksHost || !canvas) return;
+      titleLinksHost.innerHTML = "";
+
+      const song = track.song.toUpperCase();
+      const artistLine = artistLineUpper(track);
+      const probe = layers.white.getContext("2d");
+      const wDev = canvas.width;
+      const wCss = canvas.clientWidth || titleLayoutCssWidth();
+      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
+      const xScale = wCss / wDev;
+      const yScale = hCss / canvas.height;
+      const mobile = mobileTitleBlockMetrics(probe, artistLine, song, wDev, track);
+      const padDev = titleDropdownPadDev(probe, track);
+      const midYDev = titleContentMidY(canvas.height, padDev);
+      const anchorH = mobile.anchorBlockH || mobile.blockH;
+      const blockTopDev = midYDev - anchorH / 2;
+      eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
+        const bandTop = (region.baselineY - mobile.lineMetrics.ascent) * yScale;
+        const bandH = mobile.lineH * yScale;
+        appendArtistExpandTrigger(
+          titleLinksHost,
+          {
+            left: region.x * xScale,
+            top: bandTop,
+            width: Math.max(1, region.w * xScale),
+            height: bandH
+          },
+          region.artistIndex,
+          region.artist
+        );
+        if (isArtistExpanded(region.artistIndex)) {
+          appendArtistPlatformLinkRows(titleLinksHost, region, region.artist, probe, xScale, yScale);
+        }
+      });
+
+      const songStartY = mobileSongStartYDev(blockTopDev, mobile);
+
+      mobile.songLines.forEach((line, index) => {
+        const lineXDev = centeredLineX(probe, line, wDev);
+        const lineWDev = muteTextMetrics(probe, line, fontSize, TITLE_LETTER_SPACING).width;
+        const yDev = songStartY + index * (mobile.lineH + mobile.lineGap);
+        const shield = document.createElement("span");
+        shield.className = "title-song-shield";
+        shield.setAttribute("aria-hidden", "true");
+        shield.style.left = `${lineXDev * xScale}px`;
+        shield.style.top = `${(yDev - mobile.lineMetrics.ascent) * yScale}px`;
+        shield.style.width = `${lineWDev * xScale}px`;
+        shield.style.height = `${mobile.lineH * yScale}px`;
+        titleLinksHost.appendChild(shield);
+      });
+    }
+
+    function layoutTitleLinks(track) {
+      if (!titleLinksHost || !canvas) return;
+      titleLinksHost.innerHTML = "";
+
+      if (useWrappedTitleLayout()) {
+        layoutTitleLinksMobile(track);
+        return;
+      }
+
+      const song = track.song.toUpperCase();
+      const artistLine = artistLineUpper(track);
+      const fullLine = titleLineText(artistLine, song);
+      const layout = titleLinkLayout(fullLine, track);
+      if (!layout) return;
+
+      const { textX, bandTop, bandH, probe, textYDev, yScale } = layout;
+      const wCss = canvas.clientWidth || LAYOUT_CSS_W;
+      const xScale = wCss / canvas.width;
+      const textXDev = textX / xScale;
+      const segs = measureTitleInkSegments(probe, track, song, textXDev);
+      const toCss = (xDev, wDev) => ({
+        left: xDev * xScale,
+        width: Math.max(0, wDev * xScale)
+      });
+
+      const addShield = (className, box) => {
+        if (box.width <= 0) return;
+        const shield = document.createElement("span");
+        shield.className = className;
+        shield.setAttribute("aria-hidden", "true");
+        shield.style.left = `${box.left}px`;
+        shield.style.top = `${bandTop}px`;
+        shield.style.width = `${box.width}px`;
+        shield.style.height = `${bandH}px`;
+        titleLinksHost.appendChild(shield);
+      };
+
+      addShield("title-gap-shield", toCss(segs.gap.x, segs.gap.w));
+      addShield("title-song-shield", toCss(segs.song.x, segs.song.w));
+
+      segs.artists.forEach((seg, artistIndex) => {
+        const box = toCss(seg.x, seg.w);
+        appendArtistExpandTrigger(
+          titleLinksHost,
+          { left: box.left, top: bandTop, width: Math.max(1, box.width), height: bandH },
+          artistIndex,
+          track.artists[artistIndex]
+        );
+        if (isArtistExpanded(artistIndex)) {
+          const region = { x: seg.x, baselineY: textYDev, w: seg.w };
+          appendArtistPlatformLinkRows(
+            titleLinksHost,
+            region,
+            track.artists[artistIndex],
+            probe,
+            xScale,
+            yScale
+          );
+        }
+      });
+    }
+
+    function applyNowPlaying(track) {
+      expandedArtists.clear();
+      titleDropdownPadCss = 0;
+      const artistLine = artistLineFor(track);
+      artistText = artistLine.toUpperCase();
+      songText = track.song.toUpperCase();
+      titleDisplayText = titleLineText(artistText, songText);
+      heading.textContent = useWrappedTitleLayout()
+        ? `${artistText}\n${songText}`
+        : titleDisplayText;
+      if (useWrappedTitleLayout()) {
+        syncWrappedTitleCanvasSize();
+      }
+      layoutTitleLinks(track);
+      visualMarkTitleDirty();
+    }
+
+    function syncNowPlayingFromAudio() {
+      const active = activeAudioEl();
+      if (!playbackUnlocked || active.paused) {
+        syncNowPlayingFromBroadcast();
+        return;
+      }
+      const mixIndex = slotMixIndex[activeAudioSide];
+      if (mixIndex < 0) {
+        syncNowPlayingFromBroadcast();
+        return;
+      }
+      const tracks = broadcastMixes[mixIndex].tracks;
+      const t = active.currentTime;
+      if (!Number.isFinite(t) || t < 0) return;
+      const idx = trackIndexAt(t, tracks);
+      if (idx !== nowPlayingTrackIndex || mixIndex !== nowPlayingMixIndex) {
+        nowPlayingMixIndex = mixIndex;
+        nowPlayingTrackIndex = idx;
+        applyNowPlaying(tracks[idx]);
+      }
+    }
+
+    function resetAudioSlot(side) {
+      const el = audioSideEl(side);
+      el.pause();
+      slotMixIndex[side] = -1;
+      slotPrepAttempts[side] = 0;
+      el.removeAttribute("src");
+      el.load();
+    }
+
+    function prepareActiveSlotForBroadcast() {
+      const state = resolveBroadcastState();
+      if (!state) return false;
+      const active = activeAudioEl();
+      if (active.error) {
+        resetAudioSlot(activeAudioSide);
+      }
+      prepareAudioSide(activeAudioSide, state.mixIndex, state.positionSec);
+      return true;
+    }
+
+    function waitUntilSlotPlayable(side, timeoutMs = 25000) {
+      const seek = slotSeekTarget[side];
+      if (isSlotPlayable(side, seek)) return Promise.resolve();
+      const el = audioSideEl(side);
+      return new Promise((resolve, reject) => {
+        const tick = () => {
+          tryApplySlotSeekWhenReady(side, false);
+          if (isSlotPlayable(side, seek)) {
+            cleanup();
+            resolve();
+          }
+        };
+        const cleanup = () => {
+          clearTimeout(timer);
+          el.removeEventListener("progress", tick);
+          el.removeEventListener("canplay", tick);
+          el.removeEventListener("loadedmetadata", tick);
+        };
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("slot_playable_timeout"));
+        }, timeoutMs);
+        el.addEventListener("progress", tick);
+        el.addEventListener("canplay", tick);
+        el.addEventListener("loadedmetadata", tick);
+        tick();
+      });
+    }
+
+    async function tryStartMutedPlayback() {
+      if (resolveBroadcastState() === null) {
+        scheduleBroadcastStartCheck();
+        syncNowPlayingFromBroadcast();
+        return false;
+      }
+      prepareActiveSlotForBroadcast();
+      syncAudioToBroadcast(true);
+      syncBroadcastMuteState();
+      const active = activeAudioEl();
+      try {
+        await waitUntilSlotPlayable(activeAudioSide);
+        await active.play();
+        syncNowPlayingFromAudio();
+      } catch (err) {
+        radioLog("warn", "start_playback_rejected", { message: String(err) });
+        return false;
+      }
+      return true;
+    }
+
+    function syncBroadcastMuteState() {
+      bgmA.muted = audioMuted;
+      bgmB.muted = audioMuted;
+    }
+
+    function onAudioPlaybackSignal() {
+      if (radioAnalyser && radioStreamTaps.length === 0) {
+        attachRadioAnalyserTaps();
+      }
+      syncNowPlayingFromAudio();
+    }
+
+    let radioAudioInited = false;
+
+    let radioStreamTaps = [];
+
+    function detachRadioAnalyserTaps() {
+      for (const node of radioStreamTaps) {
+        try {
+          node.disconnect();
+        } catch {
+          /* ignore */
+        }
+      }
+      radioStreamTaps = [];
+    }
+
+    function attachRadioAnalyserTaps() {
+      if (!radioAnalyser || !radioAudioCtx) return;
+      detachRadioAnalyserTaps();
+      for (const el of [bgmA, bgmB]) {
+        if (typeof el.captureStream !== "function") continue;
+        let stream;
+        try {
+          stream = el.captureStream();
+        } catch {
+          continue;
+        }
+        const src = radioAudioCtx.createMediaStreamSource(stream);
+        src.connect(radioAnalyser);
+        radioStreamTaps.push(src);
+      }
+    }
+
+    function initRadioAudioAnalyser() {
+      if (radioAnalyser) return;
+      try {
+        radioAudioCtx = new AudioContext();
+        radioAnalyser = radioAudioCtx.createAnalyser();
+        radioAnalyser.fftSize = 256;
+        radioAnalyser.smoothingTimeConstant = 0.55;
+        radioAnalyser.minDecibels = -88;
+        radioAnalyser.maxDecibels = -18;
+        attachRadioAnalyserTaps();
+      } catch {
+        detachRadioAnalyserTaps();
+        radioAnalyser = null;
+        radioAudioCtx = null;
+      }
+    }
+
+    async function resumeRadioAudioContext() {
+      if (radioAudioCtx && radioAudioCtx.state === "suspended") {
+        try {
+          await radioAudioCtx.resume();
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+
+    function pushScannerColumn() {
+      let sample = 0.07 + Math.random() * 0.05;
+      const active = activeAudioEl();
+      const playing = active && !active.paused;
+
+      let peakNorm = 0;
+      if (radioAnalyser && playing) {
+        const bins = new Uint8Array(radioAnalyser.frequencyBinCount);
+        radioAnalyser.getByteFrequencyData(bins);
+        let sum = 0;
+        let peak = 0;
+        const i0 = 1;
+        const i1 = Math.min(bins.length - 1, 48);
+        for (let i = i0; i <= i1; i++) {
+          sum += bins[i];
+          peak = Math.max(peak, bins[i]);
+        }
+        const avg = sum / (i1 - i0 + 1) / 255;
+        peakNorm = peak / 255;
+        sample = avg * 0.55 + peakNorm * 0.75;
+        if (audioMuted) {
+          sample = sample * 0.42 + 0.06;
+        } else {
+          sample = Math.min(1, sample * 1.2 + 0.1);
+        }
+      } else if (playing && audioMuted) {
+        sample = 0.12 + Math.random() * 0.08;
+      } else if (Math.random() < 0.035) {
+        sample = 0.14 + Math.random() * 0.22;
+      }
+
+      scannerCols.copyWithin(0, 1);
+      scannerWidths.copyWithin(0, 1);
+
+      const hotSignal = sample > 0.32 || peakNorm > 0.42;
+      const tierRoll = Math.random();
+      let widthMix;
+
+      if (tierRoll < 0.34) {
+        widthMix = 0.07 + Math.random() * 0.22;
+      } else if (tierRoll < 0.58) {
+        widthMix = 0.38 + Math.random() * 0.36;
+      } else {
+        widthMix = 0.9 + Math.random() * 0.62;
+        sample = Math.max(sample, 0.22 + Math.random() * 0.35);
+      }
+
+      if (!audioMuted && playing) {
+        if (hotSignal && Math.random() < 0.42) {
+          widthMix = Math.max(widthMix, 0.95 + Math.random() * 0.58);
+          sample = Math.max(sample, 0.35 + peakNorm * 0.45);
+        } else if (Math.random() < 0.22) {
+          widthMix = Math.max(widthMix, 0.82 + Math.random() * 0.48);
+        }
+      } else if (Math.random() < 0.14) {
+        widthMix = Math.max(widthMix, 0.78 + Math.random() * 0.45);
+        sample = Math.max(sample, 0.18 + Math.random() * 0.2);
+      }
+
+      if (Math.random() < 0.24) {
+        widthMix = 1.08 + Math.random() * 0.58;
+        sample = Math.max(sample, 0.34 + Math.random() * 0.42);
+      }
+
+      scannerCols[SCANNER_COLS - 1] = Math.min(1, Math.max(0, sample));
+      scannerWidths[SCANNER_COLS - 1] = Math.min(1.7, Math.max(0.07, widthMix));
+    }
+
+    function scannerContentBox(w, h) {
+      const inset = hudPanelInsets(hudFontSize);
+      const margin = 1;
+      const x = margin + inset.x;
+      const y = margin + inset.y;
+      return {
+        margin,
+        inset,
+        x,
+        y,
+        width: Math.max(8, w - 2 * (margin + inset.x)),
+        height: Math.max(8, h - 2 * (margin + inset.y))
+      };
+    }
+
+    const scannerPhosphorRgb = [132, 255, 178];
+
+    function scannerPhosphorRgba(a, channelAlpha = 1) {
+      const [r, g, b] = scannerPhosphorRgb;
+      return `rgba(${r}, ${g}, ${b}, ${a * channelAlpha})`;
+    }
+
+    function paintScannerSignal(bctx, plot, channelAlpha = 1) {
+      bctx.save();
+      bctx.imageSmoothingEnabled = false;
+      bctx.beginPath();
+      bctx.rect(plot.x, plot.y, plot.width, plot.height);
+      bctx.clip();
+
+      const step = Math.max(2, Math.round(plot.width / 22));
+      bctx.strokeStyle = `rgba(0, 95, 48, ${0.22 * channelAlpha})`;
+      bctx.lineWidth = 1;
+      for (let x = plot.x; x < plot.x + plot.width; x += step) {
+        bctx.beginPath();
+        bctx.moveTo(x + 0.5, plot.y);
+        bctx.lineTo(x + 0.5, plot.y + plot.height);
+        bctx.stroke();
+      }
+      for (let y = plot.y; y < plot.y + plot.height; y += step) {
+        bctx.beginPath();
+        bctx.moveTo(plot.x, y + 0.5);
+        bctx.lineTo(plot.x + plot.width, y + 0.5);
+        bctx.stroke();
+      }
+
+      const plotTop = plot.y;
+      const plotBottom = plot.y + plot.height;
+      const plotH = plot.height;
+      const colW = plot.width / SCANNER_COLS;
+
+      for (let i = 0; i < SCANNER_COLS; i++) {
+        const v = scannerCols[i];
+        if (v < 0.03) continue;
+
+        const x = plot.x + (i + 0.5) * colW;
+        const widthT = scannerWidths[i] || 0.5;
+        const thin = widthT < 0.32;
+        const lw = Math.max(0.75, colW * (0.16 + widthT * 0.95));
+        const glowW = lw * (thin ? 1.15 : 1.55);
+        const coreBoost = thin ? 0.85 : 1;
+
+        bctx.fillStyle = `rgba(45, 255, 125, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
+        bctx.fillRect(x - glowW / 2, plotTop, glowW, plotH);
+
+        const core = bctx.createLinearGradient(0, plotTop, 0, plotBottom);
+        const edgeA = (0.08 + v * 0.22) * coreBoost;
+        const midA = (0.22 + v * 0.62) * (0.85 + widthT * 0.35);
+        core.addColorStop(0, scannerPhosphorRgba(edgeA, channelAlpha));
+        core.addColorStop(0.35, scannerPhosphorRgba(midA, channelAlpha));
+        core.addColorStop(0.65, scannerPhosphorRgba(midA * 0.95, channelAlpha));
+        core.addColorStop(1, scannerPhosphorRgba(edgeA, channelAlpha));
+        bctx.strokeStyle = core;
+        bctx.lineWidth = lw;
+        bctx.beginPath();
+        bctx.moveTo(x, plotTop);
+        bctx.lineTo(x, plotBottom);
+        bctx.stroke();
+
+        if (v > 0.28 && widthT > 0.4) {
+          bctx.strokeStyle = scannerPhosphorRgba(0.12 + (v - 0.28) * (0.55 + widthT * 0.45), channelAlpha);
+          bctx.lineWidth = Math.max(0.75, lw * (thin ? 0.55 : 0.38));
+          bctx.beginPath();
+          bctx.moveTo(x, plotTop);
+          bctx.lineTo(x, plotBottom);
+          bctx.stroke();
+        }
+
+        if (!thin && v > 0.42 && widthT > 0.75) {
+          bctx.strokeStyle = scannerPhosphorRgba(0.08 + (v - 0.42) * 0.35, channelAlpha);
+          bctx.lineWidth = Math.max(1, lw * 0.22);
+          bctx.beginPath();
+          bctx.moveTo(x, plotTop);
+          bctx.lineTo(x, plotBottom);
+          bctx.stroke();
+        }
+      }
+
+      const sweepX = plot.x + plot.width - 1;
+      bctx.strokeStyle = `rgba(150, 255, 190, ${0.5 * channelAlpha})`;
+      bctx.lineWidth = 1;
+      bctx.beginPath();
+      bctx.moveTo(sweepX, plotTop);
+      bctx.lineTo(sweepX, plotBottom);
+      bctx.stroke();
+
+      bctx.restore();
+    }
+
+    function paintScannerLayers() {
+      const w = scannerCanvas.width;
+      const h = scannerCanvas.height;
+      const plot = scannerContentBox(w, h);
+
+      for (const [name, layer] of Object.entries(scannerLayers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        drawHudHighlight(bctx, 0, 0, w, h, hudPanel);
+        const alpha = name === "white" ? 1 : name === "red" ? 0.82 : 0.88;
+        paintScannerSignal(bctx, plot, alpha);
+      }
+    }
+
+    function tickScannerVisual() {
+      pushScannerColumn();
+      paintScannerLayers();
+      renderGlitch(
+        scannerCtx,
+        scannerLayers,
+        scannerCanvas.width,
+        scannerCanvas.height,
+        screenGlitchSoft()
+      );
+    }
+
+    function initRadioAudio() {
+      if (radioAudioInited) return;
+      radioAudioInited = true;
+
+      wireAudioSlot(0);
+      wireAudioSlot(1);
+      wireAudioDiagEvents(0);
+      wireAudioDiagEvents(1);
+      if (radioDiagEnabled()) startRadioDiagSampler();
+      bgmA.loop = false;
+      bgmB.loop = false;
+      syncBroadcastMuteState();
+
+      const boot = resolveBroadcastState();
+      const mixIdx = boot?.mixIndex ?? 0;
+      const pos = boot?.positionSec ?? 0;
+      activeAudioSide = 0;
+      bgm = bgmA;
+      prepareAudioSide(0, mixIdx, pos);
+      const primeStandby = () => {
+        if (!boot) return;
+        prepareAudioSide(1, nextMixIndex(mixIdx), 0);
+        ensureStandbyPreparedForNextMix(boot);
+      };
+      if (bgmA.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        primeStandby();
+      } else {
+        bgmA.addEventListener("loadedmetadata", primeStandby, { once: true });
+      }
+
+      bgmA.addEventListener("timeupdate", onAudioPlaybackSignal);
+      bgmB.addEventListener("timeupdate", onAudioPlaybackSignal);
+      bgmA.addEventListener("play", onAudioPlaybackSignal);
+      bgmB.addEventListener("play", onAudioPlaybackSignal);
+      bgmA.addEventListener("seeked", onAudioPlaybackSignal);
+      bgmB.addEventListener("seeked", onAudioPlaybackSignal);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          resumeVisualScheduler();
+          recoverBroadcastFromClock(false);
+        } else {
+          pauseVisualScheduler();
+        }
+      });
+      window.addEventListener("pageshow", (ev) => {
+        if (ev.persisted) recoverBroadcastFromClock(false);
+      });
+      window.addEventListener("focus", () => recoverBroadcastFromClock(false));
+
+      syncNowPlayingFromBroadcast();
+      scheduleBroadcastStartCheck();
+      scheduleBoundaryHandoff();
+      startBroadcastAudioLoop();
+
+      const startWhenReady = () => {
+        syncAudioToBroadcast(true);
+        tryStartMutedPlayback();
+      };
+      if (bgmA.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        startWhenReady();
+      } else {
+        bgmA.addEventListener("loadedmetadata", startWhenReady, { once: true });
+      }
+
+      scheduleTitleGlitch();
+      scheduleScreenGlitch();
+    }
+
+    const colors = {
+      white: "rgba(205, 255, 228, 0.96)",
+      red: "rgba(120, 185, 155, 0.14)",
+      cyan: "rgba(105, 200, 170, 0.11)"
+    };
+
+    const hudGrayColors = {
+      white: "rgba(178, 186, 192, 0.96)",
+      red: "rgba(165, 172, 178, 0.07)",
+      cyan: "rgba(168, 178, 186, 0.09)"
+    };
+
+    const scannerGlitchColors = {
+      white: "rgba(132, 255, 178, 0.94)",
+      red: "rgba(92, 228, 138, 0.12)",
+      cyan: "rgba(108, 255, 196, 0.1)"
+    };
+
+    const hudPanel = {
+      fill: "rgba(18, 20, 24, 0.97)",
+      border: "rgba(38, 40, 46, 0.72)"
+    };
+
+    const titleColors = {
+      white: "rgba(255, 108, 108, 0.98)",
+      red: "rgba(230, 70, 70, 0.14)",
+      cyan: "rgba(255, 140, 120, 0.1)"
+    };
+
+    const titlePanel = {
+      fill: "rgba(58, 14, 18, 0.97)",
+      border: "rgba(118, 36, 44, 0.8)"
+    };
+
+    const mutePanel = {
+      fill: "rgba(48, 38, 6, 0.97)",
+      border: "rgba(130, 100, 28, 0.82)"
+    };
+
+    function makeLayerSetFrom(palette) {
+      const set = {};
+      for (const name of Object.keys(palette)) {
+        set[name] = document.createElement("canvas");
+      }
+      return set;
+    }
+
+    function makeLayerSet() {
+      return makeLayerSetFrom(colors);
+    }
+
+    const SLUDGE_LABEL = "sSLudGe";
+
+    const canvas = document.getElementById("tv");
+    const ctx = canvas.getContext("2d");
+    const layers = makeLayerSet();
+    const muteCanvas = document.getElementById("mute-tv");
+    const muteCtx = muteCanvas.getContext("2d");
+    const muteLayers = makeLayerSet();
+    const timeCanvas = document.getElementById("time-tv");
+    const timeCtx = timeCanvas.getContext("2d");
+    const timeLayers = makeLayerSet();
+    const dateCanvas = document.getElementById("date-tv");
+    const dateCtx = dateCanvas.getContext("2d");
+    const dateLayers = makeLayerSet();
+    let datetimeTimeText = "AM 12:00";
+    let datetimeDateText = "JAN.01 2000";
+    let datetimeLastTick = -1;
+
+    const dockBarCanvas = document.getElementById("dock-bar-tv");
+    const dockBarCtx = dockBarCanvas.getContext("2d");
+    const dockBarLayers = makeLayerSet();
+    // const brandCanvas = document.getElementById("brand-tv");
+    // const brandCtx = brandCanvas.getContext("2d");
+    // const brandLayers = makeLayerSet();
+    const scannerCanvas = document.getElementById("scanner-tv");
+    const scannerCtx = scannerCanvas.getContext("2d");
+    const scannerLayers = makeLayerSetFrom(scannerGlitchColors);
+    const sludgeCanvas = document.getElementById("sludge-tv");
+    const sludgeCtx = sludgeCanvas.getContext("2d");
+    const sludgeLayers = makeLayerSet();
+    let audioMuted = true;
+    const PLAY_VISIBLE_MS = 600;
+    const PLAY_HIDDEN_MS = 300;
+    const DOT_SIZE_SCALES = [0.25, 0.5, 1];
+
+    const titleFont = '"IBM Plex Mono", monospace';
+    const TITLE_LETTER_SPACING = "0.11em";
+    const ARTIST_PLATFORM_ORDER = ["AM", "AP", "BC", "BP", "DC", "DZ", "FB", "IG", "MO", "RA", "SC", "SP", "VK", "WEB", "X", "YM", "YT"];
+    const ARTIST_PLATFORM_LABELS = {
+      AM: "AMAZON",
+      AP: "APPLE",
+      BC: "BANDCAMP",
+      BP: "BEATPORT",
+      DC: "DISCOGS",
+      DZ: "DEEZER",
+      FB: "FACEBOOK",
+      IG: "INSTAGRAM",
+      MO: "MOOD",
+      RA: "RESIDENT ADVISOR",
+      SC: "SOUNDCLOUD",
+      SP: "SPOTIFY",
+      VK: "VK",
+      WEB: "WEBSITE",
+      X: "X",
+      YM: "YOUTUBE MUSIC",
+      YT: "YOUTUBE"
+    };
+
+    function artistPlatformLabel(id) {
+      return ARTIST_PLATFORM_LABELS[id] || id;
+    }
+    const HUD_LETTER_SPACING = "0.09em";
+    let fontSize = 16;
+    let hudFontSize = 12;
+    let muteLabelText = "Unmute";
+    const HUD_ITEM_GAP_PX = 75;
+    let dockLayoutFrozen = false;
+    let frozenDockInnerWidth = 0;
+    let frozenSlotLeft = { time: 0, date: 0, mute: 0, sludge: 0, brand: 0 };
+    const SCANNER_CSS_W = 104;
+    const SCANNER_COLS = 42;
+    const scannerCols = new Float32Array(SCANNER_COLS);
+    const scannerWidths = new Float32Array(SCANNER_COLS);
+    let radioAudioCtx = null;
+    let radioAnalyser = null;
+    let frozenMuteBar = { left: 0, width: 0 };
+
+    function fontOf(size) {
+      return `400 ${size}px ${titleFont}`;
+    }
+
+    function hudPanelInsets(size) {
+      return {
+        x: Math.max(3, Math.round(size * 0.18)),
+        y: Math.max(2, Math.round(size * 0.09))
+      };
+    }
+
+    function drawHudHighlight(bctx, x, y, w, h, panel = hudPanel) {
+      bctx.fillStyle = panel.fill;
+      bctx.fillRect(x, y, w, h);
+    }
+
+    function drawLabeledLine(bctx, text, textX, baselineY, metrics, size, fillStyle, panel = hudPanel, drawPanel = true) {
+      const inset = hudPanelInsets(size);
+      if (drawPanel) {
+        const barW = metrics.width + inset.x * 2;
+        const barH = metrics.height + inset.y * 2;
+        const barX = textX - inset.x;
+        const barY = baselineY - metrics.ascent - inset.y;
+        drawHudHighlight(bctx, barX, barY, barW, barH, panel);
+      }
+      bctx.fillStyle = fillStyle;
+      applyVcrTextSoftness(bctx);
+      bctx.fillText(text, textX, baselineY);
+      clearVcrTextSoftness(bctx);
+    }
+
+    function muteIconCells(muted) {
+      const body = [
+        [1, 2], [1, 3], [1, 4],
+        [2, 1], [2, 2], [2, 3], [2, 4], [2, 5],
+        [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5],
+        [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5],
+        [5, 1], [5, 2], [5, 3], [5, 4]
+      ];
+      const waves = [[7, 2], [8, 2], [9, 2], [7, 3], [8, 3], [9, 3], [10, 3], [8, 4], [9, 4]];
+      const strike = [[7, 1], [8, 2], [9, 3], [10, 4], [10, 1], [9, 2], [8, 3], [7, 4]];
+      return muted ? body.concat(strike) : body.concat(waves);
+    }
+
+    function pixelIconMetrics(cells) {
+      let minGx = Infinity;
+      let maxGx = -Infinity;
+      let minGy = Infinity;
+      let maxGy = -Infinity;
+      for (const [gx, gy] of cells) {
+        minGx = Math.min(minGx, gx);
+        maxGx = Math.max(maxGx, gx);
+        minGy = Math.min(minGy, gy);
+        maxGy = Math.max(maxGy, gy);
+      }
+      return { minGx, maxGx, minGy, maxGy, cols: maxGx - minGx + 1, rows: maxGy - minGy + 1 };
+    }
+
+    function muteIconMetrics(muted) {
+      return pixelIconMetrics(muteIconCells(muted));
+    }
+
+    const vcrMonths = [
+      "JAN.", "FEB.", "MAR.", "APR.", "MAY.", "JUN.",
+      "JUL.", "AUG.", "SEP.", "OCT.", "NOV.", "DEC."
+    ];
+
+    function vcrTimeLabel() {
+      const now = new Date();
+      const h = now.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      const hour12 = h % 12 || 12;
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${ampm} ${hour12}:${mm}:${ss}`;
+    }
+
+    function vcrDateLabel() {
+      const now = new Date();
+      const mon = vcrMonths[now.getMonth()];
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${mon}${day} ${now.getFullYear()}`;
+    }
+
+    function widestHudTextWidth(probe, labels) {
+      let maxW = 0;
+      for (const label of labels) {
+        maxW = Math.max(maxW, muteTextMetrics(probe, label).width);
+      }
+      return maxW;
+    }
+
+    function timeCanvasSampleLabels() {
+      return ["AM 1:59:59", "PM 12:59:59"];
+    }
+
+    function dateCanvasSampleLabels() {
+      const year = new Date().getFullYear();
+      return vcrMonths.map((mon) => `${mon}29 ${year}`);
+    }
+
+    function syncDatetimeClock() {
+      const now = new Date();
+      const tick = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      if (tick === datetimeLastTick) return;
+      datetimeLastTick = tick;
+      datetimeTimeText = vcrTimeLabel();
+      datetimeDateText = vcrDateLabel();
+      if (!dockLayoutFrozen) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        resizeTimeCanvas(dpr);
+        resizeDateCanvas(dpr);
+      }
+    }
+
+    function muteTextMetrics(bctx, label, size = hudFontSize, letterSpacing = HUD_LETTER_SPACING) {
+      bctx.font = fontOf(size);
+      bctx.letterSpacing = letterSpacing;
+      const metrics = bctx.measureText(label);
+      const ascent = Math.max(metrics.actualBoundingBoxAscent || 0, size * 0.78);
+      const descent = Math.max(metrics.actualBoundingBoxDescent || 0, size * 0.3);
+      return {
+        width: metrics.width,
+        ascent,
+        descent,
+        height: ascent + descent,
+        gap: bctx.measureText(" ").width,
+        baselineForMid(midY) {
+          return midY + (ascent - descent) / 2;
+        }
+      };
+    }
+
+    function brandDotState(now) {
+      const flashPeriod = PLAY_VISIBLE_MS + PLAY_HIDDEN_MS;
+      const flashIndex = Math.floor(now / flashPeriod) % DOT_SIZE_SCALES.length;
+      const visible = now % flashPeriod < PLAY_VISIBLE_MS;
+      return { visible, scale: DOT_SIZE_SCALES[flashIndex] };
+    }
+
+    function drawIconLabelMark(bctx, ox, canvasH, cell, fillStyle, iconCells, label, showIcon = true, panel = hudPanel, drawPanel = true) {
+      bctx.letterSpacing = HUD_LETTER_SPACING;
+      bctx.font = fontOf(hudFontSize);
+
+      const { minGx, maxGx, minGy, maxGy } = pixelIconMetrics(iconCells);
+      const iconW = (maxGx - minGx + 1) * cell;
+      const rowY = canvasH / 2;
+      const avgGy = iconCells.reduce((sum, [, gy]) => sum + gy, 0) / iconCells.length;
+      const iconMidOffset = (avgGy - minGy + 0.5) * cell;
+      const iconTop = rowY - iconMidOffset;
+      const text = muteTextMetrics(bctx, label);
+      const textX = ox + iconW + text.gap;
+      const iconH = (maxGy - minGy + 1) * cell;
+      const rowH = Math.max(iconH, text.height);
+      const inset = hudPanelInsets(hudFontSize);
+      const contentW = (showIcon ? iconW + text.gap : 0) + text.width;
+      if (drawPanel) {
+        const barW = contentW + inset.x * 2;
+        const barH = rowH + inset.y * 2;
+        const barX = ox - inset.x;
+        const barY = rowY - rowH / 2 - inset.y;
+        drawHudHighlight(bctx, barX, barY, barW, barH, panel);
+      }
+
+      bctx.fillStyle = fillStyle;
+      if (showIcon) {
+        for (const [gx, gy] of iconCells) {
+          bctx.fillRect(
+            ox + (gx - minGx) * cell,
+            iconTop + (gy - minGy) * cell,
+            cell - 0.6,
+            cell - 0.6
+          );
+        }
+      }
+
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      applyVcrTextSoftness(bctx);
+      bctx.fillText(label, textX, text.baselineForMid(rowY));
+      clearVcrTextSoftness(bctx);
+    }
+
+    function iconLabelBoxWidth(iconCells, label) {
+      const probe = layers.white.getContext("2d");
+      const cell = hudFontSize * 0.12;
+      const { minGx, maxGx } = pixelIconMetrics(iconCells);
+      const iconW = (maxGx - minGx + 1) * cell;
+      const text = muteTextMetrics(probe, label);
+      const pad = hudFontSize * 0.28;
+      return pad + iconW + text.gap + text.width + pad;
+    }
+
+    function dockRowCanvasHeight(label, muted) {
+      return Math.ceil(muteContentHeight(label, muted));
+    }
+
+    function brandDotBoxMetrics(rowH) {
+      const probe = layers.white.getContext("2d");
+      const text = muteTextMetrics(probe, "0");
+      const inset = hudPanelInsets(hudFontSize);
+      const margin = 1;
+      const inner = text.height;
+      const dotR = text.height * 0.36;
+      const w = margin * 2 + inset.x * 2 + inner;
+      const h = rowH;
+      return { w, h, margin, inset, inner, dotR };
+    }
+
+    function hudTextBoxMetrics(rowH, label, minWidth = 0) {
+      const probe = layers.white.getContext("2d");
+      probe.letterSpacing = HUD_LETTER_SPACING;
+      probe.font = fontOf(hudFontSize);
+      const line = muteTextMetrics(probe, label);
+      const inset = hudPanelInsets(hudFontSize);
+      const margin = 1;
+      const textW = Math.max(line.width, minWidth);
+      const w = margin * 2 + inset.x * 2 + textW;
+      const h = rowH;
+      return { w, h, margin, inset, line, textW };
+    }
+
+    function resizeTimeCanvas(dpr) {
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const probe = layers.white.getContext("2d");
+      const minW = widestHudTextWidth(probe, timeCanvasSampleLabels());
+      const { w, h } = hudTextBoxMetrics(rowH, datetimeTimeText, minW);
+      timeCanvas.width = Math.ceil(w);
+      timeCanvas.height = Math.ceil(h);
+      timeCanvas.style.width = `${w / dpr}px`;
+      timeCanvas.style.height = `${h / dpr}px`;
+      for (const layer of Object.values(timeLayers)) {
+        layer.width = timeCanvas.width;
+        layer.height = timeCanvas.height;
+      }
+    }
+
+    function resizeDateCanvas(dpr) {
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const probe = layers.white.getContext("2d");
+      const minW = widestHudTextWidth(probe, dateCanvasSampleLabels());
+      const { w, h } = hudTextBoxMetrics(rowH, datetimeDateText, minW);
+      dateCanvas.width = Math.ceil(w);
+      dateCanvas.height = Math.ceil(h);
+      dateCanvas.style.width = `${w / dpr}px`;
+      dateCanvas.style.height = `${h / dpr}px`;
+      for (const layer of Object.values(dateLayers)) {
+        layer.width = dateCanvas.width;
+        layer.height = dateCanvas.height;
+      }
+    }
+
+    function resizeScannerCanvas(dpr) {
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const w = Math.ceil(SCANNER_CSS_W * dpr);
+      const h = Math.ceil(rowH);
+      scannerCanvas.width = w;
+      scannerCanvas.height = h;
+      scannerCanvas.style.width = `${SCANNER_CSS_W}px`;
+      scannerCanvas.style.height = `${rowH / dpr}px`;
+      for (const layer of Object.values(scannerLayers)) {
+        layer.width = w;
+        layer.height = h;
+      }
+    }
+
+    // function resizeBrandCanvas(dpr) {
+    //   const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+    //   const { w, h } = brandDotBoxMetrics(rowH);
+    //   brandCanvas.width = Math.ceil(w);
+    //   brandCanvas.height = Math.ceil(h);
+    //   brandCanvas.style.width = `${w / dpr}px`;
+    //   brandCanvas.style.height = `${h / dpr}px`;
+    //   for (const layer of Object.values(brandLayers)) {
+    //     layer.width = brandCanvas.width;
+    //     layer.height = brandCanvas.height;
+    //   }
+    // }
+
+    function sludgeBoxMetrics(rowH) {
+      const probe = sludgeLayers.white.getContext("2d");
+      probe.letterSpacing = HUD_LETTER_SPACING;
+      probe.font = fontOf(hudFontSize);
+      const metrics = muteTextMetrics(probe, SLUDGE_LABEL);
+      const inset = hudPanelInsets(hudFontSize);
+      const margin = 1;
+      const w = margin * 2 + inset.x * 2 + metrics.width;
+      const h = rowH;
+      return { w, h, margin, inset, metrics };
+    }
+
+    function resizeSludgeCanvas(dpr) {
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const { w, h } = sludgeBoxMetrics(rowH);
+      sludgeCanvas.width = Math.ceil(w);
+      sludgeCanvas.height = Math.ceil(h);
+      sludgeCanvas.style.width = `${w / dpr}px`;
+      sludgeCanvas.style.height = `${h / dpr}px`;
+      for (const layer of Object.values(sludgeLayers)) {
+        layer.width = sludgeCanvas.width;
+        layer.height = sludgeCanvas.height;
+      }
+    }
+
+    function drawHudTextLine(bctx, box, text, fillStyle) {
+      const { margin, inset, line } = box;
+      const textX = margin + inset.x;
+      const rowY = box.h / 2;
+
+      bctx.letterSpacing = HUD_LETTER_SPACING;
+      bctx.font = fontOf(hudFontSize);
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      bctx.fillStyle = fillStyle;
+      applyVcrTextSoftness(bctx);
+      bctx.fillText(text, textX, line.baselineForMid(rowY));
+      clearVcrTextSoftness(bctx);
+    }
+
+    function drawBrandDotMark(bctx, w, h, fillStyle, showDot, scale, box) {
+      if (!showDot) return;
+      const cx = box.margin + box.inset.x + box.inner / 2;
+      const cy = h / 2;
+      const dotR = box.dotR * scale;
+
+      bctx.fillStyle = fillStyle;
+      bctx.beginPath();
+      bctx.arc(cx, cy, dotR, 0, Math.PI * 2);
+      bctx.fill();
+    }
+
+    function drawMuteMark(bctx, ox, canvasH, cell, fillStyle, label, muted) {
+      bctx.letterSpacing = HUD_LETTER_SPACING;
+      bctx.font = fontOf(hudFontSize);
+      const panel = muted ? mutePanel : hudPanel;
+
+      drawIconLabelMark(bctx, ox, canvasH, cell, fillStyle, muteIconCells(muted), label, true, panel, false);
+    }
+
+    function layoutDockSlots(reseatChainFromMute = false) {
+      const inner = document.querySelector(".vcr-dock-inner");
+      const dock = document.querySelector(".vcr-dock");
+      const timeEl = document.querySelector(".vcr-time");
+      const dateEl = document.querySelector(".vcr-date");
+      const sludgeEl = document.querySelector(".vcr-sludge");
+      const brandEl = document.querySelector(".vcr-brand");
+      const muteEl = document.getElementById("mute");
+      if (!inner || !dock || !timeEl || !dateEl || !sludgeEl || !brandEl || !muteEl) return;
+
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      inner.style.height = `${rowH}px`;
+
+      const setLeft = (el, leftPx) => {
+        el.style.left = `${leftPx}px`;
+        el.style.right = "auto";
+      };
+
+      const gap = HUD_ITEM_GAP_PX;
+      const row = [timeEl, dateEl, muteEl, sludgeEl, brandEl];
+
+      if (!dockLayoutFrozen) {
+        let x = 0;
+        for (const el of row) {
+          setLeft(el, x);
+          frozenSlotLeft[el.classList.contains("vcr-time") ? "time"
+            : el.classList.contains("vcr-date") ? "date"
+            : el.classList.contains("vcr-mute") ? "mute"
+            : el.classList.contains("vcr-sludge") ? "sludge"
+            : "brand"] = x;
+          x += el.offsetWidth + gap;
+        }
+        frozenDockInnerWidth = x - gap;
+        inner.style.width = `${frozenDockInnerWidth}px`;
+        inner.style.minWidth = `${frozenDockInnerWidth}px`;
+        inner.style.maxWidth = `${frozenDockInnerWidth}px`;
+        dockLayoutFrozen = true;
+      } else if (reseatChainFromMute) {
+        setLeft(timeEl, frozenSlotLeft.time);
+        setLeft(dateEl, frozenSlotLeft.date);
+        setLeft(muteEl, frozenSlotLeft.mute);
+        let x = frozenSlotLeft.mute + muteEl.offsetWidth + gap;
+        setLeft(sludgeEl, x);
+        frozenSlotLeft.sludge = x;
+        x += sludgeEl.offsetWidth + gap;
+        setLeft(brandEl, x);
+        frozenSlotLeft.brand = x;
+        frozenDockInnerWidth = x + brandEl.offsetWidth;
+        inner.style.width = `${frozenDockInnerWidth}px`;
+        inner.style.minWidth = `${frozenDockInnerWidth}px`;
+        inner.style.maxWidth = `${frozenDockInnerWidth}px`;
+      } else {
+        setLeft(timeEl, frozenSlotLeft.time);
+        setLeft(dateEl, frozenSlotLeft.date);
+        setLeft(muteEl, frozenSlotLeft.mute);
+        setLeft(sludgeEl, frozenSlotLeft.sludge);
+        setLeft(brandEl, frozenSlotLeft.brand);
+      }
+
+      const dockRect = dock.getBoundingClientRect();
+      const muteRect = muteEl.getBoundingClientRect();
+      frozenMuteBar = {
+        left: muteRect.left - dockRect.left,
+        width: muteRect.width
+      };
+      if (isMobileTitleLayout()) {
+        syncTitleVerticalPosition();
+      }
+    }
+
+    function dockBarLayout(dpr) {
+      const dock = document.querySelector(".vcr-dock");
+      const cssW = dock ? dock.clientWidth : Math.max(LAYOUT_CSS_W, window.innerWidth - 30);
+      const cssH = dockRowCanvasHeight(muteLabelText, audioMuted) / dpr;
+      const muteLeft = frozenMuteBar.left;
+      const muteCssW = frozenMuteBar.width;
+      return { cssW, cssH, muteLeft, muteCssW };
+    }
+
+    function resizeDockBarCanvas(dpr) {
+      const { cssW, cssH } = dockBarLayout(dpr);
+      const w = Math.ceil(cssW * dpr);
+      const h = Math.ceil(cssH * dpr);
+      dockBarCanvas.width = w;
+      dockBarCanvas.height = h;
+      dockBarCanvas.style.width = `${cssW}px`;
+      dockBarCanvas.style.height = `${cssH}px`;
+      for (const layer of Object.values(dockBarLayers)) {
+        layer.width = w;
+        layer.height = h;
+      }
+    }
+
+    function paintDockBarLayers() {
+      const w = dockBarCanvas.width;
+      const h = dockBarCanvas.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const layout = dockBarLayout(dpr);
+      const muteW = Math.ceil(layout.muteCssW * dpr);
+      const muteX = Math.round(layout.muteLeft * dpr);
+
+      for (const [name, layer] of Object.entries(dockBarLayers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        drawHudHighlight(bctx, 0, 0, w, h, hudPanel);
+        if (audioMuted) {
+          drawHudHighlight(bctx, muteX, 0, muteW, h, mutePanel);
+        }
+      }
+    }
+
+    function tickDockBarVisual() {
+      paintDockBarLayers();
+      renderGlitch(
+        dockBarCtx,
+        dockBarLayers,
+        dockBarCanvas.width,
+        dockBarCanvas.height,
+        screenGlitchSoft()
+      );
+    }
+
+    const bgGlitchColors = {
+      white: "rgba(160, 200, 178, 0.08)",
+      red: "rgba(80, 120, 100, 0.028)",
+      cyan: "rgba(70, 120, 105, 0.024)"
+    };
+    const bgCanvas = document.getElementById("bg-tv");
+    const bgCtx = bgCanvas.getContext("2d");
+    const bgCachedLayers = { white: null, red: null, cyan: null };
+    let bgLayerCacheKey = "";
+
+    function invalidateBgLayerCache() {
+      bgLayerCacheKey = "";
+    }
+
+    function bgLayerCacheSignature() {
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      if (!w || !h) return "";
+      return `${w}x${h}:v3`;
+    }
+
+    function ensureBgLayerCache() {
+      const sig = bgLayerCacheSignature();
+      if (sig === bgLayerCacheKey && bgCachedLayers.white) return;
+      bgLayerCacheKey = sig;
+      visualPerfStats.bgCacheRebuilds++;
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      if (!w || !h) return;
+
+      for (const [name, color] of Object.entries(bgGlitchColors)) {
+        if (!bgCachedLayers[name]) {
+          bgCachedLayers[name] = document.createElement("canvas");
+        }
+        const layer = bgCachedLayers[name];
+        layer.width = w;
+        layer.height = h;
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        paintBgScene(bctx, w, h);
+        if (name !== "white") {
+          bctx.globalCompositeOperation = "source-atop";
+          bctx.fillStyle = color;
+          bctx.fillRect(0, 0, w, h);
+          bctx.globalCompositeOperation = "source-over";
+        }
+      }
+    }
+
+    function resizeBgCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = window.innerWidth;
+      const cssH = window.innerHeight;
+      const w = Math.ceil(cssW * dpr);
+      const h = Math.ceil(cssH * dpr);
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      bgCanvas.style.width = `${cssW}px`;
+      bgCanvas.style.height = `${cssH}px`;
+      invalidateBgLayerCache();
+    }
+
+    function paintBgScene(bctx, w, h) {
+      const cx = w * 0.5;
+      const cy = h * 0.46;
+      const g = bctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.72);
+      g.addColorStop(0, "#030303");
+      g.addColorStop(0.52, "#010101");
+      g.addColorStop(1, "#000000");
+      bctx.fillStyle = g;
+      bctx.fillRect(0, 0, w, h);
+
+      const dpr = w / Math.max(1, window.innerWidth);
+      const stepY = Math.max(2, Math.round(5 * dpr));
+
+      bctx.strokeStyle = "rgba(120, 135, 145, 0.0015)";
+      bctx.lineWidth = 1;
+      for (let y = 0; y <= h; y += stepY) {
+        bctx.beginPath();
+        bctx.moveTo(0, y + 0.5);
+        bctx.lineTo(w, y + 0.5);
+        bctx.stroke();
+      }
+
+      const scanStep = Math.max(2, Math.round(4 * dpr));
+      bctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+      for (let y = 0; y < h; y += scanStep) {
+        bctx.fillRect(0, y, w, 1);
+      }
+
+      const vig = bctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.22, cx, cy, Math.max(w, h) * 0.75);
+      vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vig.addColorStop(0.55, "rgba(0, 0, 0, 0.35)");
+      vig.addColorStop(1, "rgba(0, 0, 0, 0.88)");
+      bctx.fillStyle = vig;
+      bctx.fillRect(0, 0, w, h);
+    }
+
+    const TV_NOISE_FRAMES = 16;
+    const TV_NOISE_TILE = 128;
+    let tvNoiseTiles = null;
+    let tvNoiseFrame = 0;
+    let visualGlitchIdlePhase = 0;
+
+    function ensureTvNoiseTiles() {
+      if (tvNoiseTiles) return;
+      tvNoiseTiles = [];
+      for (let f = 0; f < TV_NOISE_FRAMES; f++) {
+        const tile = document.createElement("canvas");
+        tile.width = TV_NOISE_TILE;
+        tile.height = TV_NOISE_TILE;
+        const tctx = tile.getContext("2d");
+        const img = tctx.createImageData(TV_NOISE_TILE, TV_NOISE_TILE);
+        const d = img.data;
+        for (let i = 0, p = 0; p < d.length; p += 4, i++) {
+          const n = (f * 97 + i * 13) % 256;
+          const lit = n > 238;
+          const base = lit ? 212 + (n % 36) : 18 + (n % 40);
+          d[p] = base;
+          d[p + 1] = base + (lit ? 8 : 4);
+          d[p + 2] = base + (lit ? 14 : 2);
+          d[p + 3] = lit ? 28 + (n % 55) : 10 + (n % 22);
+        }
+        tctx.putImageData(img, 0, 0);
+        tvNoiseTiles.push(tile);
+      }
+    }
+
+    function paintTvNoiseOverlay(ctx, w, h, strength = 1) {
+      if (w < 2 || h < 2) return;
+      ensureTvNoiseTiles();
+      tvNoiseFrame = (tvNoiseFrame + 1) % TV_NOISE_FRAMES;
+      const tile = tvNoiseTiles[tvNoiseFrame];
+      const ox = (tvNoiseFrame * 11 + visualGlitchIdlePhase) % TV_NOISE_TILE;
+      const oy = (tvNoiseFrame * 17) % TV_NOISE_TILE;
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = Math.min(1, 0.16 * strength);
+      ctx.imageSmoothingEnabled = false;
+      for (let x = -ox; x < w + TV_NOISE_TILE; x += TV_NOISE_TILE) {
+        for (let y = -oy; y < h + TV_NOISE_TILE; y += TV_NOISE_TILE) {
+          ctx.drawImage(tile, x, y);
+        }
+      }
+      const sparks = Math.round((screenGlitchSoft() ? 26 : 52) * strength * (w * h) / (2560 * 1600));
+      const sparkN = Math.max(8, sparks);
+      for (let i = 0; i < sparkN; i++) {
+        const a = 0.003 + Math.random() * (screenGlitchSoft() ? 0.008 : 0.014);
+        ctx.fillStyle = `rgba(140, 155, 165, ${a})`;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+      }
+      ctx.restore();
+    }
+
+    function renderBgIdleComposite(outCtx, layerSet, w, h) {
+      if (!layerSet?.white) return;
+      outCtx.clearRect(0, 0, w, h);
+      outCtx.imageSmoothingEnabled = false;
+      visualGlitchIdlePhase = (visualGlitchIdlePhase + 1) % 8192;
+      const split = 1.2 + Math.sin(visualGlitchIdlePhase * 0.04) * 0.18;
+      outCtx.drawImage(layerSet.white, 0, 0, w, h);
+      if (layerSet.red && layerSet.cyan) {
+        outCtx.globalAlpha = 0.32;
+        outCtx.drawImage(layerSet.red, split, 0, w, h);
+        outCtx.drawImage(layerSet.cyan, -split, 0, w, h);
+        outCtx.globalAlpha = 1;
+      }
+      visualPerfStats.renderGlitchIdle++;
+    }
+
+    function tickBgVisual() {
+      ensureBgLayerCache();
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      const onBurst = screenGlitchIntensity > 0;
+      bgCtx.globalAlpha = onBurst ? 0.28 : 0.14;
+      if (visualGlitchIdle()) {
+        renderBgIdleComposite(bgCtx, bgCachedLayers, w, h);
+      } else {
+        renderGlitch(bgCtx, bgCachedLayers, w, h, true);
+      }
+      bgCtx.globalAlpha = 1;
+      paintTvNoiseOverlay(bgCtx, w, h, onBurst ? 1.1 : 0.85);
+      bgCtx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      bgCtx.fillRect(0, 0, w, h);
+    }
+
+    function muteContentWidth(label, muted) {
+      const probe = layers.white.getContext("2d");
+      const cell = hudFontSize * 0.12;
+      const { minGx, maxGx } = muteIconMetrics(muted);
+      const iconW = (maxGx - minGx + 1) * cell;
+      const text = muteTextMetrics(probe, label);
+      const inset = hudPanelInsets(hudFontSize);
+      const margin = 1;
+      return margin * 2 + inset.x * 2 + iconW + text.gap + text.width;
+    }
+
+    function muteContentHeight(label, muted) {
+      const probe = layers.white.getContext("2d");
+      const cell = hudFontSize * 0.12;
+      const { minGy, maxGy } = muteIconMetrics(muted);
+      const iconH = (maxGy - minGy + 1) * cell;
+      const text = muteTextMetrics(probe, label);
+      const inset = hudPanelInsets(hudFontSize);
+      const margin = 1;
+      return margin * 2 + inset.y * 2 + Math.max(iconH, text.height);
+    }
+
+    function resizeMuteCanvas(dpr) {
+      const h = Math.ceil(muteContentHeight(muteLabelText, audioMuted));
+      const w = Math.ceil(muteContentWidth(muteLabelText, audioMuted));
+      muteCanvas.width = w;
+      muteCanvas.height = h;
+      muteCanvas.style.width = `${w / dpr}px`;
+      muteCanvas.style.height = `${h / dpr}px`;
+      for (const layer of Object.values(muteLayers)) {
+        layer.width = w;
+        layer.height = h;
+      }
+    }
+
+    const visualPerfStats = {
+      renderGlitchFast: 0,
+      renderGlitchIdle: 0,
+      renderGlitchFull: 0,
+      repaintBg: 0,
+      repaintTitle: 0,
+      repaintScanner: 0,
+      repaintDock: 0,
+      repaintMute: 0,
+      repaintDatetime: 0,
+      repaintSludge: 0,
+      bgCacheRebuilds: 0,
+    };
+
+    function renderGlitchIdleAnim(outCtx, layerSet, w, h) {
+      if (!layerSet?.white || !layerSet?.red || !layerSet?.cyan) return;
+      outCtx.clearRect(0, 0, w, h);
+      outCtx.imageSmoothingEnabled = false;
+      visualGlitchIdlePhase = (visualGlitchIdlePhase + 1) % 8192;
+      const phase = visualGlitchIdlePhase;
+      const band = Math.max(2, Math.round((window.devicePixelRatio || 1) * 2));
+      const tearAt = ((phase * 19 + 7) % 997) / 997 * h;
+      const tearSize = h * (0.045 + ((phase % 11) / 11) * 0.04);
+      const wobble = Math.sin(phase * 0.09) * 1.4 + Math.cos(phase * 0.061) * 1.1;
+      const split = 1.1 + (phase % 9) * 0.12 + Math.sin(phase * 0.04) * 0.25;
+
+      for (let y = 0; y < h; y += band) {
+        const row = (y / band) | 0;
+        let dx = wobble + Math.sin((row + phase * 0.07) * 0.27) * 1.6;
+        if (Math.random() < 0.018) dx += (Math.random() - 0.5) * 6;
+        if (y > tearAt && y < tearAt + tearSize) dx += 2.5 + Math.sin(phase * 0.2) * 1.5;
+
+        outCtx.drawImage(layerSet.red, 0, y, w, band, dx + split, y, w, band);
+        outCtx.drawImage(layerSet.cyan, 0, y, w, band, dx - split, y, w, band);
+        outCtx.drawImage(layerSet.white, 0, y, w, band, dx, y, w, band);
+      }
+
+      outCtx.globalCompositeOperation = "source-atop";
+      outCtx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      for (let y = phase % 3; y < h; y += band * 3) {
+        outCtx.fillRect(0, y, w, 1);
+      }
+
+      outCtx.globalCompositeOperation = "destination-out";
+      const cuts = 4 + (phase % 4);
+      for (let i = 0; i < cuts; i++) {
+        const rx = ((phase * 131 + i * 97) % 1000) / 1000 * w;
+        const ry = ((phase * 67 + i * 43) % 1000) / 1000 * h;
+        outCtx.fillRect(rx, ry, 3 + (i % 3) * 3, 1);
+      }
+
+      outCtx.globalCompositeOperation = "source-atop";
+      const specks = 10 + (phase % 7);
+      for (let i = 0; i < specks; i++) {
+        const bright = ((phase + i * 17) % 10) > 3;
+        outCtx.fillStyle = bright
+          ? `rgba(255, 255, 255, ${0.35 + Math.random() * 0.45})`
+          : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * 0.35})`;
+        outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + (i % 4) * 3, 1);
+      }
+
+      outCtx.globalCompositeOperation = "source-over";
+      visualPerfStats.renderGlitchIdle++;
+    }
+
+    function renderGlitch(outCtx, layerSet, w, h, soft = false) {
+      outCtx.clearRect(0, 0, w, h);
+      outCtx.imageSmoothingEnabled = false;
+
+      if (soft && visualGlitchIdle() && layerSet?.white) {
+        renderGlitchIdleAnim(outCtx, layerSet, w, h);
+        return;
+      }
+      visualPerfStats.renderGlitchFull++;
+
+      const band = Math.max(2, Math.round(window.devicePixelRatio || 1));
+      const tearAt = Math.random() * h;
+      const tearSize = h * (0.045 + Math.random() * 0.07);
+      const tracking = Math.random() < (soft ? 0.05 : 0.16);
+
+      for (let y = 0; y < h; y += band) {
+        let dx = (Math.random() - 0.5) * (soft ? 2.5 : 6);
+        if (Math.random() < (soft ? 0.02 : 0.07)) dx += (Math.random() - 0.5) * (soft ? 8 : 24);
+        if (y > tearAt && y < tearAt + tearSize) dx += tracking ? (soft ? 8 : 22) : (soft ? 4 : 9);
+
+        const split = soft ? 1 + Math.random() * 1.1 : 2 + Math.random() * 2.5;
+        outCtx.drawImage(layerSet.red, 0, y, w, band, dx + split, y, w, band);
+        outCtx.drawImage(layerSet.cyan, 0, y, w, band, dx - split, y, w, band);
+        if (soft || Math.random() > 0.02) {
+          outCtx.drawImage(layerSet.white, 0, y, w, band, dx, y, w, band);
+        }
+      }
+
+      outCtx.globalCompositeOperation = "source-atop";
+      outCtx.fillStyle = `rgba(0, 0, 0, ${soft ? 0.22 : 0.42})`;
+      for (let y = 0; y < h; y += band * 3) outCtx.fillRect(0, y, w, 1);
+
+      outCtx.globalCompositeOperation = "destination-out";
+      const cuts = soft ? 4 : 16;
+      for (let i = 0; i < cuts; i++) {
+        outCtx.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * (soft ? 10 : 22), 1);
+      }
+
+      outCtx.globalCompositeOperation = "source-atop";
+      const specks = soft ? 10 : 36;
+      for (let i = 0; i < specks; i++) {
+        const bright = Math.random() > 0.4;
+        outCtx.fillStyle = bright
+          ? `rgba(255, 255, 255, ${0.35 + Math.random() * 0.5})`
+          : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * 0.4})`;
+        outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + Math.random() * (soft ? 10 : 18), 1);
+      }
+
+      if (tracking && !soft) {
+        outCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        outCtx.fillRect(0, tearAt, w, Math.max(2, tearSize * 0.18));
+      }
+
+      outCtx.globalCompositeOperation = "source-over";
+    }
+
+    function titleLineText(artist, song) {
+      if (!artist && !song) return "";
+      if (!artist) return song;
+      if (!song) return artist;
+      return `${artist}   ${song}`;
+    }
+
+    const VCR_TEXT_SHADOW_BLUR = 1.75;
+
+    function applyVcrTextSoftness(bctx) {
+      bctx.shadowBlur = VCR_TEXT_SHADOW_BLUR;
+      const fs = bctx.fillStyle;
+      bctx.shadowColor = typeof fs === "string" ? fs : "rgba(205, 255, 228, 0.9)";
+      bctx.shadowOffsetX = 0;
+      bctx.shadowOffsetY = 0;
+    }
+
+    function clearVcrTextSoftness(bctx) {
+      bctx.shadowBlur = 0;
+      bctx.shadowOffsetX = 0;
+      bctx.shadowOffsetY = 0;
+    }
+
+    const TITLE_MOBILE_MAX_CSS_W = 767;
+    const TITLE_MOBILE_H_PAD = 16;
+    const TITLE_DESKTOP_H_PAD = 24;
+
+    function isMobileTitleLayout() {
+      return window.matchMedia(`(max-width: ${TITLE_MOBILE_MAX_CSS_W}px)`).matches;
+    }
+
+    function titleLineFitsOneRow(artist, song, cssW, dpr) {
+      if (!artist && !song) return true;
+      const probe = layers.white.getContext("2d");
+      const block = titleLineMetrics(probe, titleLineText(artist, song));
+      return block ? block.blockW <= cssW * dpr + 2 : true;
+    }
+
+    /** Artist block + song block; word-wrap at the same bitmap font size as full width. */
+    function useWrappedTitleLayout() {
+      if (isMobileTitleLayout()) return true;
+      const cssW = titleLayoutCssWidth();
+      if (cssW < LAYOUT_CSS_W) return true;
+      if (artistText && songText) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        return !titleLineFitsOneRow(artistText, songText, cssW, dpr);
+      }
+      return false;
+    }
+
+    function titleLayoutCssWidth() {
+      if (isMobileTitleLayout()) {
+        return Math.max(280, Math.round(window.innerWidth - TITLE_MOBILE_H_PAD * 2));
+      }
+      return Math.min(
+        LAYOUT_CSS_W,
+        Math.max(280, Math.round(window.innerWidth - TITLE_DESKTOP_H_PAD))
+      );
+    }
+
+    function wrapTitleLineToWidth(bctx, text, maxWidthDev) {
+      if (!text) return [];
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [];
+      const lines = [];
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const candidate = `${current} ${words[i]}`;
+        const w = muteTextMetrics(bctx, candidate, fontSize, TITLE_LETTER_SPACING).width;
+        if (w > maxWidthDev && current) {
+          lines.push(current);
+          current = words[i];
+        } else {
+          current = candidate;
+        }
+      }
+      lines.push(current);
+      return lines;
+    }
+
+    function mobileTitleBlockMetrics(bctx, artist, song, canvasWidthDev, track = null) {
+      const inset = hudPanelInsets(fontSize);
+      const lineMetrics = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING);
+      const lineH = lineMetrics.height;
+      const lineGap = Math.round(fontSize * 0.14);
+      const blockGap = Math.round(fontSize * 0.34);
+      const maxTextW = Math.max(40, canvasWidthDev - inset.x * 4);
+      const artistLines = wrapTitleLineToWidth(bctx, artist, maxTextW);
+      const songLines = wrapTitleLineToWidth(bctx, song, maxTextW);
+      let contentW = 0;
+      for (const line of artistLines.concat(songLines)) {
+        contentW = Math.max(
+          contentW,
+          muteTextMetrics(bctx, line, fontSize, TITLE_LETTER_SPACING).width
+        );
+      }
+      const blockW = inset.x * 2 + contentW;
+      const wrappedLineCount = Math.max(0, artistLines.length + songLines.length - 2);
+      const anchorBlockH =
+        inset.y * 2 +
+        artistLines.length * lineH +
+        (artistLines.length > 0 && songLines.length > 0 ? blockGap : 0) +
+        songLines.length * lineH +
+        wrappedLineCount * lineGap;
+      const platformH = 0;
+      const blockH = anchorBlockH;
+      return {
+        artistLines,
+        songLines,
+        lineH,
+        lineGap,
+        blockGap,
+        blockW,
+        blockH,
+        anchorBlockH,
+        platformH,
+        inset,
+        lineMetrics,
+        contentW
+      };
+    }
+
+    function centeredLineX(bctx, line, canvasWidthDev) {
+      const w = muteTextMetrics(bctx, line, fontSize, TITLE_LETTER_SPACING).width;
+      return (canvasWidthDev - w) / 2;
+    }
+
+    function lineBaselineY(blockTopDev, inset, lineMetrics, lineIndex, lineH, lineGap) {
+      return blockTopDev + inset.y + lineMetrics.ascent + lineIndex * (lineH + lineGap);
+    }
+
+    function drawWrappedTitleLines(bctx, lines, canvasWidthDev, startY, fillStyle) {
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = fontOf(fontSize);
+      bctx.fillStyle = fillStyle;
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const lineGap = Math.round(fontSize * 0.14);
+      applyVcrTextSoftness(bctx);
+      lines.forEach((line, index) => {
+        const x = centeredLineX(bctx, line, canvasWidthDev);
+        const y = startY + index * (lineH + lineGap);
+        bctx.fillText(line, x, y);
+      });
+      clearVcrTextSoftness(bctx);
+      return { lineH, lineGap };
+    }
+
+    function titleLineMetrics(bctx, line, size = fontSize) {
+      if (!line) return null;
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = fontOf(size);
+      const metrics = muteTextMetrics(bctx, line, size, TITLE_LETTER_SPACING);
+      const inset = hudPanelInsets(size);
+      const blockW = inset.x * 2 + metrics.width;
+      const blockH = metrics.height + inset.y * 2;
+      return { line, metrics, inset, blockW, blockH };
+    }
+
+    function titleTextMetrics(bctx, artist, song, size = fontSize) {
+      return titleLineMetrics(bctx, titleLineText(artist, song), size);
+    }
+
+    function titleBlockHeight(probe, size, cssW = LAYOUT_CSS_W) {
+      probe.letterSpacing = TITLE_LETTER_SPACING;
+      probe.font = fontOf(size);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let tallest = 0;
+      for (const mix of broadcastMixes) {
+        for (const track of mix.tracks) {
+          const artist = artistLineFor(track).toUpperCase();
+          const song = track.song.toUpperCase();
+          if (useWrappedTitleLayout()) {
+            const { blockH } = mobileTitleBlockMetrics(probe, artist, song, cssW * dpr);
+            tallest = Math.max(tallest, blockH);
+          } else {
+            const line = titleLineText(artist, song);
+            const { blockH } = titleLineMetrics(probe, line, size);
+            tallest = Math.max(tallest, blockH);
+          }
+        }
+      }
+      return tallest;
+    }
+
+    function titleLayoutCssHeight(probe, cssW) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const track = currentNowPlayingTrack();
+      if (useWrappedTitleLayout() && artistText && songText) {
+        const { blockH } = mobileTitleBlockMetrics(probe, artistText, songText, cssW * dpr, track);
+        return Math.max(72, Math.ceil(blockH / dpr) + 12);
+      }
+      if (artistText && songText && !useWrappedTitleLayout()) {
+        const line = titleLineText(artistText, songText);
+        const { blockH } = titleLineMetrics(probe, line, fontSize);
+        return Math.max(LAYOUT_TITLE_H, Math.ceil(blockH / dpr) + 24);
+      }
+      const blockH = titleBlockHeight(probe, fontSize, cssW);
+      return Math.max(LAYOUT_TITLE_H, Math.ceil(blockH / dpr) + 24);
+    }
+
+    function widestTitleLine(probe, size) {
+      probe.letterSpacing = TITLE_LETTER_SPACING;
+      probe.font = fontOf(size);
+      const inset = hudPanelInsets(size);
+      let widest = 0;
+      for (const mix of broadcastMixes) {
+        for (const track of mix.tracks) {
+          const line = titleLineText(artistLineFor(track).toUpperCase(), track.song.toUpperCase());
+          const metrics = muteTextMetrics(probe, line, size, TITLE_LETTER_SPACING);
+          widest = Math.max(widest, inset.x * 2 + metrics.width);
+        }
+      }
+      return widest;
+    }
+
+    const LAYOUT_CSS_W = 1100;
+    const LAYOUT_TITLE_H = 260;
+    const FIXED_HUD_FONT_PX = 40;
+    const FIXED_FONT_PX = FIXED_HUD_FONT_PX;
+
+    function lockTitleCanvasToLayout(cssW, cssH, dpr) {
+      const bitmapW = Math.round(cssW * dpr);
+      const bitmapH = Math.round(cssH * dpr);
+      canvas.width = bitmapW;
+      canvas.height = bitmapH;
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      canvas.style.maxWidth = `${cssW}px`;
+      canvas.style.minWidth = `${cssW}px`;
+      titleWrap.style.width = `${cssW}px`;
+      titleWrap.style.maxWidth = `${cssW}px`;
+      for (const layer of Object.values(layers)) {
+        layer.width = bitmapW;
+        layer.height = bitmapH;
+      }
+    }
+
+    function syncHudSafeArea() {
+      document.body.style.paddingTop = "0";
+      document.body.style.paddingBottom = "0";
+    }
+
+    function syncTitleVerticalPosition() {
+      const titleEl = document.getElementById("title-wrap");
+      if (!titleEl) return;
+      const titleH = canvas?.clientHeight || LAYOUT_TITLE_H;
+
+      if (isMobileTitleLayout()) {
+        const dateEl = document.querySelector(".vcr-date");
+        const bandTop = 0;
+        const bandBottom = dateEl
+          ? dateEl.getBoundingClientRect().top
+          : window.innerHeight * 0.62;
+        const contentH = Math.max(1, titleH - titleDropdownPadCss);
+        const available = Math.max(contentH + 8, bandBottom - bandTop);
+        const top = bandTop + (available - contentH) / 2 - titleDropdownPadCss;
+        titleEl.style.top = `${Math.max(0, Math.round(top))}px`;
+        titleEl.style.left = "50%";
+        titleEl.style.transform = "translateX(-50%)";
+        titleEl.style.width = "100%";
+        titleEl.style.maxWidth = "100vw";
+        return;
+      }
+
+      const dockBar = document.getElementById("dock-bar-tv");
+      if (!dockBar) return;
+      titleEl.style.left = "";
+      titleEl.style.transform = "";
+      titleEl.style.width = "";
+      titleEl.style.maxWidth = "";
+      const barTop = dockBar.getBoundingClientRect().top;
+      const contentH = Math.max(1, titleH - titleDropdownPadCss);
+      const top = (barTop - contentH) / 2 - titleDropdownPadCss;
+      titleEl.style.top = `${Math.max(0, Math.round(top))}px`;
+    }
+
+    function mobileSongStartYDev(blockTop, mobile) {
+      const artistStartY = blockTop + mobile.inset.y + mobile.lineMetrics.ascent;
+      const afterArtists =
+        artistStartY +
+        mobile.artistLines.length * mobile.lineH +
+        Math.max(0, mobile.artistLines.length - 1) * mobile.lineGap;
+      if (mobile.artistLines.length > 0 && mobile.songLines.length > 0) {
+        return afterArtists + mobile.blockGap;
+      }
+      return artistStartY;
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      hudFontSize = FIXED_HUD_FONT_PX;
+
+      const cssW = titleLayoutCssWidth();
+      const probe = layers.white.getContext("2d");
+      const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
+
+      fontSize = FIXED_FONT_PX;
+      lockTitleCanvasToLayout(cssW, cssH, dpr);
+
+      resizeMuteCanvas(dpr);
+      resizeTimeCanvas(dpr);
+      resizeDateCanvas(dpr);
+      resizeSludgeCanvas(dpr);
+      resizeScannerCanvas(dpr);
+      resizeDockBarCanvas(dpr);
+      layoutDockSlots();
+      syncTitleVerticalPosition();
+      if (nowPlayingTrackIndex >= 0 && nowPlayingMixIndex >= 0) {
+        layoutTitleLinks(broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]);
+      }
+      syncHudSafeArea();
+    }
+
+    function syncWrappedTitleCanvasSize() {
+      if (!useWrappedTitleLayout() || !canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = titleLayoutCssWidth();
+      const probe = layers.white.getContext("2d");
+      const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
+      fontSize = FIXED_FONT_PX;
+      lockTitleCanvasToLayout(cssW, cssH, dpr);
+      syncTitleVerticalPosition();
+      if (nowPlayingTrackIndex >= 0 && nowPlayingMixIndex >= 0) {
+        layoutTitleLinks(broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]);
+      }
+    }
+
+    function paintTitleBlock(bctx, w, h, fillStyle, withGlow, midY) {
+      if (!titleDisplayText) return;
+
+      const track =
+        nowPlayingMixIndex >= 0 && nowPlayingTrackIndex >= 0
+          ? broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
+          : null;
+
+      if (useWrappedTitleLayout()) {
+        const mobile = mobileTitleBlockMetrics(bctx, artistText, songText, w, track);
+        const anchorH = mobile.anchorBlockH || mobile.blockH;
+        const blockTop = midY - anchorH / 2;
+        const blockLeft = (w - mobile.blockW) / 2;
+        drawHudHighlight(bctx, blockLeft, blockTop, mobile.blockW, anchorH, titlePanel);
+
+        const artistStartY = blockTop + mobile.inset.y + mobile.lineMetrics.ascent;
+        if (track && mobile.artistLines.length === 1) {
+          const textX = centeredLineX(bctx, mobile.artistLines[0], w);
+          drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle);
+        } else if (mobile.artistLines.length > 0) {
+          drawWrappedTitleLines(bctx, mobile.artistLines, w, artistStartY, fillStyle);
+          if (track) {
+            const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
+            drawArtistPlatformStacks(bctx, regions, fillStyle);
+          }
+        }
+
+        drawWrappedTitleLines(
+          bctx,
+          mobile.songLines,
+          w,
+          mobileSongStartYDev(blockTop, mobile),
+          fillStyle
+        );
+        return;
+      }
+
+      const block = titleLineMetrics(bctx, titleDisplayText);
+      if (!block) return;
+      let textX = (w - block.blockW) / 2 + block.inset.x;
+      textX = Math.max(block.inset.x, Math.min(textX, w - block.blockW - block.inset.x));
+      const blockTop = midY - block.blockH / 2;
+      const textY = blockTop + block.inset.y + block.metrics.ascent;
+
+      if (track) {
+        drawHudHighlight(
+          bctx,
+          textX - block.inset.x,
+          blockTop,
+          block.blockW,
+          block.blockH,
+          titlePanel
+        );
+        drawTitleInkSegments(bctx, track, songText, textX, textY, fillStyle);
+      } else {
+        bctx.letterSpacing = TITLE_LETTER_SPACING;
+        bctx.font = fontOf(fontSize);
+        bctx.textAlign = "left";
+        bctx.textBaseline = "alphabetic";
+        drawLabeledLine(bctx, block.line, textX, textY, block.metrics, fontSize, fillStyle, titlePanel);
+      }
+    }
+
+    function paintLayers(phase = "normal") {
+      const w = canvas.width;
+      const h = canvas.height;
+      const shake =
+        phase === "distort" ? (Math.random() - 0.5) * 12 : (Math.random() - 0.5) * 0.8;
+      const track =
+        nowPlayingMixIndex >= 0 && nowPlayingTrackIndex >= 0
+          ? broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
+          : null;
+      const padProbe = layers.white.getContext("2d");
+      const padDev = titleDropdownPadDev(padProbe, track);
+      const midY = titleContentMidY(h, padDev) + shake;
+
+      for (const [name, layer] of Object.entries(layers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        if (phase === "hidden") continue;
+        paintTitleBlock(bctx, w, h, titleColors[name], false, midY);
+      }
+    }
+
+    function paintMuteLayers() {
+      const w = muteCanvas.width;
+      const h = muteCanvas.height;
+      const cell = hudFontSize * 0.12;
+      const inset = hudPanelInsets(hudFontSize);
+      const ox = 1 + inset.x;
+      const muteGlyphColors = audioMuted ? colors : hudGrayColors;
+      for (const [name, layer] of Object.entries(muteLayers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        drawMuteMark(bctx, ox, h, cell, muteGlyphColors[name], muteLabelText, audioMuted);
+      }
+    }
+
+    function tickTitleVisual(now) {
+      const phase = titleGlitchPhase(now);
+      paintLayers(phase);
+      if (phase === "hidden") {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      } else if (phase === "distort" || !screenGlitchSoft()) {
+        renderGlitch(ctx, layers, canvas.width, canvas.height, false);
+      } else {
+        renderGlitch(ctx, layers, canvas.width, canvas.height, true);
+      }
+    }
+
+    function paintTimeLayers() {
+      const w = timeCanvas.width;
+      const h = timeCanvas.height;
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const probe = layers.white.getContext("2d");
+      const minW = widestHudTextWidth(probe, timeCanvasSampleLabels());
+      const box = hudTextBoxMetrics(rowH, datetimeTimeText, minW);
+
+      for (const [name, layer] of Object.entries(timeLayers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        drawHudTextLine(bctx, box, datetimeTimeText, hudGrayColors[name]);
+      }
+    }
+
+    function paintDateLayers() {
+      const w = dateCanvas.width;
+      const h = dateCanvas.height;
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const probe = layers.white.getContext("2d");
+      const minW = widestHudTextWidth(probe, dateCanvasSampleLabels());
+      const box = hudTextBoxMetrics(rowH, datetimeDateText, minW);
+
+      for (const [name, layer] of Object.entries(dateLayers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        drawHudTextLine(bctx, box, datetimeDateText, hudGrayColors[name]);
+      }
+    }
+
+    // function paintBrandLayers() {
+    //   const w = brandCanvas.width;
+    //   const h = brandCanvas.height;
+    //   const dot = brandDotState(performance.now());
+    //   const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+    //   const box = brandDotBoxMetrics(rowH);
+    //
+    //   for (const [name, layer] of Object.entries(brandLayers)) {
+    //     const bctx = layer.getContext("2d");
+    //     bctx.clearRect(0, 0, w, h);
+    //     drawBrandDotMark(bctx, w, h, hudGrayColors[name], dot.visible, dot.scale, box);
+    //   }
+    // }
+
+    function tickMuteVisual() {
+      paintMuteLayers();
+      renderGlitch(muteCtx, muteLayers, muteCanvas.width, muteCanvas.height, screenGlitchSoft());
+    }
+
+    function tickDatetimeVisual() {
+      syncDatetimeClock();
+      paintTimeLayers();
+      paintDateLayers();
+      renderGlitch(timeCtx, timeLayers, timeCanvas.width, timeCanvas.height, screenGlitchSoft());
+      renderGlitch(dateCtx, dateLayers, dateCanvas.width, dateCanvas.height, screenGlitchSoft());
+    }
+
+    function paintSludgeLayers() {
+      const w = sludgeCanvas.width;
+      const h = sludgeCanvas.height;
+      const rowH = dockRowCanvasHeight(muteLabelText, audioMuted);
+      const box = sludgeBoxMetrics(rowH);
+      const textX = box.margin + box.inset.x;
+      const rowY = h / 2;
+
+      for (const [name, layer] of Object.entries(sludgeLayers)) {
+        const bctx = layer.getContext("2d");
+        bctx.clearRect(0, 0, w, h);
+        bctx.letterSpacing = HUD_LETTER_SPACING;
+        bctx.font = fontOf(hudFontSize);
+        bctx.textAlign = "left";
+        bctx.textBaseline = "alphabetic";
+        drawLabeledLine(
+          bctx,
+          SLUDGE_LABEL,
+          textX,
+          box.metrics.baselineForMid(rowY),
+          box.metrics,
+          hudFontSize,
+          hudGrayColors[name],
+          hudPanel,
+          false
+        );
+      }
+    }
+
+    // function brandFrame() {
+    //   paintBrandLayers();
+    //   renderGlitch(brandCtx, brandLayers, brandCanvas.width, brandCanvas.height, screenGlitchSoft());
+    //   requestAnimationFrame(brandFrame);
+    // }
+
+    function tickSludgeVisual() {
+      paintSludgeLayers();
+      renderGlitch(sludgeCtx, sludgeLayers, sludgeCanvas.width, sludgeCanvas.height, screenGlitchSoft());
+    }
+
+    const VIS_BG_MS = 1000 / 12;
+    const VIS_HUD_MS = 1000 / 18;
+    const VIS_IDLE_RGB_MS = 1000 / 8;
+    const VIS_TITLE_IDLE_MS = 1000 / 15;
+    const VIS_TITLE_BURST_MS = 1000 / 30;
+    const VIS_DATETIME_MS = 1000;
+    const VIS_SCREEN_BURST_MS = 1000 / 30;
+    const VIS_SCREEN_IDLE_MS = 1000 / 12;
+
+    let visualSchedulerRunning = false;
+    let visualSchedulerRafId = null;
+    let visualSchedulerLastTs = 0;
+    const visualSchedulerAcc = {
+      screen: 0,
+      bg: 0,
+      title: 0,
+      hud: 0,
+      idleRgb: 0,
+      datetime: 0,
+    };
+
+    function visualHudAnimates() {
+      return !visualGlitchIdle();
+    }
+
+    function tickHudStaticRgb() {
+      tickDockBarVisual();
+      visualPerfStats.repaintDock++;
+      tickMuteVisual();
+      visualPerfStats.repaintMute++;
+      tickSludgeVisual();
+      visualPerfStats.repaintSludge++;
+      visualDirty.dock = false;
+      visualDirty.mute = false;
+      visualDirty.sludge = false;
+    }
+
+    function visualSchedulerTick(now) {
+      if (!visualSchedulerRunning || document.hidden) {
+        visualSchedulerRafId = null;
+        return;
+      }
+      const dt = visualSchedulerLastTs ? Math.min(120, now - visualSchedulerLastTs) : 16.7;
+      visualSchedulerLastTs = now;
+
+      visualSchedulerAcc.screen += dt;
+      const screenStep =
+        screenGlitchIntensity > 0 ? VIS_SCREEN_BURST_MS : VIS_SCREEN_IDLE_MS;
+      if (visualSchedulerAcc.screen >= screenStep) {
+        visualSchedulerAcc.screen %= screenStep;
+        tickScreenGlitchVisual(now);
+      }
+
+      visualSchedulerAcc.bg += dt;
+      if (visualSchedulerAcc.bg >= VIS_BG_MS) {
+        visualSchedulerAcc.bg %= VIS_BG_MS;
+        tickBgVisual();
+        visualPerfStats.repaintBg++;
+      }
+
+      visualSchedulerAcc.title += dt;
+      const titleStep = titleGlitchBurstActive ? VIS_TITLE_BURST_MS : VIS_TITLE_IDLE_MS;
+      if (visualSchedulerAcc.title >= titleStep || visualDirty.title) {
+        if (visualSchedulerAcc.title >= titleStep) {
+          visualSchedulerAcc.title %= titleStep;
+        }
+        tickTitleVisual(now);
+        visualPerfStats.repaintTitle++;
+        visualDirty.title = false;
+      }
+
+      visualSchedulerAcc.hud += dt;
+      if (visualSchedulerAcc.hud >= VIS_HUD_MS) {
+        visualSchedulerAcc.hud %= VIS_HUD_MS;
+        tickScannerVisual();
+        visualPerfStats.repaintScanner++;
+        if (visualHudAnimates()) {
+          tickHudStaticRgb();
+        }
+      }
+
+      visualSchedulerAcc.idleRgb += dt;
+      if (
+        visualGlitchIdle() &&
+        (visualSchedulerAcc.idleRgb >= VIS_IDLE_RGB_MS ||
+          visualDirty.dock ||
+          visualDirty.mute ||
+          visualDirty.sludge)
+      ) {
+        if (visualSchedulerAcc.idleRgb >= VIS_IDLE_RGB_MS) {
+          visualSchedulerAcc.idleRgb %= VIS_IDLE_RGB_MS;
+        }
+        tickHudStaticRgb();
+      }
+
+      visualSchedulerAcc.datetime += dt;
+      if (visualSchedulerAcc.datetime >= VIS_DATETIME_MS || visualDirty.datetime) {
+        visualSchedulerAcc.datetime = 0;
+        tickDatetimeVisual();
+        visualPerfStats.repaintDatetime++;
+        visualDirty.datetime = false;
+      }
+
+      visualSchedulerRafId = requestAnimationFrame(visualSchedulerTick);
+    }
+
+    function startVisualScheduler() {
+      if (visualSchedulerRunning) return;
+      visualSchedulerRunning = true;
+      visualSchedulerLastTs = 0;
+      visualMarkAllDirty();
+      const bootNow = performance.now();
+      tickScreenGlitchVisual(bootNow);
+      tickBgVisual();
+      visualPerfStats.repaintBg++;
+      tickTitleVisual(bootNow);
+      visualPerfStats.repaintTitle++;
+      tickDatetimeVisual();
+      visualPerfStats.repaintDatetime++;
+      tickMuteVisual();
+      visualPerfStats.repaintMute++;
+      tickSludgeVisual();
+      visualPerfStats.repaintSludge++;
+      tickDockBarVisual();
+      visualPerfStats.repaintDock++;
+      tickScannerVisual();
+      visualPerfStats.repaintScanner++;
+      visualDirty.title = false;
+      visualDirty.mute = false;
+      visualDirty.sludge = false;
+      visualDirty.dock = false;
+      visualDirty.datetime = false;
+      if (visualSchedulerRafId === null) {
+        visualSchedulerRafId = requestAnimationFrame(visualSchedulerTick);
+      }
+    }
+
+    function pauseVisualScheduler() {
+      visualSchedulerRunning = false;
+      if (visualSchedulerRafId !== null) {
+        cancelAnimationFrame(visualSchedulerRafId);
+        visualSchedulerRafId = null;
+      }
+      visualSchedulerLastTs = 0;
+    }
+
+    function resumeVisualScheduler() {
+      if (document.hidden) return;
+      visualMarkAllDirty();
+      startVisualScheduler();
+    }
+
+    window.__visualSchedulerStats = () => ({
+      running: visualSchedulerRunning,
+      rafRoots: visualSchedulerRunning && !document.hidden ? 1 : 0,
+      perf: { ...visualPerfStats },
+    });
+
+    const muteButton = document.getElementById("mute");
+    const muteLabel = document.getElementById("mute-label");
+
+    function syncMuteUi() {
+      muteLabelText = audioMuted ? "Unmute" : "Mute";
+      muteLabel.textContent = muteLabelText;
+      muteButton.setAttribute("aria-pressed", String(!audioMuted));
+      muteButton.setAttribute("aria-label", audioMuted ? "Unmute audio" : "Mute audio");
+      visualDirty.mute = true;
+      visualDirty.dock = true;
+      syncBroadcastMuteState();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      resizeMuteCanvas(dpr);
+      resizeTimeCanvas(dpr);
+      resizeDateCanvas(dpr);
+      resizeSludgeCanvas(dpr);
+      resizeScannerCanvas(dpr);
+      resizeDockBarCanvas(dpr);
+      if (dockLayoutFrozen) {
+        layoutDockSlots(true);
+      }
+    }
+
+    muteButton.addEventListener("click", async () => {
+      const unmuting = audioMuted;
+      audioMuted = !audioMuted;
+      syncMuteUi();
+      playbackUnlocked = true;
+      syncBroadcastMuteState();
+
+      if (unmuting) {
+        prepareActiveSlotForBroadcast();
+        syncAudioToBroadcast(true);
+        try {
+          await waitUntilSlotPlayable(activeAudioSide);
+          await activeAudioEl().play();
+        } catch {
+          await tryStartMutedPlayback();
+        }
+        initRadioAudioAnalyser();
+        await resumeRadioAudioContext();
+        attachRadioAnalyserTaps();
+      }
+    });
+
+    syncMuteUi();
+
+    window.addEventListener("resize", () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      resizeBgCanvas();
+      resizeScannerCanvas(dpr);
+      resizeDockBarCanvas(dpr);
+      syncTitleVerticalPosition();
+      visualMarkAllDirty();
+      if (nowPlayingTrackIndex >= 0 && nowPlayingMixIndex >= 0) {
+        layoutTitleLinks(broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]);
+      }
+    });
+
+    async function startTitle() {
+      await document.fonts.load(`400 40px ${titleFont}`);
+      await document.fonts.ready;
+      datetimeTimeText = vcrTimeLabel();
+      datetimeDateText = vcrDateLabel();
+      const now = new Date();
+      datetimeLastTick = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      resize();
+      resizeBgCanvas();
+      visualMarkAllDirty();
+      initRadioAudio();
+      startVisualScheduler();
+    }
+
+    startTitle();
+  </script>
+</body>
+</html>
