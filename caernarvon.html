@@ -338,9 +338,25 @@
         margin: 0 auto;
       }
     }
+
+    body.caernarvon-page .title-wrap {
+      left: 0;
+      right: 0;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0;
+      transform: none;
+    }
+
+    body.caernarvon-page .title-wrap canvas {
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0;
+    }
+
   </style>
 </head>
-<body>
+<body class="caernarvon-page">
   <canvas id="bg-tv" aria-hidden="true"></canvas>
   <nav class="vcr-dock" aria-label="Status">
     <canvas id="dock-bar-tv" class="vcr-dock-bar" aria-hidden="true"></canvas>
@@ -527,6 +543,167 @@
       }
     }
 
+
+
+    const CAERNARVON_FULL_BLEED_TITLE = true;
+
+    function caernarvonTitleAreaCssHeight() {
+      const dockBar = document.getElementById("dock-bar-tv");
+      const bottom = dockBar ? dockBar.getBoundingClientRect().top : window.innerHeight;
+      return Math.max(120, Math.floor(bottom));
+    }
+
+    function computeCaernarvonTitleFontSize(probe, cssW, contentCssH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxWDev = cssW * dpr * 0.96;
+      const maxHalfHDev = contentCssH * dpr * 0.44;
+      const artist = artistText || " ";
+      const song = songText || " ";
+      let lo = 16;
+      let hi = 600;
+      let best = FIXED_FONT_PX;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const am = muteTextMetrics(probe, artist, mid, TITLE_LETTER_SPACING);
+        const sm = muteTextMetrics(probe, song, mid, TITLE_LETTER_SPACING);
+        const fits =
+          am.width <= maxWDev &&
+          sm.width <= maxWDev &&
+          am.height <= maxHalfHDev &&
+          sm.height <= maxHalfHDev;
+        if (fits) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      return best;
+    }
+
+    function caernarvonRowBaselineY(padDev, halfH, rowIndex, metrics) {
+      const rowTop = padDev + rowIndex * halfH;
+      const center = rowTop + halfH / 2;
+      return center + (metrics.ascent - metrics.descent) / 2;
+    }
+
+    function caernarvonFullBleedBlockMetrics(bctx, artist, song, canvasWidthDev, canvasHeightDev) {
+      const inset = hudPanelInsets(fontSize);
+      const lineMetrics = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING);
+      const artistLines = artist ? [artist] : [];
+      const songLines = song ? [song] : [];
+      const lineH = lineMetrics.height;
+      return {
+        artistLines,
+        songLines,
+        lineH,
+        lineGap: 0,
+        blockGap: 0,
+        blockW: canvasWidthDev,
+        blockH: canvasHeightDev,
+        anchorBlockH: canvasHeightDev,
+        platformH: 0,
+        inset,
+        lineMetrics,
+        contentW: canvasWidthDev,
+        caernarvonHalfH: canvasHeightDev / 2
+      };
+    }
+
+    function paintCaernarvonFullBleedTitle(bctx, w, h, fillStyle, track) {
+      const padDev = titleDropdownPadDev(bctx, track);
+      const contentH = h - padDev;
+      const halfH = contentH / 2;
+      const artistLine = artistText;
+      const songLine = songText;
+      const artistMetrics = muteTextMetrics(bctx, artistLine, fontSize, TITLE_LETTER_SPACING);
+      const songMetrics = muteTextMetrics(bctx, songLine, fontSize, TITLE_LETTER_SPACING);
+      const artistY = caernarvonRowBaselineY(padDev, halfH, 0, artistMetrics);
+      const songY = caernarvonRowBaselineY(padDev, halfH, 1, songMetrics);
+      const artistX = (w - artistMetrics.width) / 2;
+      const songX = (w - songMetrics.width) / 2;
+
+      drawHudHighlight(bctx, 0, padDev, w, halfH, titlePanel);
+      drawHudHighlight(bctx, 0, padDev + halfH, w, halfH, titlePanel);
+
+      if (track) {
+        drawTitleInkArtistsOnly(bctx, track, artistX, artistY, fillStyle);
+      } else {
+        bctx.letterSpacing = TITLE_LETTER_SPACING;
+        bctx.font = titleInkFontOf(fontSize);
+        bctx.fillStyle = fillStyle;
+        bctx.textAlign = "left";
+        bctx.textBaseline = "alphabetic";
+        applyVcrTextSoftness(bctx);
+        bctx.fillText(artistLine, artistX, artistY);
+        clearVcrTextSoftness(bctx);
+      }
+
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = titleInkFontOf(fontSize);
+      bctx.fillStyle = fillStyle;
+      bctx.textAlign = "left";
+      bctx.textBaseline = "alphabetic";
+      applyVcrTextSoftness(bctx);
+      bctx.fillText(songLine, songX, songY);
+      clearVcrTextSoftness(bctx);
+    }
+
+    function layoutTitleLinksCaernarvon(track) {
+      if (!titleLinksHost || !canvas) return;
+      titleLinksHost.innerHTML = "";
+      const song = track.song.toUpperCase();
+      const artistLine = artistLineUpper(track);
+      const probe = layers.white.getContext("2d");
+      const wDev = canvas.width;
+      const wCss = canvas.clientWidth || titleLayoutCssWidth();
+      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
+      const xScale = wCss / wDev;
+      const yScale = hCss / canvas.height;
+      const padDev = titleDropdownPadDev(probe, track);
+      const contentH = canvas.height;
+      const halfH = contentH / 2;
+      probe.letterSpacing = TITLE_LETTER_SPACING;
+      probe.font = titleInkFontOf(fontSize);
+      const am = muteTextMetrics(probe, artistLine, fontSize, TITLE_LETTER_SPACING);
+      const artistY = caernarvonRowBaselineY(padDev, halfH, 0, am);
+      const artistX = (wDev - am.width) / 2;
+      const bandTop = (artistY - am.ascent) * yScale;
+      const bandH = am.height * yScale;
+      let x = artistX;
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(probe, ", ");
+        const label = artist.name.toUpperCase();
+        const w = titleSegmentWidth(probe, label);
+        appendArtistExpandTrigger(
+          titleLinksHost,
+          {
+            left: x * xScale,
+            top: bandTop,
+            width: Math.max(1, w * xScale),
+            height: bandH
+          },
+          index,
+          artist
+        );
+        if (isArtistExpanded(index)) {
+          const region = { x, baselineY: artistY, w };
+          appendArtistPlatformLinkRows(titleLinksHost, region, artist, probe, xScale, yScale);
+        }
+        x += w;
+      });
+      const sm = muteTextMetrics(probe, song, fontSize, TITLE_LETTER_SPACING);
+      const songY = caernarvonRowBaselineY(padDev, halfH, 1, sm);
+      const songX = (wDev - sm.width) / 2;
+      const shield = document.createElement("span");
+      shield.className = "title-song-shield";
+      shield.setAttribute("aria-hidden", "true");
+      shield.style.left = `${songX * xScale}px`;
+      shield.style.top = `${(songY - sm.ascent) * yScale}px`;
+      shield.style.width = `${sm.width * xScale}px`;
+      shield.style.height = `${sm.height * yScale}px`;
+      titleLinksHost.appendChild(shield);
+    }
 
     const artistSocialLinks = {
       "Aloka": {
@@ -1823,7 +2000,9 @@
       titleDropdownPadCss = titleDropdownPadCssForTrack(track, probe);
       const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      fontSize = FIXED_FONT_PX;
+      fontSize = CAERNARVON_FULL_BLEED_TITLE
+        ? computeCaernarvonTitleFontSize(probe, cssW, cssH - titleDropdownPadCss)
+        : FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
       syncTitleVerticalPosition();
       layoutTitleLinks(track);
@@ -2106,6 +2285,10 @@
       if (!titleLinksHost || !canvas) return;
       titleLinksHost.innerHTML = "";
 
+      if (CAERNARVON_FULL_BLEED_TITLE) {
+        layoutTitleLinksCaernarvon(track);
+        return;
+      }
       if (useWrappedTitleLayout()) {
         layoutTitleLinksMobile(track);
         return;
@@ -3594,6 +3777,7 @@
 
     /** Artist block + song block; word-wrap at the same bitmap font size as full width. */
     function useWrappedTitleLayout() {
+      if (CAERNARVON_FULL_BLEED_TITLE) return true;
       if (isMobileTitleLayout()) return true;
       const cssW = titleLayoutCssWidth();
       if (cssW < LAYOUT_CSS_W) return true;
@@ -3605,6 +3789,9 @@
     }
 
     function titleLayoutCssWidth() {
+      if (CAERNARVON_FULL_BLEED_TITLE) {
+        return Math.max(280, Math.round(window.innerWidth));
+      }
       if (isMobileTitleLayout()) {
         return Math.max(280, Math.round(window.innerWidth - TITLE_MOBILE_H_PAD * 2));
       }
@@ -3635,6 +3822,15 @@
     }
 
     function mobileTitleBlockMetrics(bctx, artist, song, canvasWidthDev, track = null) {
+      if (CAERNARVON_FULL_BLEED_TITLE) {
+        return caernarvonFullBleedBlockMetrics(
+          bctx,
+          artist,
+          song,
+          canvasWidthDev,
+          canvas?.height || canvasWidthDev
+        );
+      }
       const inset = hudPanelInsets(fontSize);
       const lineMetrics = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING);
       const lineH = lineMetrics.height;
@@ -3741,6 +3937,9 @@
     }
 
     function titleLayoutCssHeight(probe, cssW) {
+      if (CAERNARVON_FULL_BLEED_TITLE) {
+        return caernarvonTitleAreaCssHeight();
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const track = currentNowPlayingTrack();
       if (useWrappedTitleLayout() && artistText && songText) {
@@ -3803,6 +4002,16 @@
       if (!titleEl) return;
       const titleH = canvas?.clientHeight || LAYOUT_TITLE_H;
 
+      if (CAERNARVON_FULL_BLEED_TITLE) {
+        titleEl.style.top = "0";
+        titleEl.style.left = "0";
+        titleEl.style.right = "0";
+        titleEl.style.transform = "none";
+        titleEl.style.width = "100%";
+        titleEl.style.maxWidth = "none";
+        return;
+      }
+
       if (isMobileTitleLayout()) {
         const dateEl = document.querySelector(".vcr-date");
         const bandTop = 0;
@@ -3852,7 +4061,9 @@
       const probe = layers.white.getContext("2d");
       const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
 
-      fontSize = FIXED_FONT_PX;
+      fontSize = CAERNARVON_FULL_BLEED_TITLE
+        ? computeCaernarvonTitleFontSize(probe, cssW, cssH - titleDropdownPadCss)
+        : FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
 
       resizeMuteCanvas(dpr);
@@ -3875,7 +4086,9 @@
       const cssW = titleLayoutCssWidth();
       const probe = layers.white.getContext("2d");
       const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
-      fontSize = FIXED_FONT_PX;
+      fontSize = CAERNARVON_FULL_BLEED_TITLE
+        ? computeCaernarvonTitleFontSize(probe, cssW, cssH - titleDropdownPadCss)
+        : FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
       syncTitleVerticalPosition();
       if (nowPlayingTrackIndex >= 0 && nowPlayingMixIndex >= 0) {
@@ -3890,6 +4103,11 @@
         nowPlayingMixIndex >= 0 && nowPlayingTrackIndex >= 0
           ? broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
           : null;
+
+      if (CAERNARVON_FULL_BLEED_TITLE) {
+        paintCaernarvonFullBleedTitle(bctx, w, h, fillStyle, track);
+        return;
+      }
 
       if (useWrappedTitleLayout()) {
         const mobile = mobileTitleBlockMetrics(bctx, artistText, songText, w, track);
