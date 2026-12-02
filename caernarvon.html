@@ -10,6 +10,14 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
+    @font-face {
+      font-family: "Old English Gothic Pixel";
+      src: url("fonts/OldEnglishGothicPixelRegular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
     html, body {
       margin: 0;
       height: 100%;
@@ -1748,15 +1756,15 @@
     }
 
     function artistPlatformStackHeight(bctx, lineCount) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, HUD_LETTER_SPACING, false).height;
       const n = Math.max(0, lineCount ?? ARTIST_PLATFORM_ORDER.length);
       return n > 0 ? artistPlatformLineStep(lineH) * n : 0;
     }
 
     function drawArtistPlatformStacks(bctx, regions, fillStyle) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, HUD_LETTER_SPACING, false).height;
       const step = artistPlatformLineStep(lineH);
-      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.letterSpacing = HUD_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
       bctx.textAlign = "left";
@@ -1795,11 +1803,11 @@
     }
 
     function artistPlatformBaselines(region, bctx, artist) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, HUD_LETTER_SPACING, false).height;
       const step = artistPlatformLineStep(lineH);
       const entries = artistPlatformEntries(artist);
       return entries.map((entry, index) => {
-        const metrics = muteTextMetrics(bctx, entry.label, fontSize, TITLE_LETTER_SPACING);
+        const metrics = muteTextMetrics(bctx, entry.label, fontSize, HUD_LETTER_SPACING, false);
         return {
           label: entry.label,
           href: entry.href,
@@ -1846,6 +1854,8 @@
     function drawArtistColumnInk(bctx, artist, artistIndex, x, baselineY, fillStyle) {
       const label = artist.name.toUpperCase();
       const nameMetrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
+      bctx.font = titleInkFontOf(fontSize);
       drawLabeledLine(bctx, label, x, baselineY, nameMetrics, fontSize, fillStyle, titlePanel);
       if (!isArtistExpanded(artistIndex)) return;
       const lineH = nameMetrics.height;
@@ -1892,7 +1902,7 @@
 
     function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = fontOf(fontSize);
+      bctx.font = titleInkFontOf(fontSize);
       bctx.fillStyle = fillStyle;
       bctx.textAlign = "left";
       bctx.textBaseline = "alphabetic";
@@ -2691,7 +2701,9 @@
     const PLAY_HIDDEN_MS = 300;
     const DOT_SIZE_SCALES = [0.25, 0.5, 1];
 
-    const titleFont = '"IBM Plex Mono", monospace';
+    const hudFontFamily = '"IBM Plex Mono", monospace';
+    const titleInkFontFamily = '"Old English Gothic Pixel", "IBM Plex Mono", monospace';
+    const titleFont = titleInkFontFamily;
     const TITLE_LETTER_SPACING = "0.11em";
     const ARTIST_PLATFORM_ORDER = ["AM", "AP", "BC", "BP", "DC", "DZ", "FB", "IG", "MO", "RA", "SC", "SP", "VK", "WEB", "X", "YM", "YT"];
     const ARTIST_PLATFORM_LABELS = {
@@ -2734,7 +2746,11 @@
     let frozenMuteBar = { left: 0, width: 0 };
 
     function fontOf(size) {
-      return `400 ${size}px ${titleFont}`;
+      return `400 ${size}px ${hudFontFamily}`;
+    }
+
+    function titleInkFontOf(size) {
+      return `400 ${size}px ${titleInkFontFamily}`;
     }
 
     function hudPanelInsets(size) {
@@ -2848,8 +2864,9 @@
       }
     }
 
-    function muteTextMetrics(bctx, label, size = hudFontSize, letterSpacing = HUD_LETTER_SPACING) {
-      bctx.font = fontOf(size);
+    function muteTextMetrics(bctx, label, size = hudFontSize, letterSpacing = HUD_LETTER_SPACING, useTitleInkFont = null) {
+      const titleInk = useTitleInkFont ?? letterSpacing === TITLE_LETTER_SPACING;
+      bctx.font = titleInk ? titleInkFontOf(size) : fontOf(size);
       bctx.letterSpacing = letterSpacing;
       const metrics = bctx.measureText(label);
       const ascent = Math.max(metrics.actualBoundingBoxAscent || 0, size * 0.78);
@@ -3670,7 +3687,7 @@
 
     function drawWrappedTitleLines(bctx, lines, canvasWidthDev, startY, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = fontOf(fontSize);
+      bctx.font = titleInkFontOf(fontSize);
       bctx.fillStyle = fillStyle;
       bctx.textAlign = "left";
       bctx.textBaseline = "alphabetic";
@@ -3689,7 +3706,7 @@
     function titleLineMetrics(bctx, line, size = fontSize) {
       if (!line) return null;
       bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = fontOf(size);
+      bctx.font = titleInkFontOf(size);
       const metrics = muteTextMetrics(bctx, line, size, TITLE_LETTER_SPACING);
       const inset = hudPanelInsets(size);
       const blockW = inset.x * 2 + metrics.width;
@@ -3703,7 +3720,7 @@
 
     function titleBlockHeight(probe, size, cssW = LAYOUT_CSS_W) {
       probe.letterSpacing = TITLE_LETTER_SPACING;
-      probe.font = fontOf(size);
+      probe.font = titleInkFontOf(size);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       let tallest = 0;
       for (const mix of broadcastMixes) {
@@ -3741,7 +3758,7 @@
 
     function widestTitleLine(probe, size) {
       probe.letterSpacing = TITLE_LETTER_SPACING;
-      probe.font = fontOf(size);
+      probe.font = titleInkFontOf(size);
       const inset = hudPanelInsets(size);
       let widest = 0;
       for (const mix of broadcastMixes) {
@@ -3922,7 +3939,7 @@
         drawTitleInkSegments(bctx, track, songText, textX, textY, fillStyle);
       } else {
         bctx.letterSpacing = TITLE_LETTER_SPACING;
-        bctx.font = fontOf(fontSize);
+        bctx.font = titleInkFontOf(fontSize);
         bctx.textAlign = "left";
         bctx.textBaseline = "alphabetic";
         drawLabeledLine(bctx, block.line, textX, textY, block.metrics, fontSize, fillStyle, titlePanel);
@@ -4291,7 +4308,8 @@
     });
 
     async function startTitle() {
-      await document.fonts.load(`400 40px ${titleFont}`);
+      await document.fonts.load(`400 40px ${titleInkFontFamily}`);
+      await document.fonts.load(`400 40px ${hudFontFamily}`);
       await document.fonts.ready;
       datetimeTimeText = vcrTimeLabel();
       datetimeDateText = vcrDateLabel();
