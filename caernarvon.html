@@ -348,6 +348,17 @@
       transform: none;
     }
 
+
+    #caernarvon-blood {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     body.caernarvon-page .title-wrap canvas {
       width: 100% !important;
       max-width: none !important;
@@ -358,6 +369,7 @@
 </head>
 <body class="caernarvon-page">
   <canvas id="bg-tv" aria-hidden="true"></canvas>
+  <canvas id="caernarvon-blood" aria-hidden="true"></canvas>
   <nav class="vcr-dock" aria-label="Status">
     <canvas id="dock-bar-tv" class="vcr-dock-bar" aria-hidden="true"></canvas>
     <div class="vcr-dock-inner">
@@ -4525,6 +4537,96 @@
       }
     });
 
+
+    function initCaernarvonBloodDrip() {
+      if (!CAERNARVON_FULL_BLEED_TITLE) return;
+      const cv = document.getElementById("caernarvon-blood");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      const drips = [];
+      const DRIP_COUNT = 36;
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      function spawn() {
+        return {
+          x: Math.random() * Math.max(1, width),
+          y: -(Math.random() * 120 + 8),
+          speed: 0.35 + Math.random() * 2.4,
+          w: 1.5 + Math.random() * 6,
+          len: 16 + Math.random() * 120,
+          wobble: (Math.random() - 0.5) * 0.35
+        };
+      }
+
+      function resizeBloodCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        cv.width = Math.round(width * dpr);
+        cv.height = Math.round(height * dpr);
+        cv.style.width = `${width}px`;
+        cv.style.height = `${height}px`;
+      }
+
+      function drawTopPool() {
+        const poolH = Math.min(height * 0.07, 72) * dpr;
+        const g = ctx.createLinearGradient(0, 0, 0, poolH);
+        g.addColorStop(0, "rgba(95, 0, 0, 0.92)");
+        g.addColorStop(0.45, "rgba(75, 0, 0, 0.55)");
+        g.addColorStop(1, "rgba(55, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, cv.width, poolH);
+        ctx.fillStyle = "rgba(45, 0, 0, 0.85)";
+        ctx.fillRect(0, 0, cv.width, 3 * dpr);
+      }
+
+      function drawDrip(d) {
+        const x = (d.x + Math.sin(d.y * 0.018) * d.wobble * 18) * dpr;
+        const w = d.w * dpr;
+        const top = d.y * dpr;
+        const bottom = top + d.len * dpr;
+        const bodyH = Math.max(4 * dpr, bottom - top);
+        const grad = ctx.createLinearGradient(x, top, x, bottom);
+        grad.addColorStop(0, "rgba(170, 12, 12, 0.88)");
+        grad.addColorStop(0.55, "rgba(110, 0, 0, 0.78)");
+        grad.addColorStop(1, "rgba(45, 0, 0, 0.05)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(x, top + w * 0.55, w * 1.05, w * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(x - w * 0.35, top + w * 0.35, w * 0.7, bodyH);
+        ctx.beginPath();
+        ctx.ellipse(x, bottom, w * 0.55, w * 0.85, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(80, 0, 0, 0.35)";
+        ctx.fill();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        drawTopPool();
+        for (const d of drips) {
+          drawDrip(d);
+          d.y += d.speed;
+          d.len += 0.08 + d.speed * 0.04;
+          if (d.y - d.len * 0.2 > height + 40) {
+            Object.assign(d, spawn());
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      for (let i = 0; i < DRIP_COUNT; i++) {
+        const d = spawn();
+        d.y = Math.random() * height;
+        drips.push(d);
+      }
+      resizeBloodCanvas();
+      window.addEventListener("resize", resizeBloodCanvas);
+      tick();
+    }
+
     async function startTitle() {
       await document.fonts.load(`400 40px ${titleInkFontFamily}`);
       await document.fonts.load(`400 40px ${hudFontFamily}`);
@@ -4538,6 +4640,7 @@
       visualMarkAllDirty();
       initRadioAudio();
       startVisualScheduler();
+      initCaernarvonBloodDrip();
     }
 
     startTitle();
