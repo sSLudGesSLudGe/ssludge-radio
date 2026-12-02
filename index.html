@@ -519,6 +519,103 @@
       }
     }
 
+
+    const artistSocialLinks = {
+      "Aloka": {
+        BC: "https://alokamusic.bandcamp.com/",
+        FB: "https://www.facebook.com/AlokaMusic",
+        IG: "https://www.instagram.com/aloka_music",
+        RA: "https://ra.co/dj/aloka",
+        SC: "https://soundcloud.com/alokamusic",
+        SP: "https://open.spotify.com/artist/4UbgpaTDik0SDhBQq5Ucmt?si=5e15c17c752e454c"
+      },
+      "Club Designs": {
+        AM: "https://music.amazon.com/artists/B0GV4WTK4P",
+        BC: "https://clubdesigns.bandcamp.com/",
+        BP: "https://www.beatport.com/label/club-designs/85956",
+        FB: "https://www.facebook.com/clubdesignslabel",
+        IG: "https://www.instagram.com/clubdesigns_/",
+        RA: "https://ra.co/labels/21866",
+        SC: "https://soundcloud.com/clubdesignslabel",
+        SP: "https://open.spotify.com/artist/6U7IlYFG18hA6NOr094oIt?si=389409008d6c4d4f",
+        X: "https://x.com/clubdesigns_"
+      },
+      "Donald Dust": {
+        BC: "https://enterplanetdust.bandcamp.com/",
+        IG: "https://www.instagram.com/donald_dust",
+        RA: "https://ra.co/dj/donalddust",
+        SC: "https://soundcloud.com/enterplanetdust",
+        SP: "https://open.spotify.com/artist/5a0csEELRfkHHoaL6i9qnV?si=9eec2717bba24188"
+      },
+      "Josef Tumari": {
+        BC: "https://joseftumari.bandcamp.com/",
+        IG: "https://www.instagram.com/joseftumari/?hl=en",
+        SC: "https://soundcloud.com/joseftumari",
+        SP: "https://open.spotify.com/artist/5FEcPQzadwHaPcFXmwyE6X?si=45fee7a607694e08"
+      },
+      "Luca Lozano": {
+        BC: "https://klassewrecks.bandcamp.com/",
+        FB: "https://www.facebook.com/lucalozano",
+        IG: "https://www.instagram.com/djlucalozano",
+        RA: "https://ra.co/dj/lucalozano",
+        SC: "https://soundcloud.com/lucalozano",
+        SP: "https://open.spotify.com/artist/57YTLw15CKLrwSJKUFN5ep?si=c2cc98be1b524b77",
+        X: "https://x.com/lucalozano"
+      },
+      "Meibe": {
+        BC: "https://meiberecorded.bandcamp.com/",
+        FB: "https://www.facebook.com/meibenesss/",
+        IG: "https://www.instagram.com/meiberecorded",
+        SP: "https://open.spotify.com/artist/5w4Vif2eB7pKRGcQt4ABZB?si=7de129424d7442f4"
+      },
+      "Mr. Ho": {
+        BC: "https://mrhodj.bandcamp.com/",
+        DC: "https://www.discogs.com/artist/2008555-Mr-Ho-2",
+        FB: "https://www.facebook.com/mrhomusic",
+        IG: "https://www.instagram.com/mrhodj",
+        RA: "https://ra.co/dj/mr.ho",
+        SC: "https://soundcloud.com/mrho",
+        SP: "https://open.spotify.com/artist/44LzZsFXgy7Ft4EsT3WlI8?si=5092ca29c779493f"
+      },
+      "Phasmid": {
+        RA: "https://ra.co/dj/phasmid",
+        SC: "https://soundcloud.com/phasmidmusic",
+        SP: "https://open.spotify.com/artist/22grf6P7h22LYi08PjdT67?si=333192381c204045"
+      },
+      "Sharkey": {
+        IG: "https://www.instagram.com/sharkkeey/",
+        SC: "https://soundcloud.com/sharkkeey",
+        SP: "https://open.spotify.com/artist/4bXomDYpCESGt9XzbhdJCz?si=f0b1e12c85184fe5"
+      },
+      "Vsebe": {
+        AP: "https://music.apple.com/us/artist/vsebe/1537439528",
+        IG: "https://www.instagram.com/vsebee/",
+        SC: "https://soundcloud.com/artem_devin",
+        SP: "https://open.spotify.com/artist/4j2oJZypO8cUG6YJKXbYWI?si=b13300125ee24b8d"
+      },
+      "Zakir": {
+        BP: "https://www.beatport.com/artist/zakir/177547",
+        FB: "https://www.facebook.com/zakiralisultan/",
+        IG: "https://www.instagram.com/zakirmusic/",
+        RA: "https://ra.co/dj/zakir",
+        SC: "https://soundcloud.com/zakir_a",
+        SP: "https://open.spotify.com/artist/23AJwTrTnLHpOMUxNZP6Xv?si=7e5b1c28f2fb4788",
+        X: "https://x.com/zakir_sultan"
+      }
+    };
+
+    function artistLinks(artist) {
+      if (!artist) return null;
+      if (artist.name && artistSocialLinks[artist.name]) {
+        return artistSocialLinks[artist.name];
+      }
+      if (artist.links && typeof artist.links === "object") {
+        const keys = Object.keys(artist.links);
+        if (keys.length) return artist.links;
+      }
+      return null;
+    }
+
     const broadcastMixes = [
       {
         number: "001",
@@ -528,153 +625,53 @@
         tracks: [
           {
             endSec: 377,
-            artists: [{
-              name: "Phasmid",
-              links: {
-                RA: "https://ra.co/dj/phasmid",
-                SC: "https://soundcloud.com/phasmidmusic",
-                SP: "https://open.spotify.com/artist/22grf6P7h22LYi08PjdT67?si=333192381c204045"
-              }
-            }],
+            artists: [{ name: "Phasmid" }],
             song: "Hadal Zone"
           },
           {
             endSec: 702,
-            artists: [{
-              name: "Aloka",
-              links: {
-                BC: "https://alokamusic.bandcamp.com/",
-                FB: "https://www.facebook.com/AlokaMusic",
-                IG: "https://www.instagram.com/aloka_music",
-                RA: "https://ra.co/dj/aloka",
-                SC: "https://soundcloud.com/alokamusic",
-                SP: "https://open.spotify.com/artist/4UbgpaTDik0SDhBQq5Ucmt?si=5e15c17c752e454c"
-              }
-            }],
+            artists: [{ name: "Aloka" }],
             song: "Convex"
           },
           {
             endSec: 943,
-            artists: [{
-              name: "Josef Tumari",
-              links: {
-                BC: "https://joseftumari.bandcamp.com/",
-                IG: "https://www.instagram.com/joseftumari/?hl=en",
-                SC: "https://soundcloud.com/joseftumari",
-                SP: "https://open.spotify.com/artist/5FEcPQzadwHaPcFXmwyE6X?si=45fee7a607694e08"
-              }
-            }],
+            artists: [{ name: "Josef Tumari" }],
             song: "IKKI"
           },
           {
             endSec: 1184,
             artists: [
-              { name: "Sharkey", links: {
-                IG: "https://www.instagram.com/sharkkeey/",
-                SC: "https://soundcloud.com/sharkkeey",
-                SP: "https://open.spotify.com/artist/4bXomDYpCESGt9XzbhdJCz?si=f0b1e12c85184fe5"
-              } },
-              {
-                name: "Club Designs",
-                links: {
-                  AM: "https://music.amazon.com/artists/B0GV4WTK4P",
-                  BC: "https://clubdesigns.bandcamp.com/",
-                  BP: "https://www.beatport.com/label/club-designs/85956",
-                  FB: "https://www.facebook.com/clubdesignslabel",
-                  IG: "https://www.instagram.com/clubdesigns_/",
-                  RA: "https://ra.co/labels/21866",
-                  SC: "https://soundcloud.com/clubdesignslabel",
-                  SP: "https://open.spotify.com/artist/6U7IlYFG18hA6NOr094oIt?si=389409008d6c4d4f",
-                  X: "https://x.com/clubdesigns_"
-                }
-              }
+              { name: "Sharkey" },
+              { name: "Club Designs" }
             ],
             song: "Style Factory"
           },
           {
             endSec: 1527,
-            artists: [{
-              name: "Zakir",
-              links: {
-                BP: "https://www.beatport.com/artist/zakir/177547",
-                FB: "https://www.facebook.com/zakiralisultan/",
-                IG: "https://www.instagram.com/zakirmusic/",
-                RA: "https://ra.co/dj/zakir",
-                SC: "https://soundcloud.com/zakir_a",
-                SP: "https://open.spotify.com/artist/23AJwTrTnLHpOMUxNZP6Xv?si=7e5b1c28f2fb4788",
-                X: "https://x.com/zakir_sultan"
-              }
-            }],
+            artists: [{ name: "Zakir" }],
             song: "Money Caster - (Short Version)"
           },
           {
             endSec: 1931,
             artists: [
-              {
-                name: "Luca Lozano",
-                links: {
-                BC: "https://klassewrecks.bandcamp.com/",
-                FB: "https://www.facebook.com/lucalozano",
-                IG: "https://www.instagram.com/djlucalozano",
-                RA: "https://ra.co/dj/lucalozano",
-                SC: "https://soundcloud.com/lucalozano",
-                SP: "https://open.spotify.com/artist/57YTLw15CKLrwSJKUFN5ep?si=c2cc98be1b524b77",
-                X: "https://x.com/lucalozano"
-              }
-              },
-              {
-                name: "Mr. Ho",
-                links: {
-                BC: "https://mrhodj.bandcamp.com/",
-                DC: "https://www.discogs.com/artist/2008555-Mr-Ho-2",
-                FB: "https://www.facebook.com/mrhomusic",
-                IG: "https://www.instagram.com/mrhodj",
-                RA: "https://ra.co/dj/mr.ho",
-                SC: "https://soundcloud.com/mrho",
-                SP: "https://open.spotify.com/artist/44LzZsFXgy7Ft4EsT3WlI8?si=5092ca29c779493f"
-              }
-              }
+              { name: "Luca Lozano" },
+              { name: "Mr. Ho" }
             ],
             song: "This Beat"
           },
           {
             endSec: 2242,
-            artists: [{
-              name: "Donald Dust",
-              links: {
-                BC: "https://enterplanetdust.bandcamp.com/",
-                IG: "https://www.instagram.com/donald_dust",
-                RA: "https://ra.co/dj/donalddust",
-                SC: "https://soundcloud.com/enterplanetdust",
-                SP: "https://open.spotify.com/artist/5a0csEELRfkHHoaL6i9qnV?si=9eec2717bba24188"
-              }
-            }],
+            artists: [{ name: "Donald Dust" }],
             song: "Max Out"
           },
           {
             endSec: 2559,
-            artists: [{
-              name: "Vsebe",
-              links: {
-                AP: "https://music.apple.com/us/artist/vsebe/1537439528",
-                IG: "https://www.instagram.com/vsebee/",
-                SC: "https://soundcloud.com/artem_devin",
-                SP: "https://open.spotify.com/artist/4j2oJZypO8cUG6YJKXbYWI?si=b13300125ee24b8d"
-              }
-            }],
+            artists: [{ name: "Vsebe" }],
             song: "Ne mogu"
           },
           {
             endSec: 2913,
-            artists: [{
-              name: "Meibe",
-              links: {
-                BC: "https://meiberecorded.bandcamp.com/",
-                FB: "https://www.facebook.com/meibenesss/",
-                IG: "https://www.instagram.com/meiberecorded",
-                SP: "https://open.spotify.com/artist/5w4Vif2eB7pKRGcQt4ABZB?si=7de129424d7442f4"
-              }
-            }],
+            artists: [{ name: "Meibe" }],
 
             song: "Are we a moment or a lifetime?"
           }
@@ -688,64 +685,64 @@
         tracks: [
           {
             endSec: 359,
-            artists: [{ name: "She Teiks", links: {} }],
+            artists: [{ name: "She Teiks" }],
             song: "Border"
           },
           {
             endSec: 642,
-            artists: [{ name: "James Infiltrate", links: {} }],
+            artists: [{ name: "James Infiltrate" }],
             song: "Chaos - Mixed"
           },
           {
             endSec: 763,
             artists: [
-              { name: "THE DAWLESS", links: {} },
-              { name: "Pastor Napas", links: {} },
-              { name: "Fantastic Fresh", links: {} }
+              { name: "THE DAWLESS" },
+              { name: "Pastor Napas" },
+              { name: "Fantastic Fresh" }
             ],
             song: "Insomnia"
           },
           {
             endSec: 1048,
-            artists: [{ name: "Sarah Wild", links: {} }],
+            artists: [{ name: "Sarah Wild" }],
             song: "Kissing On The Dancefloor"
           },
           {
             endSec: 1283,
-            artists: [{ name: "The Populists", links: {} }],
+            artists: [{ name: "The Populists" }],
             song: "Acidité"
           },
           {
             endSec: 1590,
-            artists: [{ name: "Innershades", links: {} }],
+            artists: [{ name: "Innershades" }],
             song: "This Is Belgium"
           },
           {
             endSec: 1906,
-            artists: [{ name: "Control Vertex", links: {} }],
+            artists: [{ name: "Control Vertex" }],
             song: "Kanalizacija"
           },
           {
             endSec: 2186,
             artists: [
-              { name: "Club Cab", links: {} },
-              { name: "Club Designs", links: {} }
+              { name: "Club Cab" },
+              { name: "Club Designs" }
             ],
             song: "Give U A Call"
           },
           {
             endSec: 2476,
             artists: [
-              { name: "Madd Rod", links: {} },
-              { name: "CYRK", links: {} }
+              { name: "Madd Rod" },
+              { name: "CYRK" }
             ],
             song: "As the Sun Rises East - CYRK Remix"
           },
           {
             endSec: 2895,
             artists: [
-              { name: "Front De Cadeaux", links: {} },
-              { name: "Fabrizio Mammarella", links: {} }
+              { name: "Front De Cadeaux" },
+              { name: "Fabrizio Mammarella" }
             ],
             song: "Something Wrong - Fabrizio Mammarella Remix"
           }
@@ -1568,11 +1565,12 @@
 
     function artistPlatformEntries(artist) {
       if (!artist) return [];
-      if (artist.links && typeof artist.links === "object") {
+      const links = artistLinks(artist);
+      if (links) {
         return ARTIST_PLATFORM_ORDER.filter((id) => {
-          const href = artist.links[id];
+          const href = links[id];
           return typeof href === "string" && href.trim().length > 0;
-        }).map((id) => ({ id, label: artistPlatformLabel(id), href: artist.links[id].trim() }));
+        }).map((id) => ({ id, label: artistPlatformLabel(id), href: links[id].trim() }));
       }
       if (artist.href) {
         return [{ id: "IG", label: artistPlatformLabel("IG"), href: artist.href }];
