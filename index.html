@@ -365,7 +365,7 @@
   </div>
   <script>
     // Broadcast epoch — edit this single value to reschedule (ISO 8601 with UTC offset).
-    const BROADCAST_START_ISO = "2026-11-19T18:52:16.750-06:00";
+    const BROADCAST_START_ISO = "2026-11-18T11:00:00-06:00";
     const BROADCAST_START_MS = Date.parse(BROADCAST_START_ISO);
     const BROADCAST_DRIFT_THRESHOLD_SEC = 8;
     const BROADCAST_DRIFT_RECOVER_THRESHOLD_SEC = 4;
@@ -840,6 +840,83 @@
               { name: "Fabrizio Mammarella" }
             ],
             song: "Something Wrong - Fabrizio Mammarella Remix"
+          }
+        ]
+      },
+      {
+        number: "003",
+        title: "MIX 003",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/003.mp3",
+        // Last track endSec 3722; durationSec 3723 keeps a 1s post-cue tail on the mix MP3.
+        // trackIndexAt() holds the final track through that second; handoff/loop use durationSec (no early handoff).
+        durationSec: 3723,
+        tracks: [
+          {
+            endSec: 338,
+            artists: [{ name: "Filmmaker" }],
+            song: "Breaking The Grid"
+          },
+          {
+            endSec: 654,
+            artists: [{ name: "Durosai" }],
+            song: "fugg with my frequency"
+          },
+          {
+            endSec: 1001,
+            artists: [{ name: "Kluentah" }],
+            song: "Give Up The Gods"
+          },
+          {
+            endSec: 1367,
+            artists: [{ name: "E.R.P." }],
+            song: "Telenovela"
+          },
+          {
+            endSec: 1798,
+            artists: [
+              { name: "Dark Vektor" },
+              { name: "Keith Tucker" }
+            ],
+            song: "Global Surveyor"
+          },
+          {
+            endSec: 2126,
+            artists: [{ name: "Generali Minerali" }],
+            song: "Dry Water"
+          },
+          {
+            endSec: 2477,
+            artists: [
+              { name: "Club Cab" },
+              { name: "Club Designs" }
+            ],
+            song: "Give U A Call"
+          },
+          {
+            endSec: 2750,
+            artists: [{ name: "Umwelt" }],
+            song: "Day Zero"
+          },
+          {
+            endSec: 3018,
+            artists: [{ name: "Fobos Hailey" }],
+            song: "Redemption"
+          },
+          {
+            endSec: 3389,
+            artists: [
+              { name: "Unklevon" },
+              { name: "Vel" }
+            ],
+            song: "Transed About U"
+          },
+          {
+            endSec: 3722,
+            artists: [
+              { name: "DJ これからの緊急災害" },
+              { name: "Jensen Interceptor" }
+            ],
+            song: "Modular Ghost System - Jensen Interceptor Remix"
           }
         ]
       }
