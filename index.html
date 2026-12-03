@@ -2694,6 +2694,12 @@
       cyan: "rgba(157, 0, 255, 0.09)"
     };
 
+    const accentHudGreenColors = {
+      white: "rgba(44, 255, 5, 0.96)",
+      red: "rgba(44, 255, 5, 0.07)",
+      cyan: "rgba(44, 255, 5, 0.09)"
+    };
+
     const scannerGlitchColors = {
       white: "rgba(157, 0, 255, 0.94)",
       red: "rgba(157, 0, 255, 0.12)",
@@ -2712,8 +2718,8 @@
     };
 
     const titlePanel = {
-      fill: "rgba(58, 14, 18, 0.97)",
-      border: "rgba(118, 36, 44, 0.8)"
+      fill: "rgba(44, 255, 5, 0.22)",
+      border: "rgba(44, 255, 5, 0.8)"
     };
 
     const mutePanel = {
@@ -4064,7 +4070,7 @@
       for (const [name, layer] of Object.entries(timeLayers)) {
         const bctx = layer.getContext("2d");
         bctx.clearRect(0, 0, w, h);
-        drawHudTextLine(bctx, box, datetimeTimeText, hudGrayColors[name]);
+        drawHudTextLine(bctx, box, datetimeTimeText, accentHudGreenColors[name]);
       }
     }
 
@@ -4132,7 +4138,7 @@
           box.metrics.baselineForMid(rowY),
           box.metrics,
           hudFontSize,
-          hudGrayColors[name],
+          accentHudGreenColors[name],
           hudPanel,
           false
         );
