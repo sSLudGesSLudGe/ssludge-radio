@@ -253,7 +253,7 @@
     }
 
     .vcr-mute:focus-visible {
-      outline: 1px solid rgba(157, 0, 255, 0.45);
+      outline: 1px solid var(--ui-focus-outline, rgba(255, 255, 255, 0.45));
       outline-offset: 3px;
     }
 
@@ -2494,7 +2494,10 @@
       };
     }
 
-    const scannerPhosphorRgb = [157, 0, 255];
+    const scannerPhosphorRgb = [132, 255, 178];
+    const scannerGridRgb = [0, 95, 48];
+    const scannerGlowRgb = [45, 255, 125];
+    const scannerSweepRgb = [150, 255, 190];
 
     function scannerPhosphorRgba(a, channelAlpha = 1) {
       const [r, g, b] = scannerPhosphorRgb;
@@ -2509,7 +2512,8 @@
       bctx.clip();
 
       const step = Math.max(2, Math.round(plot.width / 22));
-      bctx.strokeStyle = `rgba(72, 0, 118, ${0.22 * channelAlpha})`;
+      const [gridR, gridG, gridB] = scannerGridRgb;
+      bctx.strokeStyle = `rgba(${gridR}, ${gridG}, ${gridB}, ${0.22 * channelAlpha})`;
       bctx.lineWidth = 1;
       for (let x = plot.x; x < plot.x + plot.width; x += step) {
         bctx.beginPath();
@@ -2540,7 +2544,8 @@
         const glowW = lw * (thin ? 1.15 : 1.55);
         const coreBoost = thin ? 0.85 : 1;
 
-        bctx.fillStyle = `rgba(157, 0, 255, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
+        const [glowR, glowG, glowB] = scannerGlowRgb;
+        bctx.fillStyle = `rgba(${glowR}, ${glowG}, ${glowB}, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
         bctx.fillRect(x - glowW / 2, plotTop, glowW, plotH);
 
         const core = bctx.createLinearGradient(0, plotTop, 0, plotBottom);
@@ -2577,7 +2582,8 @@
       }
 
       const sweepX = plot.x + plot.width - 1;
-      bctx.strokeStyle = `rgba(157, 0, 255, ${0.5 * channelAlpha})`;
+      const [swR, swG, swB] = scannerSweepRgb;
+      bctx.strokeStyle = `rgba(${swR}, ${swG}, ${swB}, ${0.5 * channelAlpha})`;
       bctx.lineWidth = 1;
       bctx.beginPath();
       bctx.moveTo(sweepX, plotTop);
@@ -2682,45 +2688,215 @@
       scheduleScreenGlitch();
     }
 
-    const colors = {
-      white: "rgba(157, 0, 255, 0.96)",
-      red: "rgba(157, 0, 255, 0.14)",
-      cyan: "rgba(157, 0, 255, 0.11)"
+    // UI palette presets — baseline from d452d66; alt1 → 8321879; alt2 → 78ca13e
+    const UI_PALETTE_PRESETS = {
+      baseline: {
+        colors: {
+          white: "rgba(205, 255, 228, 0.96)",
+          red: "rgba(120, 185, 155, 0.14)",
+          cyan: "rgba(105, 200, 170, 0.11)"
+        },
+        hudGrayColors: {
+          white: "rgba(178, 186, 192, 0.96)",
+          red: "rgba(165, 172, 178, 0.07)",
+          cyan: "rgba(168, 178, 186, 0.09)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(132, 255, 178, 0.94)",
+          red: "rgba(92, 228, 138, 0.12)",
+          cyan: "rgba(108, 255, 196, 0.1)"
+        },
+        titleColors: {
+          white: "rgba(255, 108, 108, 0.98)",
+          red: "rgba(230, 70, 70, 0.14)",
+          cyan: "rgba(255, 140, 120, 0.1)"
+        },
+        titlePanel: {
+          fill: "rgba(58, 14, 18, 0.97)",
+          border: "rgba(118, 36, 44, 0.8)"
+        },
+        scannerPhosphorRgb: [132, 255, 178],
+        scannerGridRgb: [0, 95, 48],
+        scannerGlowRgb: [45, 255, 125],
+        scannerSweepRgb: [150, 255, 190],
+        timeSludgeUseAccentGreen: false,
+        glitchSpeckStyle: "baseline",
+        vcrTextShadowFallback: "rgba(205, 255, 228, 0.9)",
+        focusOutline: "rgba(255, 255, 255, 0.45)"
+      },
+      alt1: {
+        colors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.11)"
+        },
+        hudGrayColors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.07)",
+          cyan: "rgba(157, 0, 255, 0.09)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(157, 0, 255, 0.94)",
+          red: "rgba(157, 0, 255, 0.12)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titleColors: {
+          white: "rgba(157, 0, 255, 0.98)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titlePanel: {
+          fill: "rgba(58, 14, 18, 0.97)",
+          border: "rgba(118, 36, 44, 0.8)"
+        },
+        scannerPhosphorRgb: [157, 0, 255],
+        scannerGridRgb: [72, 0, 118],
+        scannerGlowRgb: [157, 0, 255],
+        scannerSweepRgb: [157, 0, 255],
+        timeSludgeUseAccentGreen: false,
+        glitchSpeckStyle: "purple",
+        vcrTextShadowFallback: "rgba(157, 0, 255, 0.9)",
+        focusOutline: "rgba(157, 0, 255, 0.45)"
+      },
+      alt2: {
+        colors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.11)"
+        },
+        hudGrayColors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.07)",
+          cyan: "rgba(157, 0, 255, 0.09)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(157, 0, 255, 0.94)",
+          red: "rgba(157, 0, 255, 0.12)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titleColors: {
+          white: "rgba(157, 0, 255, 0.98)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titlePanel: {
+          fill: "rgba(44, 255, 5, 0.22)",
+          border: "rgba(44, 255, 5, 0.8)"
+        },
+        scannerPhosphorRgb: [157, 0, 255],
+        scannerGridRgb: [72, 0, 118],
+        scannerGlowRgb: [157, 0, 255],
+        scannerSweepRgb: [157, 0, 255],
+        timeSludgeUseAccentGreen: true,
+        glitchSpeckStyle: "purple",
+        vcrTextShadowFallback: "rgba(157, 0, 255, 0.9)",
+        focusOutline: "rgba(157, 0, 255, 0.45)"
+      }
     };
 
-    const hudGrayColors = {
-      white: "rgba(157, 0, 255, 0.96)",
-      red: "rgba(157, 0, 255, 0.07)",
-      cyan: "rgba(157, 0, 255, 0.09)"
-    };
-
+    const colors = { ...UI_PALETTE_PRESETS.baseline.colors };
+    const hudGrayColors = { ...UI_PALETTE_PRESETS.baseline.hudGrayColors };
     const accentHudGreenColors = {
       white: "rgba(44, 255, 5, 0.96)",
       red: "rgba(44, 255, 5, 0.07)",
       cyan: "rgba(44, 255, 5, 0.09)"
     };
-
-    const scannerGlitchColors = {
-      white: "rgba(157, 0, 255, 0.94)",
-      red: "rgba(157, 0, 255, 0.12)",
-      cyan: "rgba(157, 0, 255, 0.1)"
-    };
+    const scannerGlitchColors = { ...UI_PALETTE_PRESETS.baseline.scannerGlitchColors };
 
     const hudPanel = {
       fill: "rgba(18, 20, 24, 0.97)",
       border: "rgba(38, 40, 46, 0.72)"
     };
 
-    const titleColors = {
-      white: "rgba(157, 0, 255, 0.98)",
-      red: "rgba(157, 0, 255, 0.14)",
-      cyan: "rgba(157, 0, 255, 0.1)"
-    };
+    const titleColors = { ...UI_PALETTE_PRESETS.baseline.titleColors };
+    const titlePanel = { ...UI_PALETTE_PRESETS.baseline.titlePanel };
 
-    const titlePanel = {
-      fill: "rgba(44, 255, 5, 0.22)",
-      border: "rgba(44, 255, 5, 0.8)"
-    };
+    let uiTimeSludgeUseAccentGreen = false;
+    let uiGlitchSpeckStyle = "baseline";
+    let uiVcrTextShadowFallback = UI_PALETTE_PRESETS.baseline.vcrTextShadowFallback;
+    let uiPalettePhase = "baseline";
+    let uiPalettePageLoadMs = 0;
+    const UI_PALETTE_CYCLE_MS = 10000;
+    const UI_PALETTE_ALT1_MS = 400;
+    const UI_PALETTE_ALT2_MS = 100;
+
+    function assignChannelPalette(target, source) {
+      target.white = source.white;
+      target.red = source.red;
+      target.cyan = source.cyan;
+    }
+
+    function applyUiPalette(preset) {
+      assignChannelPalette(colors, preset.colors);
+      assignChannelPalette(hudGrayColors, preset.hudGrayColors);
+      assignChannelPalette(scannerGlitchColors, preset.scannerGlitchColors);
+      assignChannelPalette(titleColors, preset.titleColors);
+      titlePanel.fill = preset.titlePanel.fill;
+      titlePanel.border = preset.titlePanel.border;
+      scannerPhosphorRgb[0] = preset.scannerPhosphorRgb[0];
+      scannerPhosphorRgb[1] = preset.scannerPhosphorRgb[1];
+      scannerPhosphorRgb[2] = preset.scannerPhosphorRgb[2];
+      scannerGridRgb[0] = preset.scannerGridRgb[0];
+      scannerGridRgb[1] = preset.scannerGridRgb[1];
+      scannerGridRgb[2] = preset.scannerGridRgb[2];
+      scannerGlowRgb[0] = preset.scannerGlowRgb[0];
+      scannerGlowRgb[1] = preset.scannerGlowRgb[1];
+      scannerGlowRgb[2] = preset.scannerGlowRgb[2];
+      scannerSweepRgb[0] = preset.scannerSweepRgb[0];
+      scannerSweepRgb[1] = preset.scannerSweepRgb[1];
+      scannerSweepRgb[2] = preset.scannerSweepRgb[2];
+      uiTimeSludgeUseAccentGreen = preset.timeSludgeUseAccentGreen;
+      uiGlitchSpeckStyle = preset.glitchSpeckStyle;
+      uiVcrTextShadowFallback = preset.vcrTextShadowFallback;
+      document.documentElement.style.setProperty("--ui-focus-outline", preset.focusOutline);
+    }
+
+    function hudTimeSludgeInk(name) {
+      const palette = uiTimeSludgeUseAccentGreen ? accentHudGreenColors : hudGrayColors;
+      return palette[name];
+    }
+
+    function uiGlitchSpeckFill(bright, soft) {
+      if (uiGlitchSpeckStyle === "purple") {
+        return bright
+          ? `rgba(200, 80, 255, ${0.35 + Math.random() * (soft ? 0.5 : 0.45)})`
+          : `rgba(157, 0, 255, ${0.4 + Math.random() * (soft ? 0.4 : 0.35)})`;
+      }
+      return bright
+        ? `rgba(255, 255, 255, ${0.35 + Math.random() * (soft ? 0.5 : 0.45)})`
+        : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * (soft ? 0.4 : 0.35)})`;
+    }
+
+    function uiGlitchTrackingFill() {
+      return uiGlitchSpeckStyle === "purple"
+        ? "rgba(157, 0, 255, 0.35)"
+        : "rgba(255, 255, 255, 0.35)";
+    }
+
+    function resolveUiPalettePhase(nowMs) {
+      const elapsed = (nowMs - uiPalettePageLoadMs) % UI_PALETTE_CYCLE_MS;
+      if (elapsed < UI_PALETTE_ALT1_MS) return "alt1";
+      if (elapsed < UI_PALETTE_ALT1_MS + UI_PALETTE_ALT2_MS) return "alt2";
+      return "baseline";
+    }
+
+    function syncUiPaletteCycle(nowMs) {
+      const phase = resolveUiPalettePhase(nowMs);
+      if (phase === uiPalettePhase) return false;
+      uiPalettePhase = phase;
+      applyUiPalette(UI_PALETTE_PRESETS[phase]);
+      visualMarkAllDirty();
+      return true;
+    }
+
+    function repaintUiPaletteSurfaces(now) {
+      tickTitleVisual(now);
+      tickDatetimeVisual();
+      tickMuteVisual();
+      tickSludgeVisual();
+      tickDockBarVisual();
+      tickScannerVisual();
+    }
 
     const mutePanel = {
       fill: "rgba(48, 38, 6, 0.97)",
@@ -3554,9 +3730,7 @@
       const specks = 10 + (phase % 7);
       for (let i = 0; i < specks; i++) {
         const bright = ((phase + i * 17) % 10) > 3;
-        outCtx.fillStyle = bright
-          ? `rgba(200, 80, 255, ${0.35 + Math.random() * 0.45})`
-          : `rgba(157, 0, 255, ${0.4 + Math.random() * 0.35})`;
+        outCtx.fillStyle = uiGlitchSpeckFill(bright, true);
         outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + (i % 4) * 3, 1);
       }
 
@@ -3606,14 +3780,12 @@
       const specks = soft ? 10 : 36;
       for (let i = 0; i < specks; i++) {
         const bright = Math.random() > 0.4;
-        outCtx.fillStyle = bright
-          ? `rgba(200, 80, 255, ${0.35 + Math.random() * 0.5})`
-          : `rgba(157, 0, 255, ${0.4 + Math.random() * 0.4})`;
+        outCtx.fillStyle = uiGlitchSpeckFill(bright, soft);
         outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + Math.random() * (soft ? 10 : 18), 1);
       }
 
       if (tracking && !soft) {
-        outCtx.fillStyle = "rgba(157, 0, 255, 0.35)";
+        outCtx.fillStyle = uiGlitchTrackingFill();
         outCtx.fillRect(0, tearAt, w, Math.max(2, tearSize * 0.18));
       }
 
@@ -3632,7 +3804,7 @@
     function applyVcrTextSoftness(bctx) {
       bctx.shadowBlur = VCR_TEXT_SHADOW_BLUR;
       const fs = bctx.fillStyle;
-      bctx.shadowColor = typeof fs === "string" ? fs : "rgba(157, 0, 255, 0.9)";
+      bctx.shadowColor = typeof fs === "string" ? fs : uiVcrTextShadowFallback;
       bctx.shadowOffsetX = 0;
       bctx.shadowOffsetY = 0;
     }
@@ -4070,7 +4242,7 @@
       for (const [name, layer] of Object.entries(timeLayers)) {
         const bctx = layer.getContext("2d");
         bctx.clearRect(0, 0, w, h);
-        drawHudTextLine(bctx, box, datetimeTimeText, accentHudGreenColors[name]);
+        drawHudTextLine(bctx, box, datetimeTimeText, hudTimeSludgeInk(name));
       }
     }
 
@@ -4138,7 +4310,7 @@
           box.metrics.baselineForMid(rowY),
           box.metrics,
           hudFontSize,
-          accentHudGreenColors[name],
+          hudTimeSludgeInk(name),
           hudPanel,
           false
         );
@@ -4200,6 +4372,10 @@
       }
       const dt = visualSchedulerLastTs ? Math.min(120, now - visualSchedulerLastTs) : 16.7;
       visualSchedulerLastTs = now;
+
+      if (syncUiPaletteCycle(now)) {
+        repaintUiPaletteSurfaces(now);
+      }
 
       visualSchedulerAcc.screen += dt;
       const screenStep =
@@ -4268,6 +4444,9 @@
       visualSchedulerLastTs = 0;
       visualMarkAllDirty();
       const bootNow = performance.now();
+      uiPalettePageLoadMs = bootNow;
+      uiPalettePhase = resolveUiPalettePhase(bootNow);
+      applyUiPalette(UI_PALETTE_PRESETS[uiPalettePhase]);
       tickScreenGlitchVisual(bootNow);
       tickBgVisual();
       visualPerfStats.repaintBg++;
