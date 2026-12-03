@@ -2815,10 +2815,26 @@
     let uiGlitchSpeckStyle = "baseline";
     let uiVcrTextShadowFallback = UI_PALETTE_PRESETS.baseline.vcrTextShadowFallback;
     let uiPalettePhase = "baseline";
-    let uiPalettePageLoadMs = 0;
-    const UI_PALETTE_CYCLE_MS = 10000;
+    let uiPaletteNextBurstAtMs = 0;
+    let uiPaletteBurstSeq = 0;
+    let uiPaletteScheduledAfterSeq = -1;
+    const UI_PALETTE_WAIT_MIN_MS = 3 * 60 * 1000;
+    const UI_PALETTE_WAIT_MAX_MS = 12 * 60 * 1000;
     const UI_PALETTE_ALT1_MS = 400;
     const UI_PALETTE_ALT2_MS = 100;
+    const UI_PALETTE_BURST_MS = UI_PALETTE_ALT1_MS + UI_PALETTE_ALT2_MS;
+
+    function randomUiPaletteWaitMs() {
+      return (
+        UI_PALETTE_WAIT_MIN_MS +
+        Math.random() * (UI_PALETTE_WAIT_MAX_MS - UI_PALETTE_WAIT_MIN_MS)
+      );
+    }
+
+    function scheduleNextUiPaletteBurst(fromMs) {
+      uiPaletteNextBurstAtMs = fromMs + randomUiPaletteWaitMs();
+      uiPaletteBurstSeq += 1;
+    }
 
     function assignChannelPalette(target, source) {
       target.white = source.white;
@@ -2874,13 +2890,20 @@
     }
 
     function resolveUiPalettePhase(nowMs) {
-      const elapsed = (nowMs - uiPalettePageLoadMs) % UI_PALETTE_CYCLE_MS;
+      if (nowMs < uiPaletteNextBurstAtMs) return "baseline";
+      const elapsed = nowMs - uiPaletteNextBurstAtMs;
+      if (elapsed >= UI_PALETTE_BURST_MS) return "baseline";
       if (elapsed < UI_PALETTE_ALT1_MS) return "alt1";
-      if (elapsed < UI_PALETTE_ALT1_MS + UI_PALETTE_ALT2_MS) return "alt2";
-      return "baseline";
+      return "alt2";
     }
 
     function syncUiPaletteCycle(nowMs) {
+      const burstEnd = uiPaletteNextBurstAtMs + UI_PALETTE_BURST_MS;
+      if (nowMs >= burstEnd && uiPaletteScheduledAfterSeq !== uiPaletteBurstSeq) {
+        uiPaletteScheduledAfterSeq = uiPaletteBurstSeq;
+        scheduleNextUiPaletteBurst(nowMs);
+      }
+
       const phase = resolveUiPalettePhase(nowMs);
       if (phase === uiPalettePhase) return false;
       uiPalettePhase = phase;
@@ -4444,9 +4467,10 @@
       visualSchedulerLastTs = 0;
       visualMarkAllDirty();
       const bootNow = performance.now();
-      uiPalettePageLoadMs = bootNow;
-      uiPalettePhase = resolveUiPalettePhase(bootNow);
-      applyUiPalette(UI_PALETTE_PRESETS[uiPalettePhase]);
+      uiPalettePhase = "baseline";
+      applyUiPalette(UI_PALETTE_PRESETS.baseline);
+      scheduleNextUiPaletteBurst(bootNow);
+      uiPaletteScheduledAfterSeq = -1;
       tickScreenGlitchVisual(bootNow);
       tickBgVisual();
       visualPerfStats.repaintBg++;
