@@ -253,7 +253,7 @@
     }
 
     .vcr-mute:focus-visible {
-      outline: 1px solid rgba(255, 255, 255, 0.45);
+      outline: 1px solid rgba(157, 0, 255, 0.45);
       outline-offset: 3px;
     }
 
@@ -2494,7 +2494,7 @@
       };
     }
 
-    const scannerPhosphorRgb = [132, 255, 178];
+    const scannerPhosphorRgb = [157, 0, 255];
 
     function scannerPhosphorRgba(a, channelAlpha = 1) {
       const [r, g, b] = scannerPhosphorRgb;
@@ -2509,7 +2509,7 @@
       bctx.clip();
 
       const step = Math.max(2, Math.round(plot.width / 22));
-      bctx.strokeStyle = `rgba(0, 95, 48, ${0.22 * channelAlpha})`;
+      bctx.strokeStyle = `rgba(72, 0, 118, ${0.22 * channelAlpha})`;
       bctx.lineWidth = 1;
       for (let x = plot.x; x < plot.x + plot.width; x += step) {
         bctx.beginPath();
@@ -2540,7 +2540,7 @@
         const glowW = lw * (thin ? 1.15 : 1.55);
         const coreBoost = thin ? 0.85 : 1;
 
-        bctx.fillStyle = `rgba(45, 255, 125, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
+        bctx.fillStyle = `rgba(157, 0, 255, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
         bctx.fillRect(x - glowW / 2, plotTop, glowW, plotH);
 
         const core = bctx.createLinearGradient(0, plotTop, 0, plotBottom);
@@ -2577,7 +2577,7 @@
       }
 
       const sweepX = plot.x + plot.width - 1;
-      bctx.strokeStyle = `rgba(150, 255, 190, ${0.5 * channelAlpha})`;
+      bctx.strokeStyle = `rgba(157, 0, 255, ${0.5 * channelAlpha})`;
       bctx.lineWidth = 1;
       bctx.beginPath();
       bctx.moveTo(sweepX, plotTop);
@@ -2683,21 +2683,21 @@
     }
 
     const colors = {
-      white: "rgba(205, 255, 228, 0.96)",
-      red: "rgba(120, 185, 155, 0.14)",
-      cyan: "rgba(105, 200, 170, 0.11)"
+      white: "rgba(157, 0, 255, 0.96)",
+      red: "rgba(157, 0, 255, 0.14)",
+      cyan: "rgba(157, 0, 255, 0.11)"
     };
 
     const hudGrayColors = {
-      white: "rgba(178, 186, 192, 0.96)",
-      red: "rgba(165, 172, 178, 0.07)",
-      cyan: "rgba(168, 178, 186, 0.09)"
+      white: "rgba(157, 0, 255, 0.96)",
+      red: "rgba(157, 0, 255, 0.07)",
+      cyan: "rgba(157, 0, 255, 0.09)"
     };
 
     const scannerGlitchColors = {
-      white: "rgba(132, 255, 178, 0.94)",
-      red: "rgba(92, 228, 138, 0.12)",
-      cyan: "rgba(108, 255, 196, 0.1)"
+      white: "rgba(157, 0, 255, 0.94)",
+      red: "rgba(157, 0, 255, 0.12)",
+      cyan: "rgba(157, 0, 255, 0.1)"
     };
 
     const hudPanel = {
@@ -2706,9 +2706,9 @@
     };
 
     const titleColors = {
-      white: "rgba(255, 108, 108, 0.98)",
-      red: "rgba(230, 70, 70, 0.14)",
-      cyan: "rgba(255, 140, 120, 0.1)"
+      white: "rgba(157, 0, 255, 0.98)",
+      red: "rgba(157, 0, 255, 0.14)",
+      cyan: "rgba(157, 0, 255, 0.1)"
     };
 
     const titlePanel = {
@@ -3549,8 +3549,8 @@
       for (let i = 0; i < specks; i++) {
         const bright = ((phase + i * 17) % 10) > 3;
         outCtx.fillStyle = bright
-          ? `rgba(255, 255, 255, ${0.35 + Math.random() * 0.45})`
-          : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * 0.35})`;
+          ? `rgba(200, 80, 255, ${0.35 + Math.random() * 0.45})`
+          : `rgba(157, 0, 255, ${0.4 + Math.random() * 0.35})`;
         outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + (i % 4) * 3, 1);
       }
 
@@ -3601,13 +3601,13 @@
       for (let i = 0; i < specks; i++) {
         const bright = Math.random() > 0.4;
         outCtx.fillStyle = bright
-          ? `rgba(255, 255, 255, ${0.35 + Math.random() * 0.5})`
-          : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * 0.4})`;
+          ? `rgba(200, 80, 255, ${0.35 + Math.random() * 0.5})`
+          : `rgba(157, 0, 255, ${0.4 + Math.random() * 0.4})`;
         outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + Math.random() * (soft ? 10 : 18), 1);
       }
 
       if (tracking && !soft) {
-        outCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        outCtx.fillStyle = "rgba(157, 0, 255, 0.35)";
         outCtx.fillRect(0, tearAt, w, Math.max(2, tearSize * 0.18));
       }
 
@@ -3626,7 +3626,7 @@
     function applyVcrTextSoftness(bctx) {
       bctx.shadowBlur = VCR_TEXT_SHADOW_BLUR;
       const fs = bctx.fillStyle;
-      bctx.shadowColor = typeof fs === "string" ? fs : "rgba(205, 255, 228, 0.9)";
+      bctx.shadowColor = typeof fs === "string" ? fs : "rgba(157, 0, 255, 0.9)";
       bctx.shadowOffsetX = 0;
       bctx.shadowOffsetY = 0;
     }
