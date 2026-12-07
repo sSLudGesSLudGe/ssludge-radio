@@ -1701,73 +1701,265 @@
 
 
     const PURPLE_GREEN_FLASH_INTERVAL_MS = 5000;
-    const PURPLE_GREEN_FLASH_DURATION_MS = 40;
+    const PURPLE_GREEN_FLASH_DURATION_MS = 1500;
+    const PG_LED_PIXEL_BUDGET = 100000;
     let purpleGreenFlashTimer = null;
+    let purpleGreenFlashRafId = null;
+    let purpleGreenFlashHideTimer = null;
+    let purpleGreenFlashEndAt = 0;
+    let pgFlashPx = null;
+    let pgFlashPxW = 0;
+    let pgFlashPxH = 0;
+
+    function ensurePgFlashPixelBuffer(w, h) {
+      if (pgFlashPx && pgFlashPxW === w && pgFlashPxH === h) return;
+      pgFlashPxW = w;
+      pgFlashPxH = h;
+      pgFlashPx = new Uint32Array(w * h);
+    }
+
+    function stopPurpleGreenGlitchFlashAnim() {
+      if (purpleGreenFlashRafId !== null) {
+        cancelAnimationFrame(purpleGreenFlashRafId);
+        purpleGreenFlashRafId = null;
+      }
+    }
+
+    function finishPurpleGreenGlitchFlash() {
+      stopPurpleGreenGlitchFlashAnim();
+      if (purpleGreenFlashHideTimer !== null) {
+        clearTimeout(purpleGreenFlashHideTimer);
+        purpleGreenFlashHideTimer = null;
+      }
+      purpleGreenFlashEndAt = 0;
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) return;
+      cv.classList.remove("is-active");
+      const ctx = cv.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+    }
 
     function clearPurpleGreenFlashTimer() {
       if (purpleGreenFlashTimer !== null) {
         clearInterval(purpleGreenFlashTimer);
         purpleGreenFlashTimer = null;
       }
+      finishPurpleGreenGlitchFlash();
     }
 
     function paintPurpleGreenGlitchFlash(ctx, w, h) {
-      const PG_PURPLE = "rgba(157, 0, 255, ";
-      const PG_GREEN = "rgba(44, 255, 5, ";
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-      ctx.fillRect(0, 0, w, h);
+      ensurePgFlashPixelBuffer(w, h);
+      const buf = pgFlashPx;
+      const dark = 0x7c000000;
+      buf.fill(dark);
 
-      const blocks = 220 + Math.floor(Math.random() * 160);
-      for (let i = 0; i < blocks; i++) {
-        const purple = Math.random() < 0.5;
-        const a = 0.45 + Math.random() * 0.55;
-        ctx.fillStyle = purple ? `${PG_PURPLE}${a})` : `${PG_GREEN}${a})`;
-        const wide = Math.random() < 0.18;
-        const rw = (2 + Math.random() * (wide ? 220 : 96)) * (wide ? 1.8 : 1);
-        const rh = 1 + Math.random() * (Math.random() < 0.22 ? 32 : 7);
-        ctx.fillRect(Math.random() * w, Math.random() * h, rw, rh);
+      const COL_P = 0xc8ff009d;
+      const COL_G = 0xc805ff2c;
+      const COL_P2 = 0xaaff009d;
+      const COL_G2 = 0xaa05ff2c;
+      let budget = PG_LED_PIXEL_BUDGET;
+
+      function dot(x, y, purple) {
+        if (budget <= 0) return false;
+        x |= 0;
+        y |= 0;
+        if (x < 0 || y < 0 || x >= w || y >= h) return false;
+        budget -= 1;
+        const pick = Math.random() < 0.35;
+        buf[y * w + x] = purple ? (pick ? COL_P2 : COL_P) : pick ? COL_G2 : COL_G;
+        return true;
       }
 
-      const slices = 28 + Math.floor(Math.random() * 22);
-      for (let s = 0; s < slices; s++) {
-        const y = Math.random() * h;
-        const sh = 1 + Math.random() * 22;
-        const off = (Math.random() - 0.5) * w * 0.28;
-        ctx.fillStyle = Math.random() < 0.5 ? `${PG_PURPLE}0.92)` : `${PG_GREEN}0.92)`;
-        ctx.fillRect(off, y, w, sh);
-        for (let k = 0; k < 10; k++) {
-          ctx.fillRect(
-            Math.random() * w,
-            y + Math.random() * sh,
-            2 + Math.random() * 48,
-            1 + Math.random() * 4
-          );
+      function rect(x, y, rw, rh, purple) {
+        x |= 0;
+        y |= 0;
+        rw = Math.max(1, rw | 0);
+        rh = Math.max(1, rh | 0);
+        for (let yy = y; yy < y + rh && budget > 0; yy++) {
+          for (let xx = x; xx < x + rw && budget > 0; xx++) {
+            dot(xx, yy, purple);
+          }
         }
       }
 
-      const columns = 14 + Math.floor(Math.random() * 18);
-      for (let c = 0; c < columns; c++) {
-        const x = Math.random() * w;
-        const cw = 2 + Math.random() * 28;
-        const ch = 0.12 * h + Math.random() * h * 0.45;
-        const cy = Math.random() * (h - ch);
-        ctx.fillStyle = Math.random() < 0.5 ? `${PG_PURPLE}0.75)` : `${PG_GREEN}0.75)`;
-        ctx.fillRect(x, cy, cw, ch);
+      function hline(x0, x1, y, purple) {
+        y |= 0;
+        if (x0 > x1) {
+          const t = x0;
+          x0 = x1;
+          x1 = t;
+        }
+        x0 |= 0;
+        x1 |= 0;
+        for (let x = x0; x <= x1 && budget > 0; x++) dot(x, y, purple);
       }
+
+      function vline(x, y0, y1, purple) {
+        x |= 0;
+        if (y0 > y1) {
+          const t = y0;
+          y0 = y1;
+          y1 = t;
+        }
+        y0 |= 0;
+        y1 |= 0;
+        for (let y = y0; y <= y1 && budget > 0; y++) dot(x, y, purple);
+      }
+
+      function ledModule(mx, my, mw, mh) {
+        if (budget <= 0) return;
+        const mx1 = Math.min(w, mx + mw);
+        const my1 = Math.min(h, my + mh);
+        const panelW = mx1 - mx;
+        const panelH = my1 - my;
+        if (panelW < 4 || panelH < 4) return;
+
+        const seam = Math.random() < 0.85;
+        if (seam) {
+          const edge = (Math.random() * 4) | 0;
+          const p = Math.random() < 0.5;
+          if (edge === 0) vline(mx, my, my1 - 1, p);
+          else if (edge === 1) vline(mx1 - 1, my, my1 - 1, !p);
+          else if (edge === 2) hline(mx, mx1 - 1, my, p);
+          else hline(mx, mx1 - 1, my1 - 1, !p);
+        }
+
+        const kind = (Math.random() * 9) | 0;
+        const dx = ((Math.random() - 0.5) * 14) | 0;
+        const dy = ((Math.random() - 0.5) * 10) | 0;
+        const localBudget = Math.min(budget, (panelW * panelH * (0.2 + Math.random() * 0.55)) | 0);
+
+        if (kind === 0) {
+          let spent = 0;
+          while (spent < localBudget && budget > 0) {
+            const px = mx + ((Math.random() * panelW) | 0);
+            const py = my + ((Math.random() * panelH) | 0);
+            if (dot(px + dx, py + dy, Math.random() < 0.5)) spent++;
+          }
+        } else if (kind === 1) {
+          const step = 1 + ((Math.random() * 2) | 0);
+          for (let yy = my; yy < my1 && budget > 0; yy += step) {
+            if (Math.random() < 0.72) hline(mx, mx1 - 1, yy + dy, Math.random() < 0.5);
+          }
+        } else if (kind === 2) {
+          const step = 1 + ((Math.random() * 3) | 0);
+          for (let xx = mx; xx < mx1 && budget > 0; xx += step) {
+            if (Math.random() < 0.68) vline(xx + dx, my, my1 - 1, Math.random() < 0.5);
+          }
+        } else if (kind === 3) {
+          const squares = 6 + ((Math.random() * 28) | 0);
+          for (let s = 0; s < squares && budget > 0; s++) {
+            const sz = 1 + ((Math.random() * 5) | 0);
+            const sx = mx + ((Math.random() * Math.max(1, panelW - sz)) | 0);
+            const sy = my + ((Math.random() * Math.max(1, panelH - sz)) | 0);
+            rect(sx + dx, sy + dy, sz, sz, Math.random() < 0.5);
+          }
+        } else if (kind === 4) {
+          const cell = 2 + ((Math.random() * 3) | 0);
+          for (let yy = my; yy < my1 && budget > 0; yy += cell) {
+            for (let xx = mx; xx < mx1 && budget > 0; xx += cell) {
+              if (((xx + yy) / cell) & 1) {
+                rect(xx + dx, yy + dy, cell, cell, Math.random() < 0.5);
+              }
+            }
+          }
+        } else if (kind === 5) {
+          const cols = 2 + ((Math.random() * 10) | 0);
+          for (let c = 0; c < cols && budget > 0; c++) {
+            const xx = mx + ((Math.random() * panelW) | 0);
+            vline(xx + dx, my, my1 - 1, Math.random() < 0.5);
+          }
+        } else if (kind === 6) {
+          const bands = 3 + ((Math.random() * 8) | 0);
+          for (let b = 0; b < bands && budget > 0; b++) {
+            const by = my + ((Math.random() * Math.max(1, panelH - 2)) | 0);
+            const bh = 1 + ((Math.random() * 3) | 0);
+            const shift = ((Math.random() - 0.5) * 36) | 0;
+            rect(mx + shift, by, panelW, bh, Math.random() < 0.5);
+            rect((mx - (shift * 0.4) | 0), by + bh, (panelW * 0.85) | 0, 1, Math.random() >= 0.5);
+          }
+        } else if (kind === 7) {
+          const deadY = my + ((Math.random() * Math.max(1, panelH - 4)) | 0);
+          const deadH = 1 + ((Math.random() * 5) | 0);
+          hline(mx, mx1 - 1, deadY, Math.random() < 0.5);
+          hline(mx, mx1 - 1, deadY + deadH, Math.random() >= 0.5);
+          let fuzz = 0;
+          while (fuzz < localBudget * 0.4 && budget > 0) {
+            if (dot(mx + ((Math.random() * panelW) | 0), my + ((Math.random() * panelH) | 0), Math.random() < 0.5)) fuzz++;
+          }
+        } else {
+          let yy = my;
+          while (yy < my1 && budget > 0) {
+            const rowH = 1 + ((Math.random() * 2) | 0);
+            const rowShift = ((Math.random() - 0.5) * 24) | 0;
+            for (let xx = mx; xx < mx1 && budget > 0; xx += 1 + ((Math.random() * 2) | 0)) {
+              if (Math.random() < 0.55) dot(xx + rowShift, yy, Math.random() < 0.5);
+            }
+            yy += rowH;
+          }
+        }
+      }
+
+      let py = 0;
+      while (py < h && budget > 0) {
+        const modH = 16 + ((Math.random() * 52) | 0);
+        let px = 0;
+        while (px < w && budget > 0) {
+          const modW = 22 + ((Math.random() * 70) | 0);
+          ledModule(px, py, modW, modH);
+          px += modW;
+        }
+        py += modH;
+      }
+
+      const ruptures = 24 + ((Math.random() * 20) | 0);
+      for (let r = 0; r < ruptures && budget > 0; r++) {
+        const y = (Math.random() * h) | 0;
+        const slices = 4 + ((Math.random() * 12) | 0);
+        for (let s = 0; s < slices && budget > 0; s++) {
+          const x0 = (Math.random() * w) | 0;
+          const x1 = (Math.random() * w) | 0;
+          hline(x0, x1, y + s, Math.random() < 0.5);
+        }
+      }
+
+      while (budget > 0) {
+        dot((Math.random() * w) | 0, (Math.random() * h) | 0, Math.random() < 0.5);
+      }
+
+      const img = new ImageData(new Uint8ClampedArray(buf.buffer), w, h);
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function purpleGreenGlitchFlashFrame() {
+      if (performance.now() >= purpleGreenFlashEndAt) return;
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) {
+        finishPurpleGreenGlitchFlash();
+        return;
+      }
+      const ctx = cv.getContext("2d");
+      if (!ctx) {
+        finishPurpleGreenGlitchFlash();
+        return;
+      }
+      paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
+      purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
     }
 
     function triggerPurpleGreenGlitchFlash() {
       const cv = document.getElementById("pg-glitch-flash");
       if (!cv) return;
-      const ctx = cv.getContext("2d");
-      if (!ctx) return;
-      paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
+      finishPurpleGreenGlitchFlash();
+      resizePurpleGreenGlitchFlash();
       cv.classList.add("is-active");
-      window.setTimeout(() => {
-        cv.classList.remove("is-active");
-        ctx.clearRect(0, 0, cv.width, cv.height);
-      }, PURPLE_GREEN_FLASH_DURATION_MS);
+      purpleGreenFlashEndAt = performance.now() + PURPLE_GREEN_FLASH_DURATION_MS;
+      purpleGreenFlashHideTimer = window.setTimeout(
+        finishPurpleGreenGlitchFlash,
+        PURPLE_GREEN_FLASH_DURATION_MS
+      );
+      paintPurpleGreenGlitchFlash(cv.getContext("2d"), cv.width, cv.height);
+      purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
     }
 
     function resizePurpleGreenGlitchFlash() {
@@ -1778,6 +1970,8 @@
       cv.height = Math.round(window.innerHeight * dpr);
       cv.style.width = `${window.innerWidth}px`;
       cv.style.height = `${window.innerHeight}px`;
+      pgFlashPxW = 0;
+      pgFlashPxH = 0;
     }
 
     function schedulePurpleGreenGlitchFlash() {
