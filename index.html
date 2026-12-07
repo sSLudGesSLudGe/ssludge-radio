@@ -334,25 +334,28 @@
     #pg-glitch-flash {
       position: fixed;
       inset: 0;
-      z-index: 2147483000;
-      pointer-events: none;
-      display: none;
+      left: 0;
+      top: 0;
       width: 100vw;
       height: 100vh;
       height: 100dvh;
-      opacity: 1;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
+      z-index: 2147483000;
+      pointer-events: none;
+      display: block;
+      opacity: 0;
     }
 
     #pg-glitch-flash.is-active {
-      display: block;
+      opacity: 1;
     }
 
+    #pg-glitch-flash {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
   </style>
 </head>
 <body>
-  <canvas id="pg-glitch-flash" aria-hidden="true"></canvas>
   <canvas id="bg-tv" aria-hidden="true"></canvas>
   <nav class="vcr-dock" aria-label="Status">
     <canvas id="dock-bar-tv" class="vcr-dock-bar" aria-hidden="true"></canvas>
@@ -1703,35 +1706,39 @@
     }
 
 
-    const PG_GLITCH_WAIT_MIN_MS = 35000;
-    const PG_GLITCH_WAIT_MAX_MS = 14 * 60 * 1000;
-    const PG_GLITCH_DUR_MIN_MS = 30;
-    const PG_GLITCH_DUR_MAX_MS = 450;
-
-    function pgGlitchRandomWaitMs() {
-      return PG_GLITCH_WAIT_MIN_MS + Math.random() * (PG_GLITCH_WAIT_MAX_MS - PG_GLITCH_WAIT_MIN_MS);
-    }
-
-    function pgGlitchRandomDurationMs() {
-      return PG_GLITCH_DUR_MIN_MS + Math.random() * (PG_GLITCH_DUR_MAX_MS - PG_GLITCH_DUR_MIN_MS);
-    }
-    const PG_TILE_CSS_H = 148;
-    const PG_TILE_PIXEL_BUDGET = 100000;
-    const PG_FLASH_FPS = 6;
-    const PG_FLASH_MAX_W = 1024;
-    const PG_FLASH_MAX_H = 576;
+    const PURPLE_GREEN_FLASH_INTERVAL_MS = 5000;
+    const PURPLE_GREEN_FLASH_DURATION_MS = 1500;
+    const PG_FLASH_MAX_W = 1280;
+    const PG_FLASH_MAX_H = 720;
+    const PG_FLASH_FPS = 12;
+  const PG_FLASH_PIXEL_CAP = 100000;
     let purpleGreenFlashTimer = null;
     let purpleGreenFlashRafId = null;
     let purpleGreenFlashHideTimer = null;
     let purpleGreenFlashEndAt = 0;
     let purpleGreenFlashNextFrameAt = 0;
-    let pgFlashTileH = 148;
-    let pgFlashRowTmp = null;
-    let pgFlashRowTmpW = 0;
     let pgFlashPx = null;
     let pgFlashImg = null;
     let pgFlashPxW = 0;
     let pgFlashPxH = 0;
+
+    function pgFlashRenderSize() {
+      const vw = Math.max(320, window.innerWidth || 800);
+      const vh = Math.max(240, window.innerHeight || 600);
+      const scale = Math.min(1, PG_FLASH_MAX_W / vw, PG_FLASH_MAX_H / vh);
+      return {
+        w: Math.max(320, Math.round(vw * scale)),
+        h: Math.max(240, Math.round(vh * scale)),
+        cssW: vw,
+        cssH: vh,
+      };
+    }
+
+    function pgFlashPixelBudget(w, h) {
+      const area = w * h;
+      const scaled = (area * 0.26) | 0;
+      return Math.min(PG_FLASH_PIXEL_CAP, Math.max(52000, scaled));
+    }
 
     function releasePgFlashPixelBuffer() {
       pgFlashPx = null;
@@ -1764,325 +1771,147 @@
       purpleGreenFlashEndAt = 0;
       purpleGreenFlashNextFrameAt = 0;
       const cv = document.getElementById("pg-glitch-flash");
-      if (!cv) return;
+      if (!cv) {
+        releasePgFlashPixelBuffer();
+        return;
+      }
       cv.classList.remove("is-active");
-      cv.style.display = "none";
-      cv.width = cv.width;
       const ctx = cv.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+      releasePgFlashPixelBuffer();
     }
 
     function clearPurpleGreenFlashTimer() {
       if (purpleGreenFlashTimer !== null) {
-        clearTimeout(purpleGreenFlashTimer);
+        clearInterval(purpleGreenFlashTimer);
         purpleGreenFlashTimer = null;
       }
       finishPurpleGreenGlitchFlash();
     }
 
-    function pgInvertColorPx(v) {
-      if (v === 0xff000000) return v;
-      if (v === 0xc8ff009d) return 0xc805ff2c;
-      if (v === 0xc805ff2c) return 0xc8ff009d;
-      if (v === 0xaaff009d) return 0xaa05ff2c;
-      if (v === 0xaa05ff2c) return 0xaaff009d;
-      return v;
-    }
+    function paintPurpleGreenGlitchFlash(ctx, w, h) {
+      ensurePgFlashPixelBuffer(w, h);
+      const buf = pgFlashPx;
+      buf.fill(0xff000000);
 
-    function ensurePgFlashRowTmp(w) {
-      if (!pgFlashRowTmp || pgFlashRowTmpW !== w) {
-        pgFlashRowTmpW = w;
-        pgFlashRowTmp = new Uint32Array(w);
-      }
-    }
-
-    function applyPgBandFx(buf, w, y0, bandH, ops) {
-      const y1 = y0 + bandH;
-      if (ops.shiftX) {
-        ensurePgFlashRowTmp(w);
-        const s = ops.shiftX;
-        for (let row = y0; row < y1; row++) {
-          const base = row * w;
-          pgFlashRowTmp.set(buf.subarray(base, base + w));
-          for (let x = 0; x < w; x++) {
-            buf[base + x] = pgFlashRowTmp[(x - s + w * 2) % w];
-          }
-        }
-      }
-      if (ops.reverseY) {
-        for (let row = 0; row < (bandH >> 1); row++) {
-          const a = (y0 + row) * w;
-          const b = (y1 - 1 - row) * w;
-          for (let x = 0; x < w; x++) {
-            const tmp = buf[a + x];
-            buf[a + x] = buf[b + x];
-            buf[b + x] = tmp;
-          }
-        }
-      }
-      if (ops.reverseX) {
-        for (let row = y0; row < y1; row++) {
-          const base = row * w;
-          for (let x = 0; x < (w >> 1); x++) {
-            const l = base + x;
-            const r = base + (w - 1 - x);
-            const tmp = buf[l];
-            buf[l] = buf[r];
-            buf[r] = tmp;
-          }
-        }
-      }
-      if (ops.invert) {
-        for (let row = y0; row < y1; row++) {
-          const base = row * w;
-          for (let x = 0; x < w; x++) {
-            buf[base + x] = pgInvertColorPx(buf[base + x]);
-          }
-        }
-      }
-    }
-
-    function randomPgBandOps() {
-      const ops = { reverseX: false, reverseY: false, invert: false, shiftX: 0 };
-      const roll = Math.random();
-      if (roll < 0.2) ops.reverseX = true;
-      else if (roll < 0.36) ops.reverseY = true;
-      else if (roll < 0.52) ops.invert = true;
-      else if (roll < 0.7) {
-        ops.reverseX = true;
-        ops.invert = true;
-      } else if (roll < 0.86) {
-        ops.reverseY = true;
-        ops.shiftX = ((Math.random() - 0.5) * 24) | 0;
-      } else {
-        ops.shiftX = ((Math.random() - 0.5) * 32) | 0;
-      }
-      if (Math.random() < 0.3) ops.shiftX = ((Math.random() - 0.5) * 20) | 0;
-      return ops;
-    }
-
-    function nextPgBandHeight(remaining, baseH) {
-      if (remaining <= baseH * 0.5) return remaining;
-      const minH = Math.max(36, (baseH * 0.45) | 0);
-      const maxH = Math.max(minH + 10, (baseH * 1.4) | 0);
-      return Math.min(remaining, minH + ((Math.random() * (maxH - minH)) | 0));
-    }
-
-    function paintPgLedStratum(buf, w, yTop, yBottom, budgetStart) {
-      if (yBottom <= yTop || budgetStart <= 0) return;
       const COL_P = 0xc8ff009d;
       const COL_G = 0xc805ff2c;
       const COL_P2 = 0xaaff009d;
       const COL_G2 = 0xaa05ff2c;
-      let budget = budgetStart;
+      const budgetTotal = pgFlashPixelBudget(w, h);
+      const bands = 36;
 
-      function dot(x, y, purple) {
-        if (budget <= 0) return false;
-        x |= 0;
-        y |= 0;
-        if (x < 0 || x >= w || y < yTop || y >= yBottom) return false;
-        budget -= 1;
-        const pick = Math.random() < 0.35;
-        buf[y * w + x] = purple ? (pick ? COL_P2 : COL_P) : pick ? COL_G2 : COL_G;
-        return true;
-      }
+      for (let bi = 0; bi < bands; bi++) {
+        let budget = (budgetTotal / bands) | 0;
+        const y0 = ((bi * h) / bands) | 0;
+        const y1 = Math.min(h, (((bi + 1) * h) / bands) | 0);
+        const bandH = Math.max(1, y1 - y0);
+        if (budget <= 0) continue;
 
-      function rect(x, y, rw, rh, purple) {
-        x |= 0;
-        y |= 0;
-        rw = Math.max(1, Math.min(rw | 0, 10));
-        rh = Math.max(1, Math.min(rh | 0, 10));
-        for (let yy = y; yy < y + rh && budget > 0; yy++) {
-          for (let xx = x; xx < x + rw && budget > 0; xx++) dot(xx, yy, purple);
-        }
-      }
+        const dot = (x, y, purple) => {
+          if (budget <= 0) return false;
+          x |= 0;
+          y |= 0;
+          if (x < 0 || x >= w || y < y0 || y >= y1) return false;
+          budget -= 1;
+          const pick = Math.random() < 0.35;
+          buf[y * w + x] = purple ? (pick ? COL_P2 : COL_P) : pick ? COL_G2 : COL_G;
+          return true;
+        };
 
-      function hline(x0, x1, y, purple) {
-        y |= 0;
-        if (y < yTop || y >= yBottom) return;
-        if (x0 > x1) {
-          const t = x0;
-          x0 = x1;
-          x1 = t;
-        }
-        x0 |= 0;
-        x1 |= 0;
-        const span = x1 - x0 + 1;
-        if (span > 220) x1 = x0 + 219;
-        for (let x = x0; x <= x1 && budget > 0; x++) dot(x, y, purple);
-      }
-
-      function vline(x, y0, y1, purple) {
-        x |= 0;
-        y0 = Math.max(yTop, y0 | 0);
-        y1 = Math.min(yBottom - 1, y1 | 0);
-        if (y0 > y1) return;
-        if (y1 - y0 > 120) y1 = y0 + 120;
-        for (let y = y0; y <= y1 && budget > 0; y++) dot(x, y, purple);
-      }
-
-      function ledModule(mx, my, mw, mh) {
-        if (budget <= 0) return;
-        const mx1 = Math.min(w, mx + mw);
-        const my1 = Math.min(yBottom, my + mh);
-        const panelW = mx1 - mx;
-        const panelH = my1 - my;
-        if (panelW < 4 || panelH < 4 || my >= yBottom || my1 <= yTop) return;
-
-        const seam = Math.random() < 0.85;
-        if (seam) {
-          const edge = (Math.random() * 4) | 0;
-          const p = Math.random() < 0.5;
-          if (edge === 0) vline(mx, my, my1 - 1, p);
-          else if (edge === 1) vline(mx1 - 1, my, my1 - 1, !p);
-          else if (edge === 2) hline(mx, mx1 - 1, my, p);
-          else hline(mx, mx1 - 1, my1 - 1, !p);
-        }
-
-        const kind = (Math.random() * 9) | 0;
-        const dx = ((Math.random() - 0.5) * 14) | 0;
-        const dy = ((Math.random() - 0.5) * 10) | 0;
-        const localBudget = Math.min(budget, 320, (panelW * panelH * 0.35) | 0);
-
-        if (kind === 0) {
-          let spent = 0;
-          while (spent < localBudget && budget > 0) {
-            const px = mx + ((Math.random() * panelW) | 0);
-            const py = my + ((Math.random() * panelH) | 0);
-            if (!dot(px + dx, py + dy, Math.random() < 0.5)) break;
-            spent++;
+        const hline = (x0, x1, y, purple) => {
+          y |= 0;
+          if (y < y0 || y >= y1) return;
+          if (x0 > x1) {
+            const t = x0;
+            x0 = x1;
+            x1 = t;
           }
-        } else if (kind === 1) {
-          const step = 1 + ((Math.random() * 2) | 0);
-          let lines = 0;
-          for (let yy = my; yy < my1 && budget > 0 && lines < 28; yy += step, lines++) {
-            if (Math.random() < 0.72) hline(mx, mx1 - 1, yy + dy, Math.random() < 0.5);
+          x0 |= 0;
+          x1 |= 0;
+          for (let x = x0; x <= x1 && budget > 0; x++) dot(x, y, purple);
+        };
+
+        const vline = (x, ya, yb, purple) => {
+          x |= 0;
+          let yy0 = Math.max(y0, ya | 0);
+          let yy1 = Math.min(y1 - 1, yb | 0);
+          if (yy0 > yy1) return;
+          for (let y = yy0; y <= yy1 && budget > 0; y++) dot(x, y, purple);
+        };
+
+        const rect = (x, y, rw, rh, purple) => {
+          x |= 0;
+          y |= 0;
+          rw = Math.max(1, Math.min(rw | 0, 12));
+          rh = Math.max(1, Math.min(rh | 0, 12));
+          for (let yy = y; yy < y + rh && budget > 0; yy++) {
+            for (let xx = x; xx < x + rw && budget > 0; xx++) dot(xx, yy, purple);
           }
-        } else if (kind === 2) {
-          const step = 1 + ((Math.random() * 3) | 0);
-          let cols = 0;
-          for (let xx = mx; xx < mx1 && budget > 0 && cols < 24; xx += step, cols++) {
-            if (Math.random() < 0.68) vline(xx + dx, my, my1 - 1, Math.random() < 0.5);
-          }
-        } else if (kind === 3) {
-          const squares = 4 + ((Math.random() * 12) | 0);
-          for (let s = 0; s < squares && budget > 0; s++) {
-            const sz = 1 + ((Math.random() * 5) | 0);
-            const sx = mx + ((Math.random() * Math.max(1, panelW - sz)) | 0);
-            const sy = my + ((Math.random() * Math.max(1, panelH - sz)) | 0);
-            rect(sx + dx, sy + dy, sz, sz, Math.random() < 0.5);
-          }
-        } else if (kind === 4) {
-          const cell = 2 + ((Math.random() * 3) | 0);
-          let cells = 0;
-          for (let yy = my; yy < my1 && budget > 0 && cells < 70; yy += cell) {
-            for (let xx = mx; xx < mx1 && budget > 0 && cells < 70; xx += cell, cells++) {
-              if (((xx + yy) / cell) & 1) {
-                rect(xx + dx, yy + dy, cell, cell, Math.random() < 0.5);
+        };
+
+        const panels = 3 + ((Math.random() * 4) | 0);
+        for (let pi = 0; pi < panels && budget > 0; pi++) {
+          const pw = 18 + ((Math.random() * 56) | 0);
+          const ph = Math.max(4, Math.min(bandH, 6 + ((Math.random() * bandH * 0.85) | 0)));
+          const px = ((Math.random() * Math.max(1, w - pw)) | 0);
+          const py = y0 + ((Math.random() * Math.max(1, bandH - ph)) | 0);
+          const kind = (Math.random() * 8) | 0;
+          const purple = Math.random() < 0.5;
+
+          if (kind === 0) {
+            const n = Math.min(budget, 40 + ((Math.random() * 80) | 0));
+            for (let k = 0; k < n && budget > 0; k++) {
+              dot(px + ((Math.random() * pw) | 0), py + ((Math.random() * ph) | 0), Math.random() < 0.5);
+            }
+          } else if (kind === 1) {
+            for (let yy = py; yy < py + ph && budget > 0; yy += 1 + ((Math.random() * 2) | 0)) {
+              if (Math.random() < 0.8) hline(px, px + pw - 1, yy, Math.random() < 0.5);
+            }
+          } else if (kind === 2) {
+            for (let xx = px; xx < px + pw && budget > 0; xx += 1 + ((Math.random() * 3) | 0)) {
+              if (Math.random() < 0.75) vline(xx, py, py + ph - 1, Math.random() < 0.5);
+            }
+          } else if (kind === 3) {
+            const sq = 3 + ((Math.random() * 8) | 0);
+            for (let s = 0; s < sq && budget > 0; s++) {
+              const sz = 1 + ((Math.random() * 4) | 0);
+              rect(px + ((Math.random() * Math.max(1, pw - sz)) | 0), py + ((Math.random() * Math.max(1, ph - sz)) | 0), sz, sz, Math.random() < 0.5);
+            }
+          } else if (kind === 4) {
+            const cell = 2 + ((Math.random() * 2) | 0);
+            for (let yy = py; yy < py + ph && budget > 0; yy += cell) {
+              for (let xx = px; xx < px + pw && budget > 0; xx += cell) {
+                if (((xx + yy) / cell) & 1) rect(xx, yy, cell, cell, Math.random() < 0.5);
               }
             }
-          }
-        } else if (kind === 5) {
-          const cols = 2 + ((Math.random() * 8) | 0);
-          for (let c = 0; c < cols && budget > 0; c++) {
-            const xx = mx + ((Math.random() * panelW) | 0);
-            vline(xx + dx, my, my1 - 1, Math.random() < 0.5);
-          }
-        } else if (kind === 6) {
-          const bands = 2 + ((Math.random() * 5) | 0);
-          for (let b = 0; b < bands && budget > 0; b++) {
-            const by = my + ((Math.random() * Math.max(1, panelH - 2)) | 0);
-            const bh = 1 + ((Math.random() * 3) | 0);
-            const shift = ((Math.random() - 0.5) * 28) | 0;
-            rect(mx + shift, by, panelW, bh, Math.random() < 0.5);
-          }
-        } else if (kind === 7) {
-          const deadY = my + ((Math.random() * Math.max(1, panelH - 4)) | 0);
-          const deadH = 1 + ((Math.random() * 4) | 0);
-          hline(mx, mx1 - 1, deadY, Math.random() < 0.5);
-          hline(mx, mx1 - 1, deadY + deadH, Math.random() >= 0.5);
-          let fuzz = 0;
-          while (fuzz < localBudget * 0.35 && budget > 0) {
-            if (!dot(mx + ((Math.random() * panelW) | 0), my + ((Math.random() * panelH) | 0), Math.random() < 0.5)) break;
-            fuzz++;
-          }
-        } else {
-          let yy = my;
-          let rows = 0;
-          while (yy < my1 && budget > 0 && rows < 22) {
-            const rowH = 1 + ((Math.random() * 2) | 0);
-            const rowShift = ((Math.random() - 0.5) * 24) | 0;
-            for (let xx = mx; xx < mx1 && budget > 0; xx += 1 + ((Math.random() * 2) | 0)) {
-              if (Math.random() < 0.55) dot(xx + rowShift, yy, Math.random() < 0.5);
+          } else if (kind === 5) {
+            vline(px, py, py + ph - 1, purple);
+            vline(px + pw - 1, py, py + ph - 1, !purple);
+            hline(px, px + pw - 1, py, purple);
+          } else if (kind === 6) {
+            const shift = ((Math.random() - 0.5) * 20) | 0;
+            for (let yy = py; yy < py + ph && budget > 0; yy++) {
+              if (Math.random() < 0.6) hline(px + shift, px + pw - 1 + shift, yy, Math.random() < 0.5);
             }
-            yy += rowH;
-            rows++;
+          } else {
+            const cols = 2 + ((Math.random() * 5) | 0);
+            for (let c = 0; c < cols && budget > 0; c++) {
+              vline(px + ((Math.random() * pw) | 0), py, py + ph - 1, Math.random() < 0.5);
+            }
           }
         }
-      }
 
-      let py = yTop;
-      let modulePasses = 0;
-      while (py < yBottom && budget > 0 && modulePasses < 5) {
-        const modH = 14 + ((Math.random() * 40) | 0);
-        let px = 0;
-        while (px < w && budget > 0) {
-          const modW = 20 + ((Math.random() * 56) | 0);
-          ledModule(px, py, modW, modH);
-          px += modW;
+        const ruptures = 2 + ((Math.random() * 4) | 0);
+        for (let r = 0; r < ruptures && budget > 0; r++) {
+          const y = y0 + ((Math.random() * bandH) | 0);
+          hline(0, w - 1, y, Math.random() < 0.5);
+          hline(((Math.random() * w) * 0.3) | 0, w - 1, y + 1, Math.random() < 0.5);
         }
-        py += modH;
-        modulePasses++;
-      }
 
-      const ruptures = 4 + ((Math.random() * 6) | 0);
-      for (let r = 0; r < ruptures && budget > 0; r++) {
-        const y = yTop + ((Math.random() * (yBottom - yTop)) | 0);
-        hline((Math.random() * w) | 0, (Math.random() * w) | 0, y, Math.random() < 0.5);
-      }
-
-      let spill = 0;
-      while (budget > 0 && spill < 5000) {
-        spill++;
-        if (!dot((Math.random() * w) | 0, yTop + ((Math.random() * (yBottom - yTop)) | 0), Math.random() < 0.5)) break;
-      }
-    }
-
-    function paintPgLedTile(buf, w, yTop, yBottom, bandBudget) {
-      const bandH = yBottom - yTop;
-      if (bandH < 1) return;
-      const strata = 6;
-      const strataN = Math.min(strata, Math.max(1, bandH));
-      const slice = Math.max(400, (bandBudget / strataN) | 0);
-      for (let si = 0; si < strataN; si++) {
-        const sy0 = yTop + ((si * bandH) / strataN) | 0;
-        let sy1 = si === strataN - 1 ? yBottom : (yTop + (((si + 1) * bandH) / strataN) | 0);
-        if (sy1 <= sy0) sy1 = sy0 + 1;
-        if (sy1 > yBottom) sy1 = yBottom;
-        paintPgLedStratum(buf, w, sy0, sy1, slice);
-      }
-    }
-
-    function paintPurpleGreenGlitchFlash(ctx, w, h) {
-      ensurePgFlashPixelBuffer(w, h);
-      if (!pgFlashImg) return;
-      const buf = pgFlashPx;
-      buf.fill(0xff000000);
-
-      const baseH = Math.max(52, pgFlashTileH);
-      const bands = [];
-      let y = 0;
-      while (y < h) {
-        const bandH = nextPgBandHeight(h - y, baseH);
-        bands.push({ y0: y, bandH });
-        y += bandH;
-      }
-      const perBand = Math.max(900, (PG_TILE_PIXEL_BUDGET / bands.length) | 0);
-
-      for (let i = 0; i < bands.length; i++) {
-        const { y0, bandH } = bands[i];
-        paintPgLedTile(buf, w, y0, y0 + bandH, perBand);
-        applyPgBandFx(buf, w, y0, bandH, randomPgBandOps());
+        while (budget > 0) {
+          dot((Math.random() * w) | 0, y0 + ((Math.random() * bandH) | 0), Math.random() < 0.5);
+        }
       }
 
       ctx.putImageData(pgFlashImg, 0, 0);
@@ -2101,67 +1930,46 @@
       }
       if (now >= purpleGreenFlashNextFrameAt) {
         purpleGreenFlashNextFrameAt = now + 1000 / PG_FLASH_FPS;
-        try {
-          paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
-        } catch (err) {
-          console.error("purpleGreenGlitchFlash frame", err);
-          finishPurpleGreenGlitchFlash();
-          return;
-        }
+        paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
       }
       purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
     }
 
     function triggerPurpleGreenGlitchFlash() {
-      try {
-        const cv = document.getElementById("pg-glitch-flash");
-        if (!cv) return;
-        finishPurpleGreenGlitchFlash();
-        resizePurpleGreenGlitchFlash();
-        const ctx = cv.getContext("2d");
-        if (!ctx || cv.width < 1 || cv.height < 1) return;
-        cv.classList.add("is-active");
-        cv.style.display = "block";
-        const now = performance.now();
-        const durationMs = pgGlitchRandomDurationMs();
-        purpleGreenFlashEndAt = now + durationMs;
-        purpleGreenFlashNextFrameAt = now;
-        purpleGreenFlashHideTimer = window.setTimeout(
-          finishPurpleGreenGlitchFlash,
-          durationMs + 32
-        );
-        paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
-        purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
-      } catch (err) {
-        console.error("purpleGreenGlitchFlash", err);
-        finishPurpleGreenGlitchFlash();
-      }
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) return;
+      finishPurpleGreenGlitchFlash();
+      resizePurpleGreenGlitchFlash();
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      cv.classList.add("is-active");
+      const now = performance.now();
+      purpleGreenFlashEndAt = now + PURPLE_GREEN_FLASH_DURATION_MS;
+      purpleGreenFlashNextFrameAt = now;
+      purpleGreenFlashHideTimer = window.setTimeout(
+        finishPurpleGreenGlitchFlash,
+        PURPLE_GREEN_FLASH_DURATION_MS + 32
+      );
+      paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
+      purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
     }
 
     function resizePurpleGreenGlitchFlash() {
       const cv = document.getElementById("pg-glitch-flash");
       if (!cv) return;
-      const vw = Math.max(320, window.innerWidth || 800);
-      const vh = Math.max(240, window.innerHeight || 600);
-      const scale = Math.min(1, PG_FLASH_MAX_W / vw, PG_FLASH_MAX_H / vh);
-      const bw = Math.max(320, Math.round(vw * scale));
-      const bh = Math.max(200, Math.round(vh * scale));
-      pgFlashTileH = Math.max(40, Math.round(PG_TILE_CSS_H * scale));
-      if (cv.width !== bw || cv.height !== bh) {
-        cv.width = bw;
-        cv.height = bh;
+      const { w, h, cssW, cssH } = pgFlashRenderSize();
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
         releasePgFlashPixelBuffer();
-        pgFlashRowTmp = null;
-        pgFlashRowTmpW = 0;
       }
-      cv.style.width = `${vw}px`;
-      cv.style.height = `${vh}px`;
+      cv.style.width = `${cssW}px`;
+      cv.style.height = `${cssH}px`;
     }
 
     function schedulePurpleGreenGlitchFlash() {
       clearPurpleGreenFlashTimer();
       resizePurpleGreenGlitchFlash();
-      triggerPurpleGreenGlitchFlash();
       purpleGreenFlashTimer = setInterval(() => {
         triggerPurpleGreenGlitchFlash();
       }, PURPLE_GREEN_FLASH_INTERVAL_MS);
@@ -5627,7 +5435,7 @@
     }
 
     function pauseVisualScheduler() {
-      finishPurpleGreenGlitchFlash();
+      clearPurpleGreenFlashTimer();
       visualSchedulerRunning = false;
       if (visualSchedulerRafId !== null) {
         cancelAnimationFrame(visualSchedulerRafId);
@@ -5724,5 +5532,6 @@
 
     startTitle();
   </script>
+  <canvas id="pg-glitch-flash" aria-hidden="true"></canvas>
 </body>
 </html>
