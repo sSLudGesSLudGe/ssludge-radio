@@ -1204,6 +1204,78 @@
         ]
       },
       {
+        number: "008",
+        title: "MIX 008",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/008.mp3",
+        durationSec: 3562,
+        tracks: [
+          {
+            endSec: 355,
+            artists: [{ name: "Plastique de Rêve" }],
+            song: "So Many Things"
+          },
+          {
+            endSec: 722,
+            artists: [{ name: "сахарпркем" }],
+            song: "god's grace"
+          },
+          {
+            endSec: 1222,
+            artists: [{ name: "Obergman" }],
+            song: "Alice Matter"
+          },
+          {
+            endSec: 1598,
+            artists: [
+              { name: "Kenzi Bourras" },
+              { name: "Bad Zu" },
+              { name: "Simple Symmetry" }
+            ],
+            song: "MINA - Simple Symmetry Remix"
+          },
+          {
+            endSec: 2032,
+            artists: [
+              { name: "Robert Drewek" },
+              { name: "Tomie Nevada" }
+            ],
+            song: "Done In Two Days - Original Mix"
+          },
+          {
+            endSec: 2516,
+            artists: [
+              { name: "Lourene" },
+              { name: "Paul Lution" },
+              { name: "Skhedul" }
+            ],
+            song: "To be a Model - Skhedul Remix"
+          },
+          {
+            endSec: 2821,
+            artists: [{ name: "Kassian" }],
+            song: "Off World Vehicles - VIP"
+          },
+          {
+            endSec: 3048,
+            artists: [{ name: "Strktur" }],
+            song: "My Brand New Sp33dbo at - Original Mix"
+          },
+          {
+            endSec: 3231,
+            artists: [
+              { name: "Psycho Weazel" },
+              { name: "Local Suicide" }
+            ],
+            song: "Matra Murena - Radio Edit"
+          },
+          {
+            endSec: 3562,
+            artists: [{ name: "Maenad Veyl" }],
+            song: "From Body To Body"
+          }
+        ]
+      },
+      {
         number: "009",
         title: "MIX 009",
         mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/009.mp3",
@@ -1713,12 +1785,12 @@
     }
 
 
-    const PG_GLITCH_WAIT_MIN_MS = 35000;
-    const PG_GLITCH_WAIT_MAX_MS = 14 * 60 * 1000;
+    const PG_GLITCH_WAIT_MIN_MS = 60 * 1000;
+    const PG_GLITCH_WAIT_MAX_MS = 8 * 60 * 1000;
     const PG_GLITCH_DUR_MIN_MS = 30;
     const PG_GLITCH_DUR_MAX_MS = 450;
-    const PG_GLITCH_BOOT_MIN_MS = 4000;
-    const PG_GLITCH_BOOT_MAX_MS = 56000;
+    const PG_GLITCH_BOOT_MIN_MS = 3000;
+    const PG_GLITCH_BOOT_MAX_MS = 12000;
 
     function pgGlitchBootOnceDelayMs() {
       return PG_GLITCH_BOOT_MIN_MS + Math.random() * (PG_GLITCH_BOOT_MAX_MS - PG_GLITCH_BOOT_MIN_MS);
