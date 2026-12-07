@@ -330,10 +330,27 @@
         margin: 0 auto;
       }
     }
+
+    #pg-glitch-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+
+    #pg-glitch-flash.is-active {
+      opacity: 1;
+    }
+
   </style>
 </head>
 <body>
   <canvas id="bg-tv" aria-hidden="true"></canvas>
+  <canvas id="pg-glitch-flash" aria-hidden="true"></canvas>
   <nav class="vcr-dock" aria-label="Status">
     <canvas id="dock-bar-tv" class="vcr-dock-bar" aria-hidden="true"></canvas>
     <div class="vcr-dock-inner">
@@ -1680,6 +1697,95 @@
       screenGlitchBurstActive = true;
       screenGlitchBurstStart = performance.now();
       screenGlitchBurstDuration = 30 + Math.random() * 60;
+    }
+
+
+    const PURPLE_GREEN_FLASH_INTERVAL_MS = 5000;
+    const PURPLE_GREEN_FLASH_DURATION_MS = 40;
+    let purpleGreenFlashTimer = null;
+
+    function clearPurpleGreenFlashTimer() {
+      if (purpleGreenFlashTimer !== null) {
+        clearInterval(purpleGreenFlashTimer);
+        purpleGreenFlashTimer = null;
+      }
+    }
+
+    function paintPurpleGreenGlitchFlash(ctx, w, h) {
+      const PG_PURPLE = "rgba(157, 0, 255, ";
+      const PG_GREEN = "rgba(44, 255, 5, ";
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.fillRect(0, 0, w, h);
+
+      const blocks = 220 + Math.floor(Math.random() * 160);
+      for (let i = 0; i < blocks; i++) {
+        const purple = Math.random() < 0.5;
+        const a = 0.45 + Math.random() * 0.55;
+        ctx.fillStyle = purple ? `${PG_PURPLE}${a})` : `${PG_GREEN}${a})`;
+        const wide = Math.random() < 0.18;
+        const rw = (2 + Math.random() * (wide ? 220 : 96)) * (wide ? 1.8 : 1);
+        const rh = 1 + Math.random() * (Math.random() < 0.22 ? 32 : 7);
+        ctx.fillRect(Math.random() * w, Math.random() * h, rw, rh);
+      }
+
+      const slices = 28 + Math.floor(Math.random() * 22);
+      for (let s = 0; s < slices; s++) {
+        const y = Math.random() * h;
+        const sh = 1 + Math.random() * 22;
+        const off = (Math.random() - 0.5) * w * 0.28;
+        ctx.fillStyle = Math.random() < 0.5 ? `${PG_PURPLE}0.92)` : `${PG_GREEN}0.92)`;
+        ctx.fillRect(off, y, w, sh);
+        for (let k = 0; k < 10; k++) {
+          ctx.fillRect(
+            Math.random() * w,
+            y + Math.random() * sh,
+            2 + Math.random() * 48,
+            1 + Math.random() * 4
+          );
+        }
+      }
+
+      const columns = 14 + Math.floor(Math.random() * 18);
+      for (let c = 0; c < columns; c++) {
+        const x = Math.random() * w;
+        const cw = 2 + Math.random() * 28;
+        const ch = 0.12 * h + Math.random() * h * 0.45;
+        const cy = Math.random() * (h - ch);
+        ctx.fillStyle = Math.random() < 0.5 ? `${PG_PURPLE}0.75)` : `${PG_GREEN}0.75)`;
+        ctx.fillRect(x, cy, cw, ch);
+      }
+    }
+
+    function triggerPurpleGreenGlitchFlash() {
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
+      cv.classList.add("is-active");
+      window.setTimeout(() => {
+        cv.classList.remove("is-active");
+        ctx.clearRect(0, 0, cv.width, cv.height);
+      }, PURPLE_GREEN_FLASH_DURATION_MS);
+    }
+
+    function resizePurpleGreenGlitchFlash() {
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(window.innerWidth * dpr);
+      cv.height = Math.round(window.innerHeight * dpr);
+      cv.style.width = `${window.innerWidth}px`;
+      cv.style.height = `${window.innerHeight}px`;
+    }
+
+    function schedulePurpleGreenGlitchFlash() {
+      clearPurpleGreenFlashTimer();
+      resizePurpleGreenGlitchFlash();
+      purpleGreenFlashTimer = setInterval(() => {
+        triggerPurpleGreenGlitchFlash();
+      }, PURPLE_GREEN_FLASH_INTERVAL_MS);
     }
 
     function scheduleScreenGlitch() {
@@ -3329,6 +3435,8 @@
 
       scheduleTitleGlitch();
       scheduleScreenGlitch();
+      schedulePurpleGreenGlitchFlash();
+      window.addEventListener("resize", resizePurpleGreenGlitchFlash);
     }
 
     // UI palette presets — baseline from d452d66; alt1 → 8321879; alt2 → 78ca13e
@@ -5140,6 +5248,7 @@
     }
 
     function pauseVisualScheduler() {
+      clearPurpleGreenFlashTimer();
       visualSchedulerRunning = false;
       if (visualSchedulerRafId !== null) {
         cancelAnimationFrame(visualSchedulerRafId);
@@ -5150,6 +5259,7 @@
 
     function resumeVisualScheduler() {
       if (document.hidden) return;
+      schedulePurpleGreenGlitchFlash();
       visualMarkAllDirty();
       startVisualScheduler();
     }
