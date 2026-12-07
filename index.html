@@ -334,11 +334,14 @@
     #pg-glitch-flash {
       position: fixed;
       inset: 0;
-      z-index: 5;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 2147483000;
       pointer-events: none;
       display: block;
-      width: 100%;
-      height: 100%;
       opacity: 0;
     }
 
@@ -346,11 +349,14 @@
       opacity: 1;
     }
 
+    body.is-pg-glitch-flash > :not(#pg-glitch-flash) {
+      visibility: hidden;
+    }
+
   </style>
 </head>
 <body>
   <canvas id="bg-tv" aria-hidden="true"></canvas>
-  <canvas id="pg-glitch-flash" aria-hidden="true"></canvas>
   <nav class="vcr-dock" aria-label="Status">
     <canvas id="dock-bar-tv" class="vcr-dock-bar" aria-hidden="true"></canvas>
     <div class="vcr-dock-inner">
@@ -1732,6 +1738,7 @@
         purpleGreenFlashHideTimer = null;
       }
       purpleGreenFlashEndAt = 0;
+      document.body.classList.remove("is-pg-glitch-flash");
       const cv = document.getElementById("pg-glitch-flash");
       if (!cv) return;
       cv.classList.remove("is-active");
@@ -1750,7 +1757,7 @@
     function paintPurpleGreenGlitchFlash(ctx, w, h) {
       ensurePgFlashPixelBuffer(w, h);
       const buf = pgFlashPx;
-      const dark = 0x7c000000;
+      const dark = 0xff000000;
       buf.fill(dark);
 
       const COL_P = 0xc8ff009d;
@@ -1952,6 +1959,7 @@
       if (!cv) return;
       finishPurpleGreenGlitchFlash();
       resizePurpleGreenGlitchFlash();
+      document.body.classList.add("is-pg-glitch-flash");
       cv.classList.add("is-active");
       purpleGreenFlashEndAt = performance.now() + PURPLE_GREEN_FLASH_DURATION_MS;
       purpleGreenFlashHideTimer = window.setTimeout(
@@ -5539,5 +5547,6 @@
 
     startTitle();
   </script>
+  <canvas id="pg-glitch-flash" aria-hidden="true"></canvas>
 </body>
 </html>
