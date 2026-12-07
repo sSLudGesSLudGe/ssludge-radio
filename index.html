@@ -331,6 +331,12 @@
       }
     }
 
+    .title-wrap,
+    .vcr-dock {
+      position: fixed;
+      z-index: 4;
+    }
+
     #pg-glitch-flash {
       position: fixed;
       inset: 0;
@@ -1782,6 +1788,11 @@
       cv.height = 1;
       const ctx = cv.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+      window.setTimeout(() => {
+        if (typeof recoverMainUiAfterPgGlitchFlash === "function") {
+          recoverMainUiAfterPgGlitchFlash();
+        }
+      }, 0);
     }
 
     function clearPurpleGreenFlashTimer() {
@@ -2121,7 +2132,10 @@
           return;
         }
       }
-      purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
+      if (visualSchedulerRunning && !document.hidden && visualSchedulerRafId === null) {
+        visualSchedulerRafId = requestAnimationFrame(visualSchedulerTick);
+      }
+      purpleGreenGlitchRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
     }
 
     function triggerPurpleGreenGlitchFlash() {
@@ -5646,9 +5660,33 @@
 
     function resumeVisualScheduler() {
       if (document.hidden) return;
-      schedulePurpleGreenGlitchFlash();
+      if (purpleGreenFlashTimer === null) {
+        resizePurpleGreenGlitchFlash();
+        scheduleNextPurpleGreenGlitchFlash();
+      }
       visualMarkAllDirty();
       startVisualScheduler();
+    }
+
+    function recoverMainUiAfterPgGlitchFlash() {
+      if (document.hidden) return;
+      visualMarkAllDirty();
+      const now = performance.now();
+      if (!visualSchedulerRunning) {
+        startVisualScheduler();
+        return;
+      }
+      tickTitleVisual(now);
+      tickDatetimeVisual();
+      tickDockBarVisual();
+      tickMuteVisual();
+      tickSludgeVisual();
+      tickScannerVisual();
+      tickBgVisual();
+      tickHudStaticRgb();
+      if (visualSchedulerRafId === null) {
+        visualSchedulerRafId = requestAnimationFrame(visualSchedulerTick);
+      }
     }
 
     window.__visualSchedulerStats = () => ({
