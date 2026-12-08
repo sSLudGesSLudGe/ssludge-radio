@@ -2055,11 +2055,16 @@
     const PG_GLITCH_DUR_MAX_MS = 450;
     const PG_GLITCH_BOOT_MIN_MS = 3000;
     const PG_GLITCH_BOOT_MAX_MS = 12000;
+    const PG_GLITCH_WAIT_MIN_MS = 60 * 1000;
+    const PG_GLITCH_WAIT_MAX_MS = 8 * 60 * 1000;
 
     function pgGlitchBootOnceDelayMs() {
       return PG_GLITCH_BOOT_MIN_MS + Math.random() * (PG_GLITCH_BOOT_MAX_MS - PG_GLITCH_BOOT_MIN_MS);
     }
 
+    function pgGlitchRandomWaitMs() {
+      return PG_GLITCH_WAIT_MIN_MS + Math.random() * (PG_GLITCH_WAIT_MAX_MS - PG_GLITCH_WAIT_MIN_MS);
+    }
 
     function pgGlitchRandomDurationMs() {
       return PG_GLITCH_DUR_MIN_MS + Math.random() * (PG_GLITCH_DUR_MAX_MS - PG_GLITCH_DUR_MIN_MS);
@@ -2069,8 +2074,8 @@
     const PG_FLASH_FPS = 6;
     const PG_FLASH_MAX_W = 1024;
     const PG_FLASH_MAX_H = 576;
-    let pgGlitchTestOnceTimer = null;
-    let pgGlitchTestOnceFired = false;
+    let pgGlitchLoopActive = false;
+    let purpleGreenFlashLoopTimer = null;
     let purpleGreenFlashRafId = null;
     let purpleGreenFlashHideTimer = null;
     let purpleGreenFlashEndAt = 0;
@@ -2124,10 +2129,39 @@
         if (typeof recoverMainUiAfterPgGlitchFlash === "function") {
           recoverMainUiAfterPgGlitchFlash();
         }
+        scheduleNextPurpleGreenGlitchFlash();
       }, 0);
     }
 
+    function clearPurpleGreenGlitchLoopTimer() {
+      if (purpleGreenFlashLoopTimer !== null) {
+        clearTimeout(purpleGreenFlashLoopTimer);
+        purpleGreenFlashLoopTimer = null;
+      }
+    }
+
+    function scheduleNextPurpleGreenGlitchFlash() {
+      clearPurpleGreenGlitchLoopTimer();
+      if (!pgGlitchLoopActive || document.hidden) return;
+      purpleGreenFlashLoopTimer = window.setTimeout(() => {
+        purpleGreenFlashLoopTimer = null;
+        triggerPurpleGreenGlitchFlash();
+      }, pgGlitchRandomWaitMs());
+    }
+
+    function startPurpleGreenGlitchLoop() {
+      if (pgGlitchLoopActive) return;
+      pgGlitchLoopActive = true;
+      resizePurpleGreenGlitchFlash();
+      clearPurpleGreenGlitchLoopTimer();
+      purpleGreenFlashLoopTimer = window.setTimeout(() => {
+        purpleGreenFlashLoopTimer = null;
+        triggerPurpleGreenGlitchFlash();
+      }, pgGlitchBootOnceDelayMs());
+    }
+
     function clearPurpleGreenGlitchFlash() {
+      clearPurpleGreenGlitchLoopTimer();
       finishPurpleGreenGlitchFlash();
     }
 
@@ -5984,6 +6018,7 @@
       if (document.hidden) return;
       visualMarkAllDirty();
       startVisualScheduler();
+      scheduleNextPurpleGreenGlitchFlash();
     }
 
     function recoverMainUiAfterPgGlitchFlash() {
@@ -6084,12 +6119,7 @@
       visualMarkAllDirty();
       initRadioAudio();
       startVisualScheduler();
-      window.setTimeout(() => {
-        if (!pgGlitchTestOnceFired) {
-          pgGlitchTestOnceFired = true;
-          triggerPurpleGreenGlitchFlash();
-        }
-      }, pgGlitchBootOnceDelayMs());
+      startPurpleGreenGlitchLoop();
     }
 
     startTitle();
