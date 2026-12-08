@@ -1,0 +1,6 @@
+{
+  "name": "ssludge-radio",
+  "private": true,
+  "description": "sSLudGe Radio static site",
+  "type": "commonjs"
+}
