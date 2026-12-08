@@ -1980,8 +1980,6 @@
     }
 
 
-    const PG_GLITCH_WAIT_MIN_MS = 60 * 1000;
-    const PG_GLITCH_WAIT_MAX_MS = 8 * 60 * 1000;
     const PG_GLITCH_DUR_MIN_MS = 30;
     const PG_GLITCH_DUR_MAX_MS = 450;
     const PG_GLITCH_BOOT_MIN_MS = 3000;
@@ -1991,9 +1989,6 @@
       return PG_GLITCH_BOOT_MIN_MS + Math.random() * (PG_GLITCH_BOOT_MAX_MS - PG_GLITCH_BOOT_MIN_MS);
     }
 
-    function pgGlitchRandomWaitMs() {
-      return PG_GLITCH_WAIT_MIN_MS + Math.random() * (PG_GLITCH_WAIT_MAX_MS - PG_GLITCH_WAIT_MIN_MS);
-    }
 
     function pgGlitchRandomDurationMs() {
       return PG_GLITCH_DUR_MIN_MS + Math.random() * (PG_GLITCH_DUR_MAX_MS - PG_GLITCH_DUR_MIN_MS);
@@ -2003,7 +1998,6 @@
     const PG_FLASH_FPS = 6;
     const PG_FLASH_MAX_W = 1024;
     const PG_FLASH_MAX_H = 576;
-    let purpleGreenFlashTimer = null;
     let pgGlitchTestOnceTimer = null;
     let pgGlitchTestOnceFired = false;
     let purpleGreenFlashRafId = null;
@@ -2062,11 +2056,7 @@
       }, 0);
     }
 
-    function clearPurpleGreenFlashTimer() {
-      if (purpleGreenFlashTimer !== null) {
-        clearTimeout(purpleGreenFlashTimer);
-        purpleGreenFlashTimer = null;
-      }
+    function clearPurpleGreenGlitchFlash() {
       finishPurpleGreenGlitchFlash();
     }
 
@@ -2448,12 +2438,6 @@
       }
       cv.style.width = `${vw}px`;
       cv.style.height = `${vh}px`;
-    }
-
-    function schedulePurpleGreenGlitchFlash() {
-      clearPurpleGreenFlashTimer();
-      resizePurpleGreenGlitchFlash();
-      scheduleNextPurpleGreenGlitchFlash();
     }
 
     function scheduleScreenGlitch() {
@@ -4104,7 +4088,7 @@
       scheduleTitleGlitch();
       scheduleScreenGlitch();
       window.addEventListener("resize", resizePurpleGreenGlitchFlash);
-      window.setTimeout(() => schedulePurpleGreenGlitchFlash(), 0);
+      resizePurpleGreenGlitchFlash();
     }
 
     // UI palette presets — baseline from d452d66; alt1 → 8321879; alt2 → 78ca13e
@@ -5916,7 +5900,7 @@
     }
 
     function pauseVisualScheduler() {
-      clearPurpleGreenFlashTimer();
+      clearPurpleGreenGlitchFlash();
       visualSchedulerRunning = false;
       if (visualSchedulerRafId !== null) {
         cancelAnimationFrame(visualSchedulerRafId);
@@ -5927,10 +5911,6 @@
 
     function resumeVisualScheduler() {
       if (document.hidden) return;
-      if (purpleGreenFlashTimer === null) {
-        resizePurpleGreenGlitchFlash();
-        scheduleNextPurpleGreenGlitchFlash();
-      }
       visualMarkAllDirty();
       startVisualScheduler();
     }
