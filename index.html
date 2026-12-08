@@ -2055,15 +2055,9 @@
     const PG_GLITCH_DUR_MAX_MS = 450;
     const PG_GLITCH_BOOT_MIN_MS = 3000;
     const PG_GLITCH_BOOT_MAX_MS = 12000;
-    const PG_GLITCH_WAIT_MIN_MS = 60 * 1000;
-    const PG_GLITCH_WAIT_MAX_MS = 8 * 60 * 1000;
 
-    function pgGlitchBootOnceDelayMs() {
+    function pgGlitchFlashIntervalMs() {
       return PG_GLITCH_BOOT_MIN_MS + Math.random() * (PG_GLITCH_BOOT_MAX_MS - PG_GLITCH_BOOT_MIN_MS);
-    }
-
-    function pgGlitchRandomWaitMs() {
-      return PG_GLITCH_WAIT_MIN_MS + Math.random() * (PG_GLITCH_WAIT_MAX_MS - PG_GLITCH_WAIT_MIN_MS);
     }
 
     function pgGlitchRandomDurationMs() {
@@ -2146,7 +2140,7 @@
       purpleGreenFlashLoopTimer = window.setTimeout(() => {
         purpleGreenFlashLoopTimer = null;
         triggerPurpleGreenGlitchFlash();
-      }, pgGlitchRandomWaitMs());
+      }, pgGlitchFlashIntervalMs());
     }
 
     function startPurpleGreenGlitchLoop() {
@@ -2157,7 +2151,7 @@
       purpleGreenFlashLoopTimer = window.setTimeout(() => {
         purpleGreenFlashLoopTimer = null;
         triggerPurpleGreenGlitchFlash();
-      }, pgGlitchBootOnceDelayMs());
+      }, pgGlitchFlashIntervalMs());
     }
 
     function clearPurpleGreenGlitchFlash() {
