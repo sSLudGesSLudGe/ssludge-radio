@@ -163,6 +163,7 @@
       opacity: 1;
       overflow-x: visible;
       overflow-y: hidden;
+      z-index: 2;
       display: block;
       text-decoration: none;
       color: var(--title-ink-color, rgba(255, 108, 108, 0.98));
@@ -227,6 +228,16 @@
       .title-artist-discover:active .title-artist-discover-bracket-close {
         opacity: 1;
       }
+
+      .title-artist-discover:hover,
+      .title-artist-discover:active {
+        z-index: 4;
+      }
+    }
+
+    .title-artist-discover:focus-visible,
+    .title-artist-discover.is-expanded {
+      z-index: 4;
     }
 
     .title-artist-discover:focus-visible {
@@ -3538,8 +3549,10 @@
       const probe = layers.white.getContext("2d");
       const discoverW =
         muteTextMetrics(probe, "[DISCOVER", fontSize, TITLE_LETTER_SPACING).width * scale;
+      const bracketW =
+        muteTextMetrics(probe, "]", fontSize, TITLE_LETTER_SPACING).width * scale;
       const nameW = Math.max(1, box.width);
-      const linkW = Math.max(nameW, discoverW);
+      const linkW = Math.max(nameW + bracketW, discoverW);
 
       const a = document.createElement("a");
       a.className = "title-artist-discover";
