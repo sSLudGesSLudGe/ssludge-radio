@@ -3826,8 +3826,7 @@
       drawPlainTitleText(bctx, "]", nameX + nameW, baselineY, fillStyle);
     }
 
-    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle, inkOpts = {}) {
-      const allowDiscoverLabel = inkOpts.allowDiscoverLabel !== false;
+    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
@@ -3866,7 +3865,6 @@
             region.w,
             region.baselineY,
             fillStyle,
-            allowDiscoverLabel
           );
         }
       });
