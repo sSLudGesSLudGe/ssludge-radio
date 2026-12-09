@@ -159,6 +159,88 @@
       z-index: 1;
     }
 
+    .title-links a.title-artist-discover {
+      opacity: 1;
+      overflow-x: visible;
+      overflow-y: hidden;
+      display: block;
+      text-decoration: none;
+      color: var(--title-ink-color, rgba(255, 108, 108, 0.98));
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 400;
+      letter-spacing: 0.11em;
+      line-height: 1;
+      filter: blur(0.72px);
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .title-artist-discover-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 100%;
+      min-width: 100%;
+    }
+
+    .title-artist-discover-row-top {
+      transform: translateY(100%);
+      opacity: 0;
+      transition: transform 0.16s ease-out, opacity 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    .title-artist-discover-row-name {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .title-artist-discover-name {
+      color: transparent;
+      user-select: none;
+    }
+
+    .title-artist-discover-bracket-close {
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
+    }
+
+    .title-artist-discover:focus-visible .title-artist-discover-row-top,
+    .title-artist-discover.is-expanded .title-artist-discover-row-top {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .title-artist-discover:focus-visible .title-artist-discover-bracket-close,
+    .title-artist-discover.is-expanded .title-artist-discover-bracket-close {
+      opacity: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .title-artist-discover:hover .title-artist-discover-row-top,
+      .title-artist-discover:active .title-artist-discover-row-top {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .title-artist-discover:hover .title-artist-discover-bracket-close,
+      .title-artist-discover:active .title-artist-discover-bracket-close {
+        opacity: 1;
+      }
+    }
+
+    .title-artist-discover:focus-visible {
+      outline: 1px solid var(--ui-focus-outline, rgba(255, 255, 255, 0.45));
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .title-artist-discover-row-top,
+      .title-artist-discover-bracket-close {
+        transition-duration: 0.01ms;
+      }
+    }
+
     .title-links .title-platform-link--disabled {
       cursor: default;
       pointer-events: none;
@@ -2064,6 +2146,7 @@
     let songText = "";
     let titleDisplayText = "";
     const expandedArtists = new Set();
+    const artistDiscoverRevealedKeys = new Set();
     let titleDropdownPadCss = 0;
     const SLIDE_HOLD_MS = 8000;
     const SLIDE_GAP_MIN_MS = 3700;
@@ -3356,6 +3439,7 @@
     }
 
 
+    /*
     function appendArtistExpandTrigger(host, box, artistIndex, artist) {
       if (!artistPlatformEntries(artist).length) return;
       const btn = document.createElement("button");
@@ -3399,6 +3483,122 @@
         a.addEventListener("click", swallow);
         host.appendChild(a);
       });
+    }
+    */
+
+    function artistGoogleSearchUrl(artist) {
+      if (String(artist.name).trim() === "1905") {
+        return "https://www.google.com/search?q=19+05+dj";
+      }
+      const q = `${artist.name} music`;
+      return `https://www.google.com/search?${new URLSearchParams({ q })}`;
+    }
+
+    function artistDiscoverTapExpandMode() {
+      return window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    }
+
+    function artistDiscoverPadCss(probe, yScale) {
+      const lineH = muteTextMetrics(probe, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      return Math.max(1, Math.ceil(lineH * yScale));
+    }
+
+    function artistDiscoverRevealKey(artistIndex) {
+      return `${nowPlayingMixIndex}:${nowPlayingTrackIndex}:${artistIndex}`;
+    }
+
+    function isArtistDiscoverRevealed(artistIndex) {
+      return artistDiscoverRevealedKeys.has(artistDiscoverRevealKey(artistIndex));
+    }
+
+    function anyArtistDiscoverRevealed() {
+      if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return false;
+      const prefix = `${nowPlayingMixIndex}:${nowPlayingTrackIndex}:`;
+      for (const key of artistDiscoverRevealedKeys) {
+        if (key.startsWith(prefix)) return true;
+      }
+      return false;
+    }
+
+    function syncArtistDiscoverRevealFromLink(link, artistIndex) {
+      const on =
+        link.classList.contains("is-expanded") ||
+        link.matches(":hover") ||
+        link.matches(":focus-visible");
+      const key = artistDiscoverRevealKey(artistIndex);
+      const had = artistDiscoverRevealedKeys.has(key);
+      if (on) artistDiscoverRevealedKeys.add(key);
+      else artistDiscoverRevealedKeys.delete(key);
+      if (had !== on) visualMarkTitleDirty();
+    }
+
+    function appendArtistDiscoverLink(host, box, artist, artistIndex) {
+      const padTop = box.discoverPad ?? 0;
+      const scale = box.fontScale ?? 1;
+      const probe = layers.white.getContext("2d");
+      const discoverW =
+        muteTextMetrics(probe, "[DISCOVER", fontSize, TITLE_LETTER_SPACING).width * scale;
+      const nameW = Math.max(1, box.width);
+      const linkW = Math.max(nameW, discoverW);
+
+      const a = document.createElement("a");
+      a.className = "title-artist-discover";
+      a.href = artistGoogleSearchUrl(artist);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.setAttribute("aria-label", `Discover ${artist.name} — search in Google`);
+      a.setAttribute("aria-expanded", "false");
+      a.dataset.artistIndex = String(artistIndex);
+      a.style.left = `${box.left}px`;
+      a.style.top = `${box.top - padTop}px`;
+      a.style.width = `${linkW}px`;
+      a.style.minWidth = `${linkW}px`;
+      a.style.height = `${Math.max(1, box.height + padTop)}px`;
+      a.style.fontSize = `${fontSize * scale}px`;
+
+      const stack = document.createElement("span");
+      stack.className = "title-artist-discover-stack";
+
+      const rowTop = document.createElement("span");
+      rowTop.className = "title-artist-discover-row-top";
+      rowTop.textContent = "[DISCOVER";
+
+      const rowName = document.createElement("span");
+      rowName.className = "title-artist-discover-row-name";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "title-artist-discover-name";
+      nameSpan.setAttribute("aria-hidden", "true");
+      nameSpan.textContent = artist.name.toUpperCase();
+
+      const bracketClose = document.createElement("span");
+      bracketClose.className = "title-artist-discover-bracket-close";
+      bracketClose.textContent = "]";
+
+      rowName.append(nameSpan, bracketClose);
+      stack.append(rowTop, rowName);
+      a.appendChild(stack);
+
+      a.addEventListener("click", (e) => {
+        if (!artistDiscoverTapExpandMode()) return;
+        if (!a.classList.contains("is-expanded")) {
+          e.preventDefault();
+          host.querySelectorAll(".title-artist-discover.is-expanded").forEach((el) => {
+            el.classList.remove("is-expanded");
+            el.setAttribute("aria-expanded", "false");
+            syncArtistDiscoverRevealFromLink(el, Number(el.dataset.artistIndex));
+          });
+          a.classList.add("is-expanded");
+          a.setAttribute("aria-expanded", "true");
+          syncArtistDiscoverRevealFromLink(a, artistIndex);
+        }
+      });
+
+      ["mouseenter", "mouseleave", "focusin", "focusout"].forEach((evt) => {
+        a.addEventListener(evt, () => syncArtistDiscoverRevealFromLink(a, artistIndex));
+      });
+
+      host.appendChild(a);
     }
 
 
@@ -3504,6 +3704,7 @@
       visualMarkTitleDirty();
     }
 
+    /*
     function toggleArtistExpand(artistIndex) {
       if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return;
       const key = artistExpandKey(nowPlayingMixIndex, nowPlayingTrackIndex, artistIndex);
@@ -3513,6 +3714,7 @@
         broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
       );
     }
+    */
 
     function drawPlainTitleText(bctx, text, x, y, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
@@ -3529,6 +3731,7 @@
       const label = artist.name.toUpperCase();
       const nameMetrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
       drawLabeledLine(bctx, label, x, baselineY, nameMetrics, fontSize, fillStyle, titlePanel);
+      /* Legacy artist social platform ink (expand menu) — disabled for Artist Discovery links.
       if (!isArtistExpanded(artistIndex)) return;
       const lineH = nameMetrics.height;
       const step = artistPlatformLineStep(lineH);
@@ -3537,6 +3740,7 @@
         const y = artistPlatformBaselineY(baselineY, step, index, entries.length);
         drawPlainTitleText(bctx, entry.label, x, y, fillStyle);
       });
+      */
     }
 
     function titleSegmentWidth(bctx, text) {
@@ -3603,7 +3807,138 @@
         x += nameW;
       });
       clearVcrTextSoftness(bctx);
-      drawArtistPlatformStacks(bctx, regions, fillStyle);
+      // drawArtistPlatformStacks(bctx, regions, fillStyle);
+    }
+
+    function drawInkSegmentHudHighlight(bctx, x, textY, w, metrics) {
+      const inset = hudPanelInsets(fontSize);
+      const barX = x - inset.x;
+      const barY = textY - metrics.ascent - inset.y;
+      const barW = w + inset.x * 2;
+      const barH = metrics.height + inset.y * 2;
+      drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
+    }
+
+    function drawTitleLineHudHighlights(bctx, track, songUpper, textXDev, textY, block, blockTop) {
+      if (!anyArtistDiscoverRevealed()) {
+        drawHudHighlight(
+          bctx,
+          textXDev - block.inset.x,
+          blockTop,
+          block.blockW,
+          block.blockH,
+          titlePanel
+        );
+        return;
+      }
+      const metrics = block.metrics;
+      let x = textXDev;
+      track.artists.forEach((artist, index) => {
+        if (index > 0) {
+          const sep = ", ";
+          const sepW = titleSegmentWidth(bctx, sep);
+          if (!isArtistDiscoverRevealed(index - 1) && !isArtistDiscoverRevealed(index)) {
+            drawInkSegmentHudHighlight(bctx, x, textY, sepW, metrics);
+          }
+          x += sepW;
+        }
+        const label = artist.name.toUpperCase();
+        const w = titleSegmentWidth(bctx, label);
+        if (!isArtistDiscoverRevealed(index)) {
+          drawInkSegmentHudHighlight(bctx, x, textY, w, metrics);
+        }
+        x += w;
+      });
+      drawTitleSongHudHighlight(bctx, track, songUpper, textXDev, textY);
+    }
+
+    function drawMobileTitleHudHighlights(bctx, mobile, blockTop, w, track) {
+      const blockLeft = (w - mobile.blockW) / 2;
+      const anchorH = mobile.anchorBlockH || mobile.blockH;
+      if (!track || !anyArtistDiscoverRevealed()) {
+        drawHudHighlight(bctx, blockLeft, blockTop, mobile.blockW, anchorH, titlePanel);
+        return;
+      }
+      const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
+      regions.forEach((region) => {
+        if (isArtistDiscoverRevealed(region.artistIndex)) return;
+        const inset = mobile.inset;
+        const bandTop = region.baselineY - mobile.lineMetrics.ascent;
+        drawHudHighlight(
+          bctx,
+          region.x - inset.x,
+          bandTop - inset.y,
+          region.w + inset.x * 2,
+          mobile.lineH + inset.y * 2,
+          titlePanel
+        );
+      });
+      drawMobileSongHudHighlight(bctx, mobile, blockTop, w, track);
+    }
+
+    function titleDiscoverRevealEndX(bctx, track, textXDev) {
+      let x = textXDev;
+      let revealEnd = textXDev;
+      const bracketW = titleSegmentWidth(bctx, "]");
+      const letterSpaceW = titleSegmentWidth(bctx, " ");
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(bctx, ", ");
+        const nameW = titleSegmentWidth(bctx, artist.name.toUpperCase());
+        if (isArtistDiscoverRevealed(index)) {
+          revealEnd = Math.max(revealEnd, x + nameW + bracketW + letterSpaceW);
+        }
+        x += nameW;
+      });
+      return revealEnd;
+    }
+
+    function drawTitleSongHudHighlight(bctx, track, songUpper, textXDev, textY) {
+      let x = textXDev;
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(bctx, ", ");
+        x += titleSegmentWidth(bctx, artist.name.toUpperCase());
+      });
+      const gapStart = x;
+      const gap = "   ";
+      const gapW = titleSegmentWidth(bctx, gap);
+      const songTextStart = gapStart + gapW;
+      const songW = titleSegmentWidth(bctx, songUpper);
+      const inset = hudPanelInsets(fontSize);
+      const metrics = muteTextMetrics(bctx, songUpper, fontSize, TITLE_LETTER_SPACING);
+      const barY = textY - metrics.ascent - inset.y;
+      const barH = metrics.height + inset.y * 2;
+      let barX = gapStart - inset.x;
+      let barW = gapW + songW + inset.x * 2;
+      if (anyArtistDiscoverRevealed()) {
+        const revealEnd = titleDiscoverRevealEndX(bctx, track, textXDev);
+        barX = Math.max(revealEnd, songTextStart);
+        barW = Math.max(0, songTextStart + songW + inset.x - barX);
+      }
+      if (barW <= 0) return;
+      drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
+    }
+
+    function drawMobileSongHudHighlight(bctx, mobile, blockTop, w, track = null) {
+      if (!mobile.songLines.length) return;
+      const songStartY = mobileSongStartYDev(blockTop, mobile);
+      const contentH =
+        mobile.songLines.length * mobile.lineH +
+        Math.max(0, mobile.songLines.length - 1) * mobile.lineGap;
+      const blockLeft = (w - mobile.blockW) / 2;
+      const inset = mobile.inset;
+      const barY = songStartY - mobile.lineMetrics.ascent - inset.y;
+      const barH = contentH + inset.y * 2;
+      let barX = blockLeft;
+      let barW = mobile.blockW;
+      if (track && anyArtistDiscoverRevealed() && mobile.artistLines.length === 1) {
+        const probe = bctx;
+        const artistLineX = centeredLineX(probe, mobile.artistLines[0], w);
+        const revealEnd = titleDiscoverRevealEndX(probe, track, artistLineX);
+        barX = Math.max(blockLeft, revealEnd);
+        barW = Math.max(0, blockLeft + mobile.blockW - barX);
+      }
+      if (barW <= 0) return;
+      drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
     }
 
     function drawTitleInkSegments(bctx, track, songUpper, textXDev, textY, fillStyle) {
@@ -3738,9 +4073,24 @@
       const midYDev = titleContentMidY(canvas.height, padDev);
       const anchorH = mobile.anchorBlockH || mobile.blockH;
       const blockTopDev = midYDev - anchorH / 2;
+      const discoverPad = artistDiscoverPadCss(probe, yScale);
       eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
         const bandTop = (region.baselineY - mobile.lineMetrics.ascent) * yScale;
         const bandH = mobile.lineH * yScale;
+        appendArtistDiscoverLink(
+          titleLinksHost,
+          {
+            left: region.x * xScale,
+            top: bandTop,
+            width: Math.max(1, region.w * xScale),
+            height: bandH,
+            discoverPad,
+            fontScale: yScale
+          },
+          region.artist,
+          region.artistIndex
+        );
+        /*
         appendArtistExpandTrigger(
           titleLinksHost,
           {
@@ -3755,6 +4105,7 @@
         if (isArtistExpanded(region.artistIndex)) {
           appendArtistPlatformLinkRows(titleLinksHost, region, region.artist, probe, xScale, yScale);
         }
+        */
       });
 
       const songStartY = mobileSongStartYDev(blockTopDev, mobile);
@@ -3814,8 +4165,23 @@
       addShield("title-gap-shield", toCss(segs.gap.x, segs.gap.w));
       addShield("title-song-shield", toCss(segs.song.x, segs.song.w));
 
+      const discoverPad = artistDiscoverPadCss(probe, yScale);
       segs.artists.forEach((seg, artistIndex) => {
         const box = toCss(seg.x, seg.w);
+        appendArtistDiscoverLink(
+          titleLinksHost,
+          {
+            left: box.left,
+            top: bandTop,
+            width: Math.max(1, box.width),
+            height: bandH,
+            discoverPad,
+            fontScale: yScale
+          },
+          track.artists[artistIndex],
+          artistIndex
+        );
+        /*
         appendArtistExpandTrigger(
           titleLinksHost,
           { left: box.left, top: bandTop, width: Math.max(1, box.width), height: bandH },
@@ -3833,11 +4199,13 @@
             yScale
           );
         }
+        */
       });
     }
 
     function applyNowPlaying(track) {
       expandedArtists.clear();
+      artistDiscoverRevealedKeys.clear();
       titleDropdownPadCss = 0;
       const artistLine = artistLineFor(track);
       artistText = artistLine.toUpperCase();
@@ -4472,6 +4840,7 @@
       uiGlitchSpeckStyle = preset.glitchSpeckStyle;
       uiVcrTextShadowFallback = preset.vcrTextShadowFallback;
       document.documentElement.style.setProperty("--ui-focus-outline", preset.focusOutline);
+      document.documentElement.style.setProperty("--title-ink-color", preset.titleColors.white);
     }
 
     function hudTimeSludgeInk(name) {
@@ -5763,19 +6132,19 @@
         const mobile = mobileTitleBlockMetrics(bctx, artistText, songText, w, track);
         const anchorH = mobile.anchorBlockH || mobile.blockH;
         const blockTop = midY - anchorH / 2;
-        const blockLeft = (w - mobile.blockW) / 2;
-        drawHudHighlight(bctx, blockLeft, blockTop, mobile.blockW, anchorH, titlePanel);
-
         const artistStartY = blockTop + mobile.inset.y + mobile.lineMetrics.ascent;
+        drawMobileTitleHudHighlights(bctx, mobile, blockTop, w, track);
         if (track && mobile.artistLines.length === 1) {
           const textX = centeredLineX(bctx, mobile.artistLines[0], w);
           drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle);
         } else if (mobile.artistLines.length > 0) {
           drawWrappedTitleLines(bctx, mobile.artistLines, w, artistStartY, fillStyle);
+          /*
           if (track) {
             const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
             drawArtistPlatformStacks(bctx, regions, fillStyle);
           }
+          */
         }
 
         drawWrappedTitleLines(
@@ -5796,14 +6165,7 @@
       const textY = blockTop + block.inset.y + block.metrics.ascent;
 
       if (track) {
-        drawHudHighlight(
-          bctx,
-          textX - block.inset.x,
-          blockTop,
-          block.blockW,
-          block.blockH,
-          titlePanel
-        );
+        drawTitleLineHudHighlights(bctx, track, songText, textX, textY, block, blockTop);
         drawTitleInkSegments(bctx, track, songText, textX, textY, fillStyle);
       } else {
         bctx.letterSpacing = TITLE_LETTER_SPACING;
