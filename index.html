@@ -3814,13 +3814,20 @@
       return { artists, gap, song };
     }
 
-    function drawArtistDiscoverInkAt(bctx, nameX, nameW, baselineY, fillStyle) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
-      drawPlainTitleText(bctx, "[DISCOVER", nameX, baselineY - lineH, fillStyle);
+    function titleDiscoverLabelAllowedForMobile(mobile) {
+      return mobile.artistLines.length <= 1 && mobile.songLines.length <= 1;
+    }
+
+    function drawArtistDiscoverInkAt(bctx, nameX, nameW, baselineY, fillStyle, allowDiscoverLabel = true) {
+      if (allowDiscoverLabel) {
+        const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+        drawPlainTitleText(bctx, "[DISCOVER", nameX, baselineY - lineH, fillStyle);
+      }
       drawPlainTitleText(bctx, "]", nameX + nameW, baselineY, fillStyle);
     }
 
-    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
+    function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle, inkOpts = {}) {
+      const allowDiscoverLabel = inkOpts.allowDiscoverLabel !== false;
       bctx.letterSpacing = TITLE_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
@@ -3853,7 +3860,14 @@
       clearVcrTextSoftness(bctx);
       regions.forEach((region) => {
         if (isArtistDiscoverRevealed(region.artistIndex)) {
-          drawArtistDiscoverInkAt(bctx, region.x, region.w, region.baselineY, fillStyle);
+          drawArtistDiscoverInkAt(
+            bctx,
+            region.x,
+            region.w,
+            region.baselineY,
+            fillStyle,
+            allowDiscoverLabel
+          );
         }
       });
       // drawArtistPlatformStacks(bctx, regions, fillStyle);
@@ -3922,7 +3936,7 @@
           titlePanel
         );
       });
-      drawMobileSongHudHighlight(bctx, mobile, blockTop, w, track);
+      drawMobileSongHudHighlight(bctx, mobile, blockTop, w);
     }
 
     function titleDiscoverRevealEndX(bctx, track, textXDev) {
@@ -3967,7 +3981,7 @@
       drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
     }
 
-    function drawMobileSongHudHighlight(bctx, mobile, blockTop, w, track = null) {
+    function drawMobileSongHudHighlight(bctx, mobile, blockTop, w) {
       if (!mobile.songLines.length) return;
       const songStartY = mobileSongStartYDev(blockTop, mobile);
       const contentH =
@@ -3977,17 +3991,7 @@
       const inset = mobile.inset;
       const barY = songStartY - mobile.lineMetrics.ascent - inset.y;
       const barH = contentH + inset.y * 2;
-      let barX = blockLeft;
-      let barW = mobile.blockW;
-      if (track && anyArtistDiscoverRevealed() && mobile.artistLines.length === 1) {
-        const probe = bctx;
-        const artistLineX = centeredLineX(probe, mobile.artistLines[0], w);
-        const revealEnd = titleDiscoverRevealEndX(probe, track, artistLineX);
-        barX = Math.max(blockLeft, revealEnd);
-        barW = Math.max(0, blockLeft + mobile.blockW - barX);
-      }
-      if (barW <= 0) return;
-      drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
+      drawHudHighlight(bctx, blockLeft, barY, mobile.blockW, barH, titlePanel);
     }
 
     function drawTitleInkSegments(bctx, track, songUpper, textXDev, textY, fillStyle) {
@@ -6196,17 +6200,27 @@
         const anchorH = mobile.anchorBlockH || mobile.blockH;
         const blockTop = midY - anchorH / 2;
         const artistStartY = blockTop + mobile.inset.y + mobile.lineMetrics.ascent;
+        const allowDiscoverLabel = titleDiscoverLabelAllowedForMobile(mobile);
         drawMobileTitleHudHighlights(bctx, mobile, blockTop, w, track);
         if (track && mobile.artistLines.length === 1) {
           const textX = centeredLineX(bctx, mobile.artistLines[0], w);
-          drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle);
+          drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle, {
+            allowDiscoverLabel
+          });
         } else if (mobile.artistLines.length > 0) {
           drawWrappedTitleLines(bctx, mobile.artistLines, w, artistStartY, fillStyle);
           if (track && anyArtistDiscoverRevealed()) {
             const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
             regions.forEach((region) => {
               if (isArtistDiscoverRevealed(region.artistIndex)) {
-                drawArtistDiscoverInkAt(bctx, region.x, region.w, region.baselineY, fillStyle);
+                drawArtistDiscoverInkAt(
+                  bctx,
+                  region.x,
+                  region.w,
+                  region.baselineY,
+                  fillStyle,
+                  allowDiscoverLabel
+                );
               }
             });
           }
