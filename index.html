@@ -3480,8 +3480,12 @@
     */
 
     function artistGoogleSearchUrl(artist) {
-      if (String(artist.name).trim() === "1905") {
+      const name = String(artist.name).trim();
+      if (name === "1905") {
         return "https://www.google.com/search?q=19+05+dj";
+      }
+      if (name === "Niko S.") {
+        return "https://www.google.com/search?q=Niko+S.+dj";
       }
       const q = `${artist.name} music`;
       return `https://www.google.com/search?${new URLSearchParams({ q })}`;
