@@ -3563,7 +3563,10 @@
         !artistDiscoverTapExpandMode() &&
         (link.matches(":hover") || link.matches(":active"));
       const on =
-        link.classList.contains("is-discover-hint") || hoverReveal || link.matches(":focus-visible");
+        link.classList.contains("is-discover-hint") ||
+        link.classList.contains("is-expanded") ||
+        hoverReveal ||
+        link.matches(":focus-visible");
       link.classList.toggle("is-reveal", on);
       const key = artistDiscoverRevealKey(artistIndex);
       const had = artistDiscoverRevealedKeys.has(key);
@@ -3621,14 +3624,17 @@
       stack.append(rowTop, rowName);
       a.appendChild(stack);
 
-      a.addEventListener("click", () => {
+      a.addEventListener("click", (e) => {
         if (!artistDiscoverTapExpandMode()) return;
-        window.setTimeout(() => {
-          a.classList.remove("is-expanded");
-          a.setAttribute("aria-expanded", "false");
-          a.blur();
+        if (!a.classList.contains("is-expanded")) {
+          e.preventDefault();
+          e.stopPropagation();
+          a.classList.add("is-expanded");
+          a.setAttribute("aria-expanded", "true");
           syncArtistDiscoverRevealFromLink(a, artistIndex);
-        }, 0);
+          visualMarkTitleDirty();
+          return;
+        }
       });
 
       ["mouseenter", "mouseleave", "focusin", "focusout"].forEach((evt) => {
