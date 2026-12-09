@@ -3820,9 +3820,6 @@
         const nameX = x;
         const nameW = titleSegmentWidth(bctx, label);
         bctx.fillText(label, nameX, textY);
-        if (isArtistDiscoverRevealed(index)) {
-          bctx.fillText("]", nameX + nameW, textY);
-        }
         regions.push({
           x: nameX,
           baselineY: textY,
