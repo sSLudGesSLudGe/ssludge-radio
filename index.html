@@ -1776,7 +1776,7 @@
           },
           {
             endSec: 2534,
-            artists: [{ name: "Vema-Djodes" }],
+            artists: [{ name: "Vema-Diodes" }],
             song: "Dark Ambition"
           },
           {
@@ -3559,11 +3559,11 @@
     }
 
     function syncArtistDiscoverRevealFromLink(link, artistIndex) {
+      const hoverReveal =
+        !artistDiscoverTapExpandMode() &&
+        (link.matches(":hover") || link.matches(":active"));
       const on =
-        link.classList.contains("is-expanded") ||
-        link.classList.contains("is-discover-hint") ||
-        link.matches(":hover") ||
-        link.matches(":focus-visible");
+        link.classList.contains("is-discover-hint") || hoverReveal || link.matches(":focus-visible");
       link.classList.toggle("is-reveal", on);
       const key = artistDiscoverRevealKey(artistIndex);
       const had = artistDiscoverRevealedKeys.has(key);
@@ -3621,19 +3621,14 @@
       stack.append(rowTop, rowName);
       a.appendChild(stack);
 
-      a.addEventListener("click", (e) => {
+      a.addEventListener("click", () => {
         if (!artistDiscoverTapExpandMode()) return;
-        if (!a.classList.contains("is-expanded")) {
-          e.preventDefault();
-          host.querySelectorAll(".title-artist-discover.is-expanded").forEach((el) => {
-            el.classList.remove("is-expanded");
-            el.setAttribute("aria-expanded", "false");
-            syncArtistDiscoverRevealFromLink(el, Number(el.dataset.artistIndex));
-          });
-          a.classList.add("is-expanded");
-          a.setAttribute("aria-expanded", "true");
+        window.setTimeout(() => {
+          a.classList.remove("is-expanded");
+          a.setAttribute("aria-expanded", "false");
+          a.blur();
           syncArtistDiscoverRevealFromLink(a, artistIndex);
-        }
+        }, 0);
       });
 
       ["mouseenter", "mouseleave", "focusin", "focusout"].forEach((evt) => {
