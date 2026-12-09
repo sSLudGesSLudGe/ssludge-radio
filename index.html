@@ -115,6 +115,8 @@
     }
 
     .title-wrap canvas {
+      position: relative;
+      z-index: 1;
       display: block;
       pointer-events: none;
       filter: blur(0.72px);
@@ -128,7 +130,7 @@
     .title-links {
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 3;
       pointer-events: none;
     }
 
@@ -161,8 +163,7 @@
 
     .title-links a.title-artist-discover {
       opacity: 1;
-      overflow-x: visible;
-      overflow-y: hidden;
+      overflow: visible;
       z-index: 2;
       display: block;
       text-decoration: none;
@@ -182,6 +183,7 @@
       justify-content: flex-end;
       height: 100%;
       min-width: 100%;
+      overflow: hidden;
     }
 
     .title-artist-discover-row-top {
@@ -202,19 +204,27 @@
     }
 
     .title-artist-discover-bracket-close {
+      position: relative;
+      z-index: 2;
       opacity: 0;
       transition: opacity 0.12s ease-out;
     }
 
+    .title-artist-discover.is-reveal .title-artist-discover-row-top,
     .title-artist-discover:focus-visible .title-artist-discover-row-top,
     .title-artist-discover.is-expanded .title-artist-discover-row-top {
       transform: translateY(0);
       opacity: 1;
     }
 
+    .title-artist-discover.is-reveal .title-artist-discover-bracket-close,
     .title-artist-discover:focus-visible .title-artist-discover-bracket-close,
     .title-artist-discover.is-expanded .title-artist-discover-bracket-close {
       opacity: 1;
+    }
+
+    .title-artist-discover.is-reveal {
+      z-index: 4;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -3536,6 +3546,7 @@
         link.classList.contains("is-expanded") ||
         link.matches(":hover") ||
         link.matches(":focus-visible");
+      link.classList.toggle("is-reveal", on);
       const key = artistDiscoverRevealKey(artistIndex);
       const had = artistDiscoverRevealedKeys.has(key);
       if (on) artistDiscoverRevealedKeys.add(key);
@@ -3809,6 +3820,9 @@
         const nameX = x;
         const nameW = titleSegmentWidth(bctx, label);
         bctx.fillText(label, nameX, textY);
+        if (isArtistDiscoverRevealed(index)) {
+          bctx.fillText("]", nameX + nameW, textY);
+        }
         regions.push({
           x: nameX,
           baselineY: textY,
@@ -3962,9 +3976,23 @@
         x += titleSegmentWidth(bctx, artist.name.toUpperCase());
       });
       const gap = "   ";
+      const gapStart = x;
+      const gapW = titleSegmentWidth(bctx, gap);
+      const gapEnd = gapStart + gapW;
+      let gapDrawX = gapStart;
+      if (anyArtistDiscoverRevealed()) {
+        gapDrawX = Math.max(gapStart, titleDiscoverRevealEndX(bctx, track, textXDev));
+      }
       applyVcrTextSoftness(bctx);
-      bctx.fillText(gap, x, textY);
-      x += titleSegmentWidth(bctx, gap);
+      if (gapDrawX < gapEnd) {
+        const spaceW = titleSegmentWidth(bctx, " ");
+        let sx = gapDrawX;
+        while (sx + spaceW * 0.45 <= gapEnd) {
+          bctx.fillText(" ", sx, textY);
+          sx += spaceW;
+        }
+      }
+      x = gapEnd;
       bctx.fillText(songUpper, x, textY);
       clearVcrTextSoftness(bctx);
     }
