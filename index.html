@@ -172,7 +172,6 @@
       font-weight: 400;
       letter-spacing: 0.11em;
       line-height: 1;
-      filter: blur(0.72px);
       white-space: nowrap;
       box-sizing: border-box;
     }
@@ -187,9 +186,8 @@
     }
 
     .title-artist-discover-row-top {
-      transform: translateY(100%);
+      color: transparent;
       opacity: 0;
-      transition: transform 0.16s ease-out, opacity 0.12s ease-out;
       white-space: nowrap;
     }
 
@@ -204,23 +202,8 @@
     }
 
     .title-artist-discover-bracket-close {
-      position: relative;
-      z-index: 2;
+      color: transparent;
       opacity: 0;
-      transition: opacity 0.12s ease-out;
-    }
-
-    .title-artist-discover.is-reveal .title-artist-discover-row-top,
-    .title-artist-discover:focus-visible .title-artist-discover-row-top,
-    .title-artist-discover.is-expanded .title-artist-discover-row-top {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    .title-artist-discover.is-reveal .title-artist-discover-bracket-close,
-    .title-artist-discover:focus-visible .title-artist-discover-bracket-close,
-    .title-artist-discover.is-expanded .title-artist-discover-bracket-close {
-      opacity: 1;
     }
 
     .title-artist-discover.is-reveal {
@@ -228,17 +211,6 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .title-artist-discover:hover .title-artist-discover-row-top,
-      .title-artist-discover:active .title-artist-discover-row-top {
-        transform: translateY(0);
-        opacity: 1;
-      }
-
-      .title-artist-discover:hover .title-artist-discover-bracket-close,
-      .title-artist-discover:active .title-artist-discover-bracket-close {
-        opacity: 1;
-      }
-
       .title-artist-discover:hover,
       .title-artist-discover:active {
         z-index: 4;
@@ -253,13 +225,6 @@
     .title-artist-discover:focus-visible {
       outline: 1px solid var(--ui-focus-outline, rgba(255, 255, 255, 0.45));
       outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .title-artist-discover-row-top,
-      .title-artist-discover-bracket-close {
-        transition-duration: 0.01ms;
-      }
     }
 
     .title-links .title-platform-link--disabled {
@@ -3800,6 +3765,12 @@
       return { artists, gap, song };
     }
 
+    function drawArtistDiscoverInkAt(bctx, nameX, nameW, baselineY, fillStyle) {
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      drawPlainTitleText(bctx, "[DISCOVER", nameX, baselineY - lineH, fillStyle);
+      drawPlainTitleText(bctx, "]", nameX + nameW, baselineY, fillStyle);
+    }
+
     function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
@@ -3831,6 +3802,11 @@
         x += nameW;
       });
       clearVcrTextSoftness(bctx);
+      regions.forEach((region) => {
+        if (isArtistDiscoverRevealed(region.artistIndex)) {
+          drawArtistDiscoverInkAt(bctx, region.x, region.w, region.baselineY, fillStyle);
+        }
+      });
       // drawArtistPlatformStacks(bctx, regions, fillStyle);
     }
 
@@ -6177,12 +6153,14 @@
           drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle);
         } else if (mobile.artistLines.length > 0) {
           drawWrappedTitleLines(bctx, mobile.artistLines, w, artistStartY, fillStyle);
-          /*
-          if (track) {
+          if (track && anyArtistDiscoverRevealed()) {
             const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
-            drawArtistPlatformStacks(bctx, regions, fillStyle);
+            regions.forEach((region) => {
+              if (isArtistDiscoverRevealed(region.artistIndex)) {
+                drawArtistDiscoverInkAt(bctx, region.x, region.w, region.baselineY, fillStyle);
+              }
+            });
           }
-          */
         }
 
         drawWrappedTitleLines(
