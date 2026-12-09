@@ -2133,6 +2133,10 @@
     let titleDisplayText = "";
     const expandedArtists = new Set();
     const artistDiscoverRevealedKeys = new Set();
+    const ARTIST_DISCOVER_HINT_DELAY_MS = 1500;
+    const ARTIST_DISCOVER_HINT_DURATION_MS = 2800;
+    let artistDiscoverHintShowTimer = null;
+    let artistDiscoverHintHideTimer = null;
     let titleDropdownPadCss = 0;
     const SLIDE_HOLD_MS = 8000;
     const SLIDE_GAP_MIN_MS = 3700;
@@ -3506,9 +3510,38 @@
       return false;
     }
 
+    function forEachArtistDiscoverLink(fn) {
+      if (!titleLinksHost) return;
+      titleLinksHost.querySelectorAll(".title-artist-discover").forEach((link) => {
+        const artistIndex = Number(link.dataset.artistIndex);
+        if (Number.isFinite(artistIndex)) fn(link, artistIndex);
+      });
+    }
+
+    function setArtistDiscoverHintActive(active) {
+      forEachArtistDiscoverLink((link, artistIndex) => {
+        link.classList.toggle("is-discover-hint", active);
+        syncArtistDiscoverRevealFromLink(link, artistIndex);
+      });
+    }
+
+    function scheduleArtistDiscoverLoadHint() {
+      if (artistDiscoverHintShowTimer != null || artistDiscoverHintHideTimer != null) return;
+      artistDiscoverHintShowTimer = window.setTimeout(() => {
+        artistDiscoverHintShowTimer = null;
+        if (!titleLinksHost?.querySelector(".title-artist-discover")) return;
+        setArtistDiscoverHintActive(true);
+        artistDiscoverHintHideTimer = window.setTimeout(() => {
+          artistDiscoverHintHideTimer = null;
+          setArtistDiscoverHintActive(false);
+        }, ARTIST_DISCOVER_HINT_DURATION_MS);
+      }, ARTIST_DISCOVER_HINT_DELAY_MS);
+    }
+
     function syncArtistDiscoverRevealFromLink(link, artistIndex) {
       const on =
         link.classList.contains("is-expanded") ||
+        link.classList.contains("is-discover-hint") ||
         link.matches(":hover") ||
         link.matches(":focus-visible");
       link.classList.toggle("is-reveal", on);
@@ -6597,6 +6630,7 @@
       initRadioAudio();
       startVisualScheduler();
       startPurpleGreenGlitchLoop();
+      scheduleArtistDiscoverLoadHint();
     }
 
     startTitle();
