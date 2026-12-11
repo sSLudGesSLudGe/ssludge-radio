@@ -3724,6 +3724,9 @@
       if (name === "Primary") {
         return "https://www.google.com/search?q=Primary+music+(X-IMG)";
       }
+      if (name === "SAAH") {
+        return "https://www.google.com/search?q=SAAH+dj";
+      }
       const q = `${artist.name} music`;
       return `https://www.google.com/search?${new URLSearchParams({ q })}`;
     }
