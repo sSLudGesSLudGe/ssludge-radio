@@ -2445,6 +2445,44 @@
           }
         ]
       },
+      {
+        number: "021-2",
+        title: "Mix 021-2",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/021-2.mp3",
+        durationSec: 1930,
+        tracks: [
+          {
+            endSec: 219,
+            artists: [{ name: "Anterra" }],
+            song: "On Earth"
+          },
+          {
+            endSec: 627,
+            artists: [{ name: "djfix" }],
+            song: "Twin"
+          },
+          {
+            endSec: 916,
+            artists: [{ name: "Tom Carruthers" }],
+            song: "Psyche"
+          },
+          {
+            endSec: 1299,
+            artists: [{ name: "N-Gynn" }],
+            song: "Cheriff"
+          },
+          {
+            endSec: 1620,
+            artists: [{ name: "Zeta Reticula" }],
+            song: "Investigate The Signal"
+          },
+          {
+            endSec: 1930,
+            artists: [{ name: "JG Outsider" }],
+            song: "CRUZIER"
+          }
+        ]
+      },
     ];
 
     const mixSequenceOffsets = (() => {
@@ -3857,6 +3895,24 @@
       }
       if (name === "Baby Rollen") {
         return "https://www.google.com/search?q=Baby+Rollen+electronic+music";
+      }
+      if (name === "Anterra") {
+        return "https://www.google.com/search?q=Anterra+electronic+music";
+      }
+      if (name === "djfix") {
+        return "https://www.google.com/search?q=djfix+electronic+music";
+      }
+      if (name === "Tom Carruthers") {
+        return "https://www.google.com/search?q=Tom+Carruthers+electronic+music";
+      }
+      if (name === "N-Gynn") {
+        return "https://www.google.com/search?q=N-Gynn+electronic+music";
+      }
+      if (name === "Zeta Reticula") {
+        return "https://www.google.com/search?q=Zeta+Reticula+electronic+music";
+      }
+      if (name === "JG Outsider") {
+        return "https://www.google.com/search?q=JG+Outsider+electronic+music";
       }
       const q = `${artist.name} music`;
       return `https://www.google.com/search?${new URLSearchParams({ q })}`;
