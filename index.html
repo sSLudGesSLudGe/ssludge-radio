@@ -2402,6 +2402,49 @@
           }
         ]
       },
+      {
+        number: "021-1",
+        title: "Mix 021-1",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/021-1.mp3",
+        durationSec: 2597,
+        tracks: [
+          {
+            endSec: 363,
+            artists: [{ name: "Casino Times" }],
+            song: "This Is My Channel"
+          },
+          {
+            endSec: 668,
+            artists: [{ name: "Adam Curtain" }],
+            song: "Sculptures & Snakes"
+          },
+          {
+            endSec: 1122,
+            artists: [{ name: "Pseudopolis" }],
+            song: "Dirty Palette Cleanser"
+          },
+          {
+            endSec: 1583,
+            artists: [{ name: "Reptant" }],
+            song: "Protectors Of The Moss"
+          },
+          {
+            endSec: 1875,
+            artists: [{ name: "Roza Terenzi" }],
+            song: "Sit on My Interface"
+          },
+          {
+            endSec: 2181,
+            artists: [{ name: "Daichi" }],
+            song: "Dance in Parkville"
+          },
+          {
+            endSec: 2597,
+            artists: [{ name: "Baby Rollen" }],
+            song: "Psychology"
+          }
+        ]
+      },
     ];
 
     const mixSequenceOffsets = (() => {
@@ -3793,6 +3836,27 @@
       }
       if (name === "SAAH") {
         return "https://www.google.com/search?q=SAAH+dj";
+      }
+      if (name === "Casino Times") {
+        return "https://www.google.com/search?q=Casino+Times+electronic+music";
+      }
+      if (name === "Adam Curtain") {
+        return "https://www.google.com/search?q=Adam+Curtain+electronic+music";
+      }
+      if (name === "Pseudopolis") {
+        return "https://www.google.com/search?q=Pseudopolis+electronic+music";
+      }
+      if (name === "Reptant") {
+        return "https://www.google.com/search?q=Reptant+electronic+music";
+      }
+      if (name === "Roza Terenzi") {
+        return "https://www.google.com/search?q=Roza+Terenzi+electronic+music";
+      }
+      if (name === "Daichi") {
+        return "https://www.google.com/search?q=Daichi+electronic+music";
+      }
+      if (name === "Baby Rollen") {
+        return "https://www.google.com/search?q=Baby+Rollen+electronic+music";
       }
       const q = `${artist.name} music`;
       return `https://www.google.com/search?${new URLSearchParams({ q })}`;
