@@ -2651,6 +2651,96 @@
           }
         ]
       },
+      {
+        number: "030",
+        title: "Mix 030",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/030.mp3",
+        durationSec: 4229,
+        tracks: [
+          {
+            endSec: 302,
+            artists: [{ name: "Teral" }],
+            song: "Vox Simulator"
+          },
+          {
+            endSec: 529,
+            artists: [{ name: "Lakehop" }],
+            song: "Electric Eels"
+          },
+          {
+            endSec: 854,
+            artists: [{ name: "Stanny Abram" }],
+            song: "Patacon"
+          },
+          {
+            endSec: 1177,
+            artists: [
+              { name: "John Otis" },
+              { name: "Ali Schwarz" }
+            ],
+            song: "Of Pink - Ali Schwarz's Remix"
+          },
+          {
+            endSec: 1465,
+            artists: [
+              { name: "Clemens Neufeld" },
+              { name: "Tim Taylor (Missile Records)" }
+            ],
+            song: "Body Roxx - Edit Version"
+          },
+          {
+            endSec: 1682,
+            artists: [{ name: "Aserrín" }],
+            song: "Bust Out"
+          },
+          {
+            endSec: 2093,
+            artists: [{ name: "Gosub" }],
+            song: "Lost in our Ways"
+          },
+          {
+            endSec: 2346,
+            artists: [
+              { name: "FOG MAN" },
+              { name: "Your Planet Is Next" }
+            ],
+            song: "No Fog"
+          },
+          {
+            endSec: 2645,
+            artists: [{ name: "Terrestrial Access Network" }],
+            song: "Worm in the Network"
+          },
+          {
+            endSec: 2853,
+            artists: [{ name: "Hugo Carter" }],
+            song: "Muévete Muévete - Original Mix"
+          },
+          {
+            endSec: 3126,
+            artists: [{ name: "Cuthead" }],
+            song: "Headspin"
+          },
+          {
+            endSec: 3528,
+            artists: [
+              { name: "Tal Fussman" },
+              { name: "Yoürr" }
+            ],
+            song: "Deuce - Yoürr Remix"
+          },
+          {
+            endSec: 3865,
+            artists: [{ name: "Shit Control" }],
+            song: "Infinity"
+          },
+          {
+            endSec: 4229,
+            artists: [{ name: "Deemphasis" }],
+            song: "Reactivity"
+          }
+        ]
+      },
     ];
 
     const mixSequenceOffsets = (() => {
@@ -4183,6 +4273,60 @@
       }
       if (name === "Dot Wall") {
         return "https://www.google.com/search?q=Dot+Wall+electronic+music";
+      }
+      if (name === "Teral") {
+        return "https://www.google.com/search?q=Teral+electronic+music";
+      }
+      if (name === "Lakehop") {
+        return "https://www.google.com/search?q=Lakehop+electronic+music";
+      }
+      if (name === "Stanny Abram") {
+        return "https://www.google.com/search?q=Stanny+Abram+electronic+music";
+      }
+      if (name === "John Otis") {
+        return "https://www.google.com/search?q=John+Otis+electronic+music";
+      }
+      if (name === "Ali Schwarz") {
+        return "https://www.google.com/search?q=Ali+Schwarz+electronic+music";
+      }
+      if (name === "Clemens Neufeld") {
+        return "https://www.google.com/search?q=Clemens+Neufeld+electronic+music";
+      }
+      if (name === "Tim Taylor (Missile Records)") {
+        return "https://www.google.com/search?q=Tim+Taylor+%28Missile+Records%29+electronic+music";
+      }
+      if (name === "Aserrín") {
+        return "https://www.google.com/search?q=Aserr%C3%ADn+electronic+music";
+      }
+      if (name === "Gosub") {
+        return "https://www.google.com/search?q=Gosub+electronic+music";
+      }
+      if (name === "FOG MAN") {
+        return "https://www.google.com/search?q=FOG+MAN+electronic+music";
+      }
+      if (name === "Your Planet Is Next") {
+        return "https://www.google.com/search?q=Your+Planet+Is+Next+electronic+music";
+      }
+      if (name === "Terrestrial Access Network") {
+        return "https://www.google.com/search?q=Terrestrial+Access+Network+electronic+music";
+      }
+      if (name === "Hugo Carter") {
+        return "https://www.google.com/search?q=Hugo+Carter+electronic+music";
+      }
+      if (name === "Cuthead") {
+        return "https://www.google.com/search?q=Cuthead+electronic+music";
+      }
+      if (name === "Tal Fussman") {
+        return "https://www.google.com/search?q=Tal+Fussman+electronic+music";
+      }
+      if (name === "Yoürr") {
+        return "https://www.google.com/search?q=Yo%C3%BCrr+electronic+music";
+      }
+      if (name === "Shit Control") {
+        return "https://www.google.com/search?q=Shit+Control+electronic+music";
+      }
+      if (name === "Deemphasis") {
+        return "https://www.google.com/search?q=Deemphasis+electronic+music";
       }
       const q = `${artist.name} music`;
       return `https://www.google.com/search?${new URLSearchParams({ q })}`;
