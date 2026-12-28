@@ -11,8 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
     @font-face {
-      font-family: "Old English Gothic Pixel";
-      src: url("fonts/OldEnglishGothicPixelRegular.ttf") format("truetype");
+      font-family: "Cs Bonfuse Refracted";
+      src: url("fonts/CsBonfuseRefractedRegularDemo-aYzRK.otf") format("opentype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -26,12 +26,12 @@
 
     body {
       display: block;
-      background-color: #8b0000;
+      background-color: #000;
       background-image: radial-gradient(
         115% 88% at 50% 46%,
-        #a31515 0%,
-        #7a0000 48%,
-        #4a0000 100%
+        #020202 0%,
+        #010101 48%,
+        #000 100%
       );
       overflow: hidden;
       min-height: 100%;
@@ -98,6 +98,65 @@
       opacity: 0.34;
     }
 
+    body.caernarvon-page {
+      background-color: #0a0000;
+      background-image: none;
+    }
+
+    body.caernarvon-page #bg-tv {
+      opacity: 0.9;
+      filter: contrast(1.22);
+    }
+
+    body.caernarvon-page:not(.is-screen-glitching) .title-wrap {
+      transform: translateX(-50%) perspective(820px) rotateX(3deg) skewX(-2.4deg) scale(1.02);
+      filter: saturate(1.7) contrast(1.12);
+    }
+
+    body.caernarvon-page:not(.is-screen-glitching) .vcr-dock {
+      transform: skewX(2deg) translateY(3px);
+      filter: saturate(1.65) contrast(1.18) brightness(0.92);
+    }
+
+    body.caernarvon-page.is-screen-glitching::before {
+      opacity: 0.88;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 32, 24, 0.32) 0,
+          rgba(255, 32, 24, 0.32) 2px,
+          rgba(0, 0, 0, 0.55) 2px,
+          rgba(0, 0, 0, 0.55) 5px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(180, 0, 0, 0.22) 0,
+          rgba(180, 0, 0, 0.22) 1px,
+          rgba(0, 0, 0, 0.65) 1px,
+          rgba(0, 0, 0, 0.65) 4px
+        );
+    }
+
+    body.caernarvon-page #pg-glitch-flash {
+      display: none !important;
+      visibility: hidden;
+    }
+
+    body.caernarvon-page.is-screen-glitching::after {
+      opacity: 0.82;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.72) 0,
+        rgba(0, 0, 0, 0.72) 2px,
+        rgba(255, 28, 20, 0.38) 2px,
+        rgba(255, 28, 20, 0.38) 4px,
+        rgba(0, 0, 0, 0.85) 4px,
+        rgba(0, 0, 0, 0.85) 7px
+      );
+      box-shadow: none;
+    }
+
+
     h1 {
       position: absolute;
       width: 1px;
@@ -123,6 +182,8 @@
     }
 
     .title-wrap canvas {
+      position: relative;
+      z-index: 1;
       display: block;
       pointer-events: none;
       filter: blur(0.72px);
@@ -136,7 +197,7 @@
     .title-links {
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 3;
       pointer-events: none;
     }
 
@@ -165,6 +226,72 @@
 
     .title-links button.title-artist-trigger[aria-expanded="true"] {
       z-index: 1;
+    }
+
+    .title-links a.title-artist-discover {
+      opacity: 1;
+      overflow: visible;
+      z-index: 2;
+      display: block;
+      text-decoration: none;
+      color: var(--title-ink-color, rgba(255, 108, 108, 0.98));
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 400;
+      letter-spacing: 0.11em;
+      line-height: 1;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .title-artist-discover-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 100%;
+      min-width: 100%;
+      overflow: visible;
+    }
+
+    .title-artist-discover-row-top {
+      color: transparent;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    .title-artist-discover-row-name {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .title-artist-discover-name {
+      color: transparent;
+      user-select: none;
+    }
+
+    .title-artist-discover-bracket-close {
+      color: transparent;
+      opacity: 0;
+    }
+
+    .title-artist-discover.is-reveal {
+      z-index: 4;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .title-artist-discover:hover,
+      .title-artist-discover:active {
+        z-index: 4;
+      }
+    }
+
+    .title-artist-discover:focus-visible,
+    .title-artist-discover.is-expanded {
+      z-index: 4;
+    }
+
+    .title-artist-discover:focus-visible {
+      outline: 1px solid var(--ui-focus-outline, rgba(255, 255, 255, 0.45));
+      outline-offset: 2px;
     }
 
     .title-links .title-platform-link--disabled {
@@ -261,7 +388,7 @@
     }
 
     .vcr-mute:focus-visible {
-      outline: 1px solid rgba(255, 255, 255, 0.45);
+      outline: 1px solid var(--ui-focus-outline, rgba(255, 255, 255, 0.45));
       outline-offset: 3px;
     }
 
@@ -339,33 +466,35 @@
       }
     }
 
-    body.caernarvon-page .title-wrap {
-      left: 0;
-      right: 0;
-      width: 100% !important;
-      max-width: none !important;
-      margin: 0;
-      transform: none;
+    .title-wrap,
+    .vcr-dock {
+      position: fixed;
+      z-index: 4;
     }
 
-
-    #caernarvon-blood {
+    #pg-glitch-flash {
       position: fixed;
       inset: 0;
-      z-index: 2.5;
+      z-index: -1;
       pointer-events: none;
+      display: none;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #pg-glitch-flash.is-active {
       display: block;
-      width: 100%;
-      height: 100%;
-      opacity: 0.92;
+      visibility: visible;
+      opacity: 1;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 100;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
-
-    body.caernarvon-page .title-wrap canvas {
-      width: 100% !important;
-      max-width: none !important;
-      min-width: 0;
-    }
-
   </style>
 </head>
 <body class="caernarvon-page">
@@ -399,10 +528,10 @@
     <canvas id="tv" width="1100" height="260" aria-hidden="true"></canvas>
     <div class="title-links" id="title-links"></div>
   </div>
-  <canvas id="caernarvon-blood" aria-hidden="true"></canvas>
   <script>
+    const CAERNARVON_HELL_MODE = true;
     // Broadcast epoch — edit this single value to reschedule (ISO 8601 with UTC offset).
-    const BROADCAST_START_ISO = "2026-11-19T18:52:16.750-06:00";
+    const BROADCAST_START_ISO = "2026-12-09T06:00:00-06:00";
     const BROADCAST_START_MS = Date.parse(BROADCAST_START_ISO);
     const BROADCAST_DRIFT_THRESHOLD_SEC = 8;
     const BROADCAST_DRIFT_RECOVER_THRESHOLD_SEC = 4;
@@ -556,167 +685,6 @@
       }
     }
 
-
-
-    const CAERNARVON_FULL_BLEED_TITLE = true;
-
-    function caernarvonTitleAreaCssHeight() {
-      const dockBar = document.getElementById("dock-bar-tv");
-      const bottom = dockBar ? dockBar.getBoundingClientRect().top : window.innerHeight;
-      return Math.max(120, Math.floor(bottom));
-    }
-
-    function computeCaernarvonTitleFontSize(probe, cssW, contentCssH) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const maxWDev = cssW * dpr * 0.96;
-      const maxHalfHDev = contentCssH * dpr * 0.44;
-      const artist = artistText || " ";
-      const song = songText || " ";
-      let lo = 16;
-      let hi = 600;
-      let best = FIXED_FONT_PX;
-      while (lo <= hi) {
-        const mid = (lo + hi) >> 1;
-        const am = muteTextMetrics(probe, artist, mid, TITLE_LETTER_SPACING);
-        const sm = muteTextMetrics(probe, song, mid, TITLE_LETTER_SPACING);
-        const fits =
-          am.width <= maxWDev &&
-          sm.width <= maxWDev &&
-          am.height <= maxHalfHDev &&
-          sm.height <= maxHalfHDev;
-        if (fits) {
-          best = mid;
-          lo = mid + 1;
-        } else {
-          hi = mid - 1;
-        }
-      }
-      return best;
-    }
-
-    function caernarvonRowBaselineY(padDev, halfH, rowIndex, metrics) {
-      const rowTop = padDev + rowIndex * halfH;
-      const center = rowTop + halfH / 2;
-      return center + (metrics.ascent - metrics.descent) / 2;
-    }
-
-    function caernarvonFullBleedBlockMetrics(bctx, artist, song, canvasWidthDev, canvasHeightDev) {
-      const inset = hudPanelInsets(fontSize);
-      const lineMetrics = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING);
-      const artistLines = artist ? [artist] : [];
-      const songLines = song ? [song] : [];
-      const lineH = lineMetrics.height;
-      return {
-        artistLines,
-        songLines,
-        lineH,
-        lineGap: 0,
-        blockGap: 0,
-        blockW: canvasWidthDev,
-        blockH: canvasHeightDev,
-        anchorBlockH: canvasHeightDev,
-        platformH: 0,
-        inset,
-        lineMetrics,
-        contentW: canvasWidthDev,
-        caernarvonHalfH: canvasHeightDev / 2
-      };
-    }
-
-    function paintCaernarvonFullBleedTitle(bctx, w, h, fillStyle, track) {
-      const padDev = titleDropdownPadDev(bctx, track);
-      const contentH = h - padDev;
-      const halfH = contentH / 2;
-      const artistLine = artistText;
-      const songLine = songText;
-      const artistMetrics = muteTextMetrics(bctx, artistLine, fontSize, TITLE_LETTER_SPACING);
-      const songMetrics = muteTextMetrics(bctx, songLine, fontSize, TITLE_LETTER_SPACING);
-      const artistY = caernarvonRowBaselineY(padDev, halfH, 0, artistMetrics);
-      const songY = caernarvonRowBaselineY(padDev, halfH, 1, songMetrics);
-      const artistX = (w - artistMetrics.width) / 2;
-      const songX = (w - songMetrics.width) / 2;
-
-      drawHudHighlight(bctx, 0, padDev, w, halfH, titlePanel);
-      drawHudHighlight(bctx, 0, padDev + halfH, w, halfH, titlePanel);
-
-      if (track) {
-        drawTitleInkArtistsOnly(bctx, track, artistX, artistY, fillStyle);
-      } else {
-        bctx.letterSpacing = TITLE_LETTER_SPACING;
-        bctx.font = titleInkFontOf(fontSize);
-        bctx.fillStyle = fillStyle;
-        bctx.textAlign = "left";
-        bctx.textBaseline = "alphabetic";
-        applyVcrTextSoftness(bctx);
-        bctx.fillText(artistLine, artistX, artistY);
-        clearVcrTextSoftness(bctx);
-      }
-
-      bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = titleInkFontOf(fontSize);
-      bctx.fillStyle = fillStyle;
-      bctx.textAlign = "left";
-      bctx.textBaseline = "alphabetic";
-      applyVcrTextSoftness(bctx);
-      bctx.fillText(songLine, songX, songY);
-      clearVcrTextSoftness(bctx);
-    }
-
-    function layoutTitleLinksCaernarvon(track) {
-      if (!titleLinksHost || !canvas) return;
-      titleLinksHost.innerHTML = "";
-      const song = track.song.toUpperCase();
-      const artistLine = artistLineUpper(track);
-      const probe = layers.white.getContext("2d");
-      const wDev = canvas.width;
-      const wCss = canvas.clientWidth || titleLayoutCssWidth();
-      const hCss = canvas.clientHeight || LAYOUT_TITLE_H;
-      const xScale = wCss / wDev;
-      const yScale = hCss / canvas.height;
-      const padDev = titleDropdownPadDev(probe, track);
-      const contentH = canvas.height;
-      const halfH = contentH / 2;
-      probe.letterSpacing = TITLE_LETTER_SPACING;
-      probe.font = titleInkFontOf(fontSize);
-      const am = muteTextMetrics(probe, artistLine, fontSize, TITLE_LETTER_SPACING);
-      const artistY = caernarvonRowBaselineY(padDev, halfH, 0, am);
-      const artistX = (wDev - am.width) / 2;
-      const bandTop = (artistY - am.ascent) * yScale;
-      const bandH = am.height * yScale;
-      let x = artistX;
-      track.artists.forEach((artist, index) => {
-        if (index > 0) x += titleSegmentWidth(probe, ", ");
-        const label = artist.name.toUpperCase();
-        const w = titleSegmentWidth(probe, label);
-        appendArtistExpandTrigger(
-          titleLinksHost,
-          {
-            left: x * xScale,
-            top: bandTop,
-            width: Math.max(1, w * xScale),
-            height: bandH
-          },
-          index,
-          artist
-        );
-        if (isArtistExpanded(index)) {
-          const region = { x, baselineY: artistY, w };
-          appendArtistPlatformLinkRows(titleLinksHost, region, artist, probe, xScale, yScale);
-        }
-        x += w;
-      });
-      const sm = muteTextMetrics(probe, song, fontSize, TITLE_LETTER_SPACING);
-      const songY = caernarvonRowBaselineY(padDev, halfH, 1, sm);
-      const songX = (wDev - sm.width) / 2;
-      const shield = document.createElement("span");
-      shield.className = "title-song-shield";
-      shield.setAttribute("aria-hidden", "true");
-      shield.style.left = `${songX * xScale}px`;
-      shield.style.top = `${(songY - sm.ascent) * yScale}px`;
-      shield.style.width = `${sm.width * xScale}px`;
-      shield.style.height = `${sm.height * yScale}px`;
-      titleLinksHost.appendChild(shield);
-    }
 
     const artistSocialLinks = {
       "Aloka": {
@@ -1040,7 +1008,1807 @@
             song: "Something Wrong - Fabrizio Mammarella Remix"
           }
         ]
-      }
+      },
+      {
+        number: "003",
+        title: "MIX 003",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/003.mp3",
+        // Last track endSec 3722; durationSec 3723 keeps a 1s post-cue tail on the mix MP3.
+        // trackIndexAt() holds the final track through that second; handoff/loop use durationSec (no early handoff).
+        durationSec: 3723,
+        tracks: [
+          {
+            endSec: 338,
+            artists: [{ name: "E.R.P." }],
+            song: "Telenovela"
+          },
+          {
+            endSec: 654,
+            artists: [{ name: "ELEKTROTECHNIK" }],
+            song: "Illusion"
+          },
+          {
+            endSec: 1001,
+            artists: [{ name: "Kluentah" }],
+            song: "Give Up The Gods"
+          },
+          {
+            endSec: 1367,
+            artists: [{ name: "MOY" }],
+            song: "Pale Nimbus"
+          },
+          {
+            endSec: 1798,
+            artists: [{ name: "Valerj" }],
+            song: "It's Time"
+          },
+          {
+            endSec: 2126,
+            artists: [{ name: "Generali Minerali" }],
+            song: "Dry Water"
+          },
+          {
+            endSec: 2477,
+            artists: [
+              { name: "Emmon" },
+              { name: "Kris Baha" }
+            ],
+            song: "Relics - Kris Baha Remix"
+          },
+          {
+            endSec: 2750,
+            artists: [
+              { name: "Angel D'lite" },
+              { name: "Luca Lozano" }
+            ],
+            song: "U go Grrrl - Luca Lozano Remix"
+          },
+          {
+            endSec: 3018,
+            artists: [
+              { name: "Dark Vektor" },
+              { name: "Keith Tucker" }
+            ],
+            song: "Global Surveyor"
+          },
+          {
+            endSec: 3389,
+            artists: [
+              { name: "Moderna" },
+              { name: "Theus Mago" }
+            ],
+            song: "Francesca - Wild at Heart"
+          },
+          {
+            endSec: 3722,
+            artists: [
+              { name: "DJ これからの緊急災害" },
+              { name: "Jensen Interceptor" }
+            ],
+            song: "Modular Ghost System - Jensen Interceptor Remix"
+          }
+        ]
+      },
+      {
+        number: "004",
+        title: "MIX 004",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/004.mp3",
+        durationSec: 3710,
+        tracks: [
+          {
+            endSec: 282,
+            artists: [{ name: "Patricia" }],
+            song: "Rolling Boil"
+          },
+          {
+            endSec: 818,
+            artists: [{ name: "Rigopolar" }],
+            song: "Espíral"
+          },
+          {
+            endSec: 1153,
+            artists: [{ name: "Gabi Fischer" }],
+            song: "Deep Inside"
+          },
+          {
+            endSec: 1526,
+            artists: [{ name: "Sepehr" }],
+            song: "Izadi"
+          },
+          {
+            endSec: 1889,
+            artists: [{ name: "Eric OS" }],
+            song: "Liminal Space"
+          },
+          {
+            endSec: 2301,
+            artists: [
+              { name: "Mariiin" },
+              { name: "Jeku" }
+            ],
+            song: "Closure - Jeku 5AM Mix"
+          },
+          {
+            endSec: 2785,
+            artists: [{ name: "PARAMIDA" }],
+            song: "Space Ride"
+          },
+          {
+            endSec: 3135,
+            artists: [{ name: "Jimmy Batt" }],
+            song: "The Enigma"
+          },
+          {
+            endSec: 3490,
+            artists: [{ name: "Vsebe" }],
+            song: "Zahodim V Trance"
+          },
+          {
+            endSec: 3710,
+            artists: [{ name: "not even noticed" }],
+            song: "Murano"
+          }
+        ]
+      },
+      {
+        number: "005",
+        title: "MIX 005",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/005.mp3",
+        durationSec: 2914,
+        tracks: [
+          {
+            endSec: 211,
+            artists: [{ name: "Potochkine" }],
+            song: "Endorphines"
+          },
+          {
+            endSec: 642,
+            artists: [{ name: "Years Of Denial" }],
+            song: "AI Lover"
+          },
+          {
+            endSec: 874,
+            artists: [{ name: "Die Sexual" }],
+            song: "Darkest Hour"
+          },
+          {
+            endSec: 1240,
+            artists: [{ name: "Teatre" }],
+            song: "Surrender"
+          },
+          {
+            endSec: 1564,
+            artists: [{ name: "Primary" }],
+            song: "Scanner"
+          },
+          {
+            endSec: 1812,
+            artists: [
+              { name: "SARIN" },
+              { name: "Scarlit Port" }
+            ],
+            song: "PIROOZI"
+          },
+          {
+            endSec: 2066,
+            artists: [{ name: "VOIRON" }],
+            song: "Eurovoiron"
+          },
+          {
+            endSec: 2429,
+            artists: [
+              { name: "Madd Rod" },
+              { name: "Altered View" }
+            ],
+            song: "Dead Man Walking"
+          },
+          {
+            endSec: 2720,
+            artists: [{ name: "Phase Fatale" }],
+            song: "Velvet Imprints"
+          },
+          {
+            endSec: 2914,
+            artists: [{ name: "Makeup And Vanity Set" }],
+            song: "Synchnet Intel"
+          }
+        ]
+      },
+      {
+        number: "006",
+        title: "MIX 006",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/006.mp3",
+        durationSec: 2900,
+        tracks: [
+          {
+            endSec: 311,
+            artists: [{ name: "KWAKE" }],
+            song: "Nucleus"
+          },
+          {
+            endSec: 526,
+            artists: [{ name: "Umwelt" }],
+            song: "Computer Controlled"
+          },
+          {
+            endSec: 864,
+            artists: [{ name: "The Exaltics" }],
+            song: "Nobody Can Hear You Scream In Space"
+          },
+          {
+            endSec: 1105,
+            artists: [
+              { name: "THE DAWLESS" },
+              { name: "Dopefisher" }
+            ],
+            song: "PUSSY MP3"
+          },
+          {
+            endSec: 1374,
+            artists: [{ name: "Yarn Init" }],
+            song: "Bullets Are Hate"
+          },
+          {
+            endSec: 1667,
+            artists: [{ name: "Assembler Code" }],
+            song: "Write Pulse"
+          },
+          {
+            endSec: 2092,
+            artists: [{ name: "SAAH" }],
+            song: "Brainwave"
+          },
+          {
+            endSec: 2274,
+            artists: [{ name: "DeFeKT" }],
+            song: "Acid Bounce"
+          },
+          {
+            endSec: 2638,
+            artists: [{ name: "Gesloten Cirkel" }],
+            song: "Pkbday"
+          },
+          {
+            endSec: 2900,
+            artists: [{ name: "Sedef Adasi" }],
+            song: "Mermaids On Acid"
+          }
+        ]
+      },
+      {
+        number: "007",
+        title: "MIX 007",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/007.mp3",
+        durationSec: 3078,
+        tracks: [
+          {
+            endSec: 313,
+            artists: [{ name: "Alien Rave" }],
+            song: "Technofeudalism"
+          },
+          {
+            endSec: 588,
+            artists: [{ name: "Dagga" }],
+            song: "we808"
+          },
+          {
+            endSec: 879,
+            artists: [{ name: "PRZ" }],
+            song: "Beyond The Void"
+          },
+          {
+            endSec: 1171,
+            artists: [{ name: "False Persona" }],
+            song: "Sneak Dissin'"
+          },
+          {
+            endSec: 1404,
+            artists: [
+              { name: "manao" },
+              { name: "Tom Place" }
+            ],
+            song: "Valle Frio - Tom Place Remix"
+          },
+          {
+            endSec: 1727,
+            artists: [
+              { name: "Cybereign" },
+              { name: "Heidi" }
+            ],
+            song: "Warp Tunnel - Heidi Remix"
+          },
+          {
+            endSec: 2155,
+            artists: [{ name: "Acidulant" }],
+            song: "Collateral Funk"
+          },
+          {
+            endSec: 2495,
+            artists: [{ name: "BASHKKA" }],
+            song: "The Dip"
+          },
+          {
+            endSec: 2865,
+            artists: [{ name: "Breaka" }],
+            song: "The Startup"
+          },
+          {
+            endSec: 3078,
+            artists: [{ name: "Human Rebellion" }],
+            song: "Soulless Humans"
+          }
+        ]
+      },
+      {
+        number: "008",
+        title: "MIX 008",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/008.mp3",
+        durationSec: 3562,
+        tracks: [
+          {
+            endSec: 355,
+            artists: [{ name: "Plastique de Rêve" }],
+            song: "So Many Things"
+          },
+          {
+            endSec: 722,
+            artists: [{ name: "сахарпркем" }],
+            song: "god's grace"
+          },
+          {
+            endSec: 1222,
+            artists: [{ name: "Obergman" }],
+            song: "Alice Matter"
+          },
+          {
+            endSec: 1598,
+            artists: [
+              { name: "Kenzi Bourras" },
+              { name: "Bad Zu" },
+              { name: "Simple Symmetry" }
+            ],
+            song: "MINA - Simple Symmetry Remix"
+          },
+          {
+            endSec: 2032,
+            artists: [
+              { name: "Robert Drewek" },
+              { name: "Tomie Nevada" }
+            ],
+            song: "Done In Two Days - Original Mix"
+          },
+          {
+            endSec: 2516,
+            artists: [
+              { name: "Lourene" },
+              { name: "Paul Lution" },
+              { name: "Skhedul" }
+            ],
+            song: "To be a Model - Skhedul Remix"
+          },
+          {
+            endSec: 2821,
+            artists: [{ name: "Kassian" }],
+            song: "Off World Vehicles - VIP"
+          },
+          {
+            endSec: 3048,
+            artists: [{ name: "Strktur" }],
+            song: "My Brand New Sp33dbo at - Original Mix"
+          },
+          {
+            endSec: 3231,
+            artists: [
+              { name: "Psycho Weazel" },
+              { name: "Local Suicide" }
+            ],
+            song: "Matra Murena - Radio Edit"
+          },
+          {
+            endSec: 3562,
+            artists: [{ name: "Maenad Veyl" }],
+            song: "From Body To Body"
+          }
+        ]
+      },
+      {
+        number: "009",
+        title: "MIX 009",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/009.mp3",
+        durationSec: 2981,
+        tracks: [
+          {
+            endSec: 277,
+            artists: [{ name: "YTP" }],
+            song: "D33P3R"
+          },
+          {
+            endSec: 542,
+            artists: [{ name: "Fobos Hailey" }],
+            song: "Redemption"
+          },
+          {
+            endSec: 889,
+            artists: [{ name: "Arctor" }],
+            song: "Soulless"
+          },
+          {
+            endSec: 1126,
+            artists: [{ name: "Unit Boy" }],
+            song: "Pleasure"
+          },
+          {
+            endSec: 1389,
+            artists: [{ name: "Tv.Out" }],
+            song: "USER3328"
+          },
+          {
+            endSec: 1719,
+            artists: [
+              { name: "Nina Indi" },
+              { name: "Igor Shep" }
+            ],
+            song: "F.M."
+          },
+          {
+            endSec: 2077,
+            artists: [{ name: "FERRARI" }],
+            song: "Treno Diurno"
+          },
+          {
+            endSec: 2364,
+            artists: [
+              { name: "Paul Cut" },
+              { name: "Aline Umber" }
+            ],
+            song: "Memorize Your Face - Aline Umber Rework"
+          },
+          {
+            endSec: 2703,
+            artists: [
+              { name: "909 Resistance" },
+              { name: "Minimum Syndicate" }
+            ],
+            song: "Detrone - Minimum Syndicate Remix"
+          },
+          {
+            endSec: 2981,
+            artists: [{ name: "Maelstrom" }],
+            song: "Acid Zdoch"
+          }
+        ]
+      },
+      {
+        number: "010",
+        title: "MIX 010",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/010.mp3",
+        durationSec: 3270,
+        tracks: [
+          {
+            endSec: 416,
+            artists: [{ name: "Sthlm Soundmachine" }],
+            song: "12 Inches of My Mind"
+          },
+          {
+            endSec: 770,
+            artists: [{ name: "Fibre Optixxx" }],
+            song: "Rigamortis"
+          },
+          {
+            endSec: 962,
+            artists: [
+              { name: "Sir Hiss" },
+              { name: "K-65" }
+            ],
+            song: "Wild Strikes"
+          },
+          {
+            endSec: 1174,
+            artists: [{ name: "Lords Of Motion" }],
+            song: "Death Station"
+          },
+          {
+            endSec: 1453,
+            artists: [{ name: "Human Movement" }],
+            song: "Freaker"
+          },
+          {
+            endSec: 1748,
+            artists: [{ name: "Yo Speed" }],
+            song: "Fogo"
+          },
+          {
+            endSec: 2176,
+            artists: [{ name: "ARA-U" }],
+            song: "Disintegrate"
+          },
+          {
+            endSec: 2482,
+            artists: [{ name: "Vertical67" }],
+            song: "Woozy"
+          },
+          {
+            endSec: 2793,
+            artists: [{ name: "Terrestrial Access Network" }],
+            song: "Multimode"
+          },
+          {
+            endSec: 3084,
+            artists: [{ name: "Maelstrom" }],
+            song: "The Line"
+          },
+          {
+            endSec: 3270,
+            artists: [{ name: "Will Benson" }],
+            song: "Dangerous"
+          }
+        ]
+      },
+      {
+        number: "011",
+        title: "MIX 011",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/011.mp3",
+        durationSec: 5294,
+        tracks: [
+          {
+            endSec: 310,
+            artists: [{ name: "Felix Leifur" }],
+            song: "Brot 1"
+          },
+          {
+            endSec: 446,
+            artists: [{ name: "Denham Audio" }],
+            song: "Lemon Pepper Wet"
+          },
+          {
+            endSec: 624,
+            artists: [{ name: "nextdimensional" }],
+            song: "UFO"
+          },
+          {
+            endSec: 993,
+            artists: [{ name: "Jacek Sienkiewicz" }],
+            song: "The Evidence"
+          },
+          {
+            endSec: 1264,
+            artists: [{ name: "Dagga" }],
+            song: "Nomad"
+          },
+          {
+            endSec: 1549,
+            artists: [{ name: "SKUUM" }],
+            song: "Forza"
+          },
+          {
+            endSec: 1816,
+            artists: [
+              { name: "Sam Binga" },
+              { name: "Fracture" }
+            ],
+            song: "Bad Operation"
+          },
+          {
+            endSec: 2091,
+            artists: [
+              { name: "Guau" },
+              { name: "Lototskiy" }
+            ],
+            song: "Hold It"
+          },
+          {
+            endSec: 2309,
+            artists: [{ name: "MASS" }],
+            song: "Ruffneck"
+          },
+          {
+            endSec: 2489,
+            artists: [{ name: "SUBSHIFT" }],
+            song: "Brain Dance"
+          },
+          {
+            endSec: 2795,
+            artists: [{ name: "Shedbug" }],
+            song: "Waouu"
+          },
+          {
+            endSec: 3135,
+            artists: [{ name: "Privacy" }],
+            song: "U Can Tell"
+          },
+          {
+            endSec: 3564,
+            artists: [{ name: "Abajour" }],
+            song: "Pandemonium (Breakbeat Version)"
+          },
+          {
+            endSec: 3758,
+            artists: [{ name: "Nightcrawler" }],
+            song: "Pripyat 1986"
+          },
+          {
+            endSec: 4077,
+            artists: [{ name: "Vilhelm" }],
+            song: "Rider"
+          },
+          {
+            endSec: 4334,
+            artists: [{ name: "No Armor" }],
+            song: "CHAMO TEU"
+          },
+          {
+            endSec: 4749,
+            artists: [{ name: "Magma" }],
+            song: "Reiv"
+          },
+          {
+            endSec: 4951,
+            artists: [{ name: "Paradox Obscur" }],
+            song: "Dark Fortress"
+          },
+          {
+            endSec: 5294,
+            artists: [{ name: "Hesperius Draco" }],
+            song: "Bishop Fluk"
+          }
+        ]
+      },
+      {
+        number: "012",
+        title: "MIX 012",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/012.mp3",
+        durationSec: 3011,
+        tracks: [
+          {
+            endSec: 386,
+            artists: [{ name: "Tonyy Not" }],
+            song: "Deep Don't Stop"
+          },
+          {
+            endSec: 690,
+            artists: [{ name: "Zombies In Miami" }],
+            song: "Give Me Love"
+          },
+          {
+            endSec: 997,
+            artists: [{ name: "Breezy S" }],
+            song: "In the Meantime... Acid"
+          },
+          {
+            endSec: 1349,
+            artists: [{ name: "N-Gynn" }],
+            song: "Ng's Groove"
+          },
+          {
+            endSec: 1572,
+            artists: [
+              { name: "Taly & Smith" },
+              { name: "Locked Club" }
+            ],
+            song: "Suck My Electro"
+          },
+          {
+            endSec: 1818,
+            artists: [{ name: "North 90" }],
+            song: "Hide The Gun"
+          },
+          {
+            endSec: 2112,
+            artists: [
+              { name: "Jetson G" },
+              { name: "Big Miz" }
+            ],
+            song: "Get Freaky - Big Miz Remix"
+          },
+          {
+            endSec: 2417,
+            artists: [{ name: "DJ Haus" }],
+            song: "Burnin' Up"
+          },
+          {
+            endSec: 2816,
+            artists: [{ name: "Asphalt DJ" }],
+            song: "Snareish"
+          },
+          {
+            endSec: 3011,
+            artists: [
+              { name: "DJ BORING" },
+              { name: "Luuk Van Dijk" }
+            ],
+            song: "Precious Diamond"
+          }
+        ]
+      },
+      {
+        number: "013",
+        title: "MIX 013",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/013.mp3",
+        durationSec: 3663,
+        tracks: [
+          {
+            endSec: 391,
+            artists: [{ name: "Remotif" }],
+            song: "Are USBing?"
+          },
+          {
+            endSec: 751,
+            artists: [{ name: "The Delta Mirror" }],
+            song: "Stars Over Shanghai"
+          },
+          {
+            endSec: 1184,
+            artists: [{ name: "Daniel Mancini" }],
+            song: "Stereo Grooves"
+          },
+          {
+            endSec: 1460,
+            artists: [{ name: "Prozak" }],
+            song: "Read My Mind"
+          },
+          {
+            endSec: 1740,
+            artists: [{ name: "Asa Tate" }],
+            song: "Andromeda"
+          },
+          {
+            endSec: 1939,
+            artists: [
+              { name: "Jenasi" },
+              { name: "LOCAL CODE" }
+            ],
+            song: "Burn - Original Mix"
+          },
+          {
+            endSec: 2206,
+            artists: [{ name: "Poima" }],
+            song: "Pir"
+          },
+          {
+            endSec: 2418,
+            artists: [
+              { name: "S. Fidelity" },
+              { name: "1905" }
+            ],
+            song: "Bobby Hollywood - 1905 Remix"
+          },
+          {
+            endSec: 2738,
+            artists: [{ name: "Nite Fleit" }],
+            song: "Future Past"
+          },
+          {
+            endSec: 2924,
+            artists: [{ name: "KiRiK" }],
+            song: "MR002#1"
+          },
+          {
+            endSec: 3312,
+            artists: [
+              { name: "Electrosexual" },
+              { name: "Mavin" },
+              { name: "Snax" }
+            ],
+            song: "Age of access - Access All Areas"
+          },
+          {
+            endSec: 3663,
+            artists: [
+              { name: "Francisco" },
+              { name: "Cosmo Dance" }
+            ],
+            song: "Juno Beat"
+          }
+        ]
+      },
+      {
+        number: "014-1",
+        title: "MIX 014-1",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/014-1.mp3",
+        durationSec: 3798,
+        tracks: [
+          {
+            endSec: 448,
+            artists: [{ name: "Phil Weeks" }],
+            song: "Live at Palladium"
+          },
+          {
+            endSec: 914,
+            artists: [{ name: "Tripmastaz" }],
+            song: "Oren's Sklyanka"
+          },
+          {
+            endSec: 1229,
+            artists: [{ name: "Durosai" }],
+            song: "fugg with my frequency"
+          },
+          {
+            endSec: 1607,
+            artists: [
+              { name: "Niko S." },
+              { name: "Johnmon" },
+              { name: "Ninja Hagen" },
+              { name: "Nadi La Loca" }
+            ],
+            song: "Sekt auf Eis - Johnmons Mastermix"
+          },
+          {
+            endSec: 1891,
+            artists: [{ name: "Eversines" }],
+            song: "Been"
+          },
+          {
+            endSec: 2236,
+            artists: [{ name: "Ivan Pavletsov" }],
+            song: "No Future"
+          },
+          {
+            endSec: 2534,
+            artists: [{ name: "Vema-Diodes" }],
+            song: "Dark Ambition"
+          },
+          {
+            endSec: 2816,
+            artists: [{ name: "Magnetic Family" }],
+            song: "Aerial"
+          },
+          {
+            endSec: 2987,
+            artists: [{ name: "FTRMNK" }],
+            song: "Sunshine Avenue"
+          },
+          {
+            endSec: 3266,
+            artists: [{ name: "Palmbomen II" }],
+            song: "Samen zijn"
+          },
+          {
+            endSec: 3640,
+            artists: [
+              { name: "Andre Crom" },
+              { name: "Martin Dawson" }
+            ],
+            song: "In The City - Original Mix"
+          },
+          {
+            endSec: 3798,
+            artists: [{ name: "XOPOWO" }],
+            song: "Бесконечность8"
+          }
+        ]
+      },
+      {
+        number: "014-2",
+        title: "MIX 014-2",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/014-2.mp3",
+        durationSec: 5628,
+        tracks: [
+          {
+            endSec: 384,
+            artists: [{ name: "Edit Select" }],
+            song: "Asperity - Mark Broom Remix"
+          },
+          {
+            endSec: 841,
+            artists: [{ name: "Silat Beksi" }],
+            song: "Blue Shift"
+          },
+          {
+            endSec: 1198,
+            artists: [{ name: "Delano Smith" }],
+            song: "This Heart - Original Mix"
+          },
+          {
+            endSec: 1398,
+            artists: [
+              { name: "Peven Everett" },
+              { name: "Bambounou" }
+            ],
+            song: "I Can't Believe I Loved Her"
+          },
+          {
+            endSec: 1761,
+            artists: [
+              { name: "Bloody Mary" },
+              { name: "Cardopusher" }
+            ],
+            song: "Out of Control"
+          },
+          {
+            endSec: 2091,
+            artists: [{ name: "DJ Mau Mau" }],
+            song: "Hell's Club"
+          },
+          {
+            endSec: 2482,
+            artists: [{ name: "Phase Fatale" }],
+            song: "Reverse Fall"
+          },
+          {
+            endSec: 2830,
+            artists: [
+              { name: "Justine Forever" },
+              { name: "Undefined Pattern" }
+            ],
+            song: "Out of the Blue - Undefined Pattern Chilango Mix"
+          },
+          {
+            endSec: 3266,
+            artists: [{ name: "Promet" }],
+            song: "Dimension - Original Mix"
+          },
+          {
+            endSec: 3649,
+            artists: [{ name: "Dj ESP" }],
+            song: "4 Days In The Laboratory - Original Mix"
+          },
+          {
+            endSec: 4010,
+            artists: [{ name: "Pascal Moscheni" }],
+            song: "Queen of Pop II"
+          },
+          {
+            endSec: 4317,
+            artists: [
+              { name: "Special Interest" },
+              { name: "Boy Harsher" }
+            ],
+            song: "Street Pulse Beat - Boy Harsher Remix"
+          },
+          {
+            endSec: 4680,
+            artists: [{ name: "L/F/D/M" }],
+            song: "Both Worlds"
+          },
+          {
+            endSec: 5174,
+            artists: [{ name: "Das Komplex" }],
+            song: "Wiatr Z Południa"
+          },
+          {
+            endSec: 5628,
+            artists: [{ name: "Electronic Ghost Machine" }],
+            song: "Wavetrance Conveyer Belt"
+          }
+        ]
+      },
+      {
+        number: "015",
+        title: "MIX 015",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/015.mp3",
+        durationSec: 2948,
+        tracks: [
+          {
+            endSec: 270,
+            artists: [
+              { name: "DJ MELL G" },
+              { name: "Ben Pest" }
+            ],
+            song: "DISTURBED MIND - Ben Pest Remix"
+          },
+          {
+            endSec: 632,
+            artists: [
+              { name: "Helga Neuer" },
+              { name: "Zeta Reticula" }
+            ],
+            song: "Firebird"
+          },
+          {
+            endSec: 1007,
+            artists: [{ name: "L.F.T." }],
+            song: "Minecrawler"
+          },
+          {
+            endSec: 1284,
+            artists: [{ name: "Koloah" }],
+            song: "Graduate"
+          },
+          {
+            endSec: 1473,
+            artists: [{ name: "BLUMITSU" }],
+            song: "Professional"
+          },
+          {
+            endSec: 1796,
+            artists: [
+              { name: "Data Memory Access" },
+              { name: "Jacopo Latini" },
+              { name: "Giammarco Orsini" }
+            ],
+            song: "We Are - Live"
+          },
+          {
+            endSec: 2152,
+            artists: [{ name: "Hardacre" }],
+            song: "Radio Command"
+          },
+          {
+            endSec: 2454,
+            artists: [{ name: "Kurilo" }],
+            song: "Hot Storm"
+          },
+          {
+            endSec: 2620,
+            artists: [
+              { name: "Dataintrång" },
+              { name: "Luke Eargoggle" }
+            ],
+            song: "Who Cares"
+          },
+          {
+            endSec: 2948,
+            artists: [{ name: "Konzept" }],
+            song: "Human Transmission - Cybotron Mix 2"
+          }
+        ]
+      },
+      {
+        number: "016",
+        title: "MIX 016",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/016.mp3",
+        durationSec: 4815,
+        tracks: [
+          {
+            endSec: 316,
+            artists: [{ name: "ROÜGE" }],
+            song: "Prism"
+          },
+          {
+            endSec: 510,
+            artists: [{ name: "Gesloten Cirkel" }],
+            song: "Submit X"
+          },
+          {
+            endSec: 857,
+            artists: [{ name: "Sepehr" }],
+            song: "Impresario Is Pleased"
+          },
+          {
+            endSec: 1102,
+            artists: [{ name: "Jonbjorn" }],
+            song: "Shamisen"
+          },
+          {
+            endSec: 1419,
+            artists: [
+              { name: "Mesak" },
+              { name: "Mono Junk" }
+            ],
+            song: "T.U.L.E. (This Is The World...)"
+          },
+          {
+            endSec: 1780,
+            artists: [{ name: "False Persona" }],
+            song: "The Tab Didn't Dissolve"
+          },
+          {
+            endSec: 1966,
+            artists: [{ name: "Legowelt" }],
+            song: "Enchantress 1200"
+          },
+          {
+            endSec: 2347,
+            artists: [{ name: "Sonic Resistance" }],
+            song: "Buffalo De Baf"
+          },
+          {
+            endSec: 2636,
+            artists: [
+              { name: "Umwelt" },
+              { name: "Nite Fleit" }
+            ],
+            song: "The Hellgramite Method"
+          },
+          {
+            endSec: 2908,
+            artists: [
+              { name: "Boris Divider" },
+              { name: "Umwelt" }
+            ],
+            song: "A New God - Umwelt Remix"
+          },
+          {
+            endSec: 3184,
+            artists: [
+              { name: "Luca Lozano" },
+              { name: "Mr. Ho" }
+            ],
+            song: "Monkey Punch"
+          },
+          {
+            endSec: 3504,
+            artists: [{ name: "LDWG" }],
+            song: "Body Slam"
+          },
+          {
+            endSec: 3793,
+            artists: [{ name: "Mascarpone" }],
+            song: "Nightmare Theory"
+          },
+          {
+            endSec: 4011,
+            artists: [{ name: "BrokinPaper" }],
+            song: "66023C"
+          },
+          {
+            endSec: 4239,
+            artists: [{ name: "Maenad Veyl" }],
+            song: "Moving Heat"
+          },
+          {
+            endSec: 4515,
+            artists: [{ name: "Ayarcana" }],
+            song: "And I Can't See You Breathing As Before"
+          },
+          {
+            endSec: 4815,
+            artists: [{ name: "Red Devil" }],
+            song: "Cadejo Negro"
+          }
+        ]
+      },
+      {
+        number: "017",
+        title: "Mix 017",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/017.mp3",
+        durationSec: 4924,
+        tracks: [
+          {
+            endSec: 314,
+            artists: [{ name: "Slit Observers" }],
+            song: "Green Machine"
+          },
+          {
+            endSec: 669,
+            artists: [{ name: "False Persona" }],
+            song: "Catalyst"
+          },
+          {
+            endSec: 884,
+            artists: [{ name: "Purient" }],
+            song: "Mwah"
+          },
+          {
+            endSec: 1225,
+            artists: [{ name: "IM KELLAR" }],
+            song: "kings valley"
+          },
+          {
+            endSec: 1533,
+            artists: [{ name: "Abstraxion" }],
+            song: "Nietzsche's Future"
+          },
+          {
+            endSec: 1774,
+            artists: [
+              { name: "Rein" },
+              { name: "Djedjotronic" }
+            ],
+            song: "Transmutation"
+          },
+          {
+            endSec: 2128,
+            artists: [
+              { name: "Theus Mago" },
+              { name: "Doog" }
+            ],
+            song: "Ella"
+          },
+          {
+            endSec: 2546,
+            artists: [
+              { name: "Back From The Wave" },
+              { name: "UmatiK" }
+            ],
+            song: "Endless Crossing"
+          },
+          {
+            endSec: 3034,
+            artists: [{ name: "Zillas on Acid" }],
+            song: "N.Y.S."
+          },
+          {
+            endSec: 3360,
+            artists: [{ name: "Kris Baha" }],
+            song: "Revolting"
+          },
+          {
+            endSec: 3700,
+            artists: [{ name: "Cliff Lothar" }],
+            song: "Ringleader"
+          },
+          {
+            endSec: 4068,
+            artists: [{ name: "Gamma Intel" }],
+            song: "Automatic Illusion"
+          },
+          {
+            endSec: 4310,
+            artists: [
+              { name: "Greta Levska" },
+              { name: "Third Culture (USA)" }
+            ],
+            song: "Las Perras"
+          },
+          {
+            endSec: 4584,
+            artists: [{ name: "Privacy" }],
+            song: "No Way Back"
+          },
+          {
+            endSec: 4924,
+            artists: [{ name: "Anoesis" }],
+            song: "Heavy Water"
+          }
+        ]
+      },
+      {
+        number: "018",
+        title: "Mix 018",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/018.mp3",
+        durationSec: 4519,
+        tracks: [
+          {
+            endSec: 390,
+            artists: [{ name: "Odopt" }],
+            song: "A49"
+          },
+          {
+            endSec: 760,
+            artists: [
+              { name: "Alessandro Adriani" },
+              { name: "Michel Amato" }
+            ],
+            song: "Falling Inside"
+          },
+          {
+            endSec: 1138,
+            artists: [{ name: "Gunce Aci" }],
+            song: "Being In The Shadows"
+          },
+          {
+            endSec: 1501,
+            artists: [
+              { name: "Uranio Empobrecido" },
+              { name: "Facets" }
+            ],
+            song: "Heating Electrons - Facets remix"
+          },
+          {
+            endSec: 1806,
+            artists: [{ name: "Rogue Filter" }],
+            song: "Bot Wars"
+          },
+          {
+            endSec: 2222,
+            artists: [
+              { name: "Israel Vines" },
+              { name: "Further Reductions" }
+            ],
+            song: "Rage Afterever - Further Reductions Mix"
+          },
+          {
+            endSec: 2603,
+            artists: [
+              { name: "Pink Skull" },
+              { name: "Timothy Clerkin" }
+            ],
+            song: "Vr4l4r - Timothy Clerkin Remix"
+          },
+          {
+            endSec: 3013,
+            artists: [
+              { name: "C.A.R." },
+              { name: "Suzanne Kraft" }
+            ],
+            song: "Pressure Drop - Suzanne Kraft Remix"
+          },
+          {
+            endSec: 3425,
+            artists: [{ name: "Zillas on Acid" }],
+            song: "No Typos"
+          },
+          {
+            endSec: 3746,
+            artists: [
+              { name: "Cashminus" },
+              { name: "Caravan" }
+            ],
+            song: "Trau Dich - Caravan's Electro Boogie Take"
+          },
+          {
+            endSec: 4131,
+            artists: [{ name: "Black Spuma" }],
+            song: "Crunch Level"
+          },
+          {
+            endSec: 4519,
+            artists: [
+              { name: "Radial Gaze" },
+              { name: "Ludvig" }
+            ],
+            song: "Ruins of Argos"
+          }
+        ]
+      },
+      {
+        number: "019",
+        title: "Mix 019",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/019.mp3",
+        durationSec: 2979,
+        tracks: [
+          {
+            endSec: 342,
+            artists: [
+              { name: "Rebecca Phillips" },
+              { name: "XXXY" }
+            ],
+            song: "Green Porcelain (XXXY Remix)"
+          },
+          {
+            endSec: 544,
+            artists: [
+              { name: "J Wax" },
+              { name: "SAAH" }
+            ],
+            song: "Kode"
+          },
+          {
+            endSec: 964,
+            artists: [{ name: "Harley Ferris" }],
+            song: "So Blue"
+          },
+          {
+            endSec: 1253,
+            artists: [{ name: "French II" }],
+            song: "Frequency"
+          },
+          {
+            endSec: 1500,
+            artists: [{ name: "Paleman" }],
+            song: "I'll Be"
+          },
+          {
+            endSec: 1802,
+            artists: [{ name: "Meibe" }],
+            song: "Second Phone"
+          },
+          {
+            endSec: 2086,
+            artists: [
+              { name: "Ivan & Johnny" },
+              { name: "Red Axes" }
+            ],
+            song: "Balance No Bass - Red Axes Remix, Mixed"
+          },
+          {
+            endSec: 2353,
+            artists: [{ name: "North 90" }],
+            song: "Panorama"
+          },
+          {
+            endSec: 2661,
+            artists: [
+              { name: "Mat Carter" },
+              { name: "Radioactive Man" },
+              { name: "Keith Tenniswood" }
+            ],
+            song: "Morph Ball"
+          },
+          {
+            endSec: 2979,
+            artists: [{ name: "Bogdan Ra" }],
+            song: "Illusion Numbers"
+          }
+        ]
+      },
+      {
+        number: "020",
+        title: "Mix 020",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/020.mp3",
+        durationSec: 3612,
+        tracks: [
+          {
+            endSec: 313,
+            artists: [
+              { name: "Blu:sh" },
+              { name: "Georgia Bird" }
+            ],
+            song: "Freq-E"
+          },
+          {
+            endSec: 570,
+            artists: [{ name: "Dynarec" }],
+            song: "Haptic Trace"
+          },
+          {
+            endSec: 1048,
+            artists: [{ name: "Morose" }],
+            song: "Holy Ghost"
+          },
+          {
+            endSec: 1359,
+            artists: [
+              { name: "RIS" },
+              { name: "Headman" }
+            ],
+            song: "Love'n'Music - Headman Remix"
+          },
+          {
+            endSec: 1720,
+            artists: [
+              { name: "Janeret" },
+              { name: "Miroloja" }
+            ],
+            song: "Gaia"
+          },
+          {
+            endSec: 2110,
+            artists: [{ name: "PR.A.DO" }],
+            song: "Twisted Secrets"
+          },
+          {
+            endSec: 2436,
+            artists: [{ name: "Tifra" }],
+            song: "The Algorythm"
+          },
+          {
+            endSec: 2894,
+            artists: [{ name: "Fon Smith" }],
+            song: "Noche En El Suburbio"
+          },
+          {
+            endSec: 3325,
+            artists: [{ name: "Johnny Kaos" }],
+            song: "Unidentified Object"
+          },
+          {
+            endSec: 3612,
+            artists: [{ name: "Cuthead" }],
+            song: "Headspin"
+          }
+        ]
+      },
+      {
+        number: "021-1",
+        title: "Mix 021-1",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/021-1.mp3",
+        durationSec: 2597,
+        tracks: [
+          {
+            endSec: 363,
+            artists: [{ name: "Casino Times" }],
+            song: "This Is My Channel"
+          },
+          {
+            endSec: 668,
+            artists: [{ name: "Adam Curtain" }],
+            song: "Sculptures & Snakes"
+          },
+          {
+            endSec: 1122,
+            artists: [{ name: "Pseudopolis" }],
+            song: "Dirty Palette Cleanser"
+          },
+          {
+            endSec: 1583,
+            artists: [{ name: "Reptant" }],
+            song: "Protectors Of The Moss"
+          },
+          {
+            endSec: 1875,
+            artists: [{ name: "Roza Terenzi" }],
+            song: "Sit on My Interface"
+          },
+          {
+            endSec: 2181,
+            artists: [{ name: "Daichi" }],
+            song: "Dance in Parkville"
+          },
+          {
+            endSec: 2597,
+            artists: [{ name: "Baby Rollen" }],
+            song: "Psychology"
+          }
+        ]
+      },
+      {
+        number: "021-2",
+        title: "Mix 021-2",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/021-2.mp3",
+        durationSec: 1930,
+        tracks: [
+          {
+            endSec: 219,
+            artists: [{ name: "Anterra" }],
+            song: "On Earth"
+          },
+          {
+            endSec: 627,
+            artists: [{ name: "djfix" }],
+            song: "Twin"
+          },
+          {
+            endSec: 916,
+            artists: [{ name: "Tom Carruthers" }],
+            song: "Psyche"
+          },
+          {
+            endSec: 1299,
+            artists: [{ name: "N-Gynn" }],
+            song: "Cheriff"
+          },
+          {
+            endSec: 1620,
+            artists: [{ name: "Zeta Reticula" }],
+            song: "Investigate The Signal"
+          },
+          {
+            endSec: 1930,
+            artists: [{ name: "JG Outsider" }],
+            song: "CRUZIER"
+          }
+        ]
+      },
+      {
+        number: "022",
+        title: "Mix 022",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/022.mp3",
+        durationSec: 3728,
+        tracks: [
+          {
+            endSec: 299,
+            artists: [{ name: "Maenad Veyl" }],
+            song: "Setback"
+          },
+          {
+            endSec: 576,
+            artists: [
+              { name: "Dataintrång" },
+              { name: "Luke Eargoggle" }
+            ],
+            song: "Super Secrets"
+          },
+          {
+            endSec: 835,
+            artists: [{ name: "Weith" }],
+            song: "Here Weith Go Again"
+          },
+          {
+            endSec: 1100,
+            artists: [{ name: "Xosar" }],
+            song: "Cybertronika"
+          },
+          {
+            endSec: 1313,
+            artists: [{ name: "Comfort Cure" }],
+            song: "Last Thing"
+          },
+          {
+            endSec: 1548,
+            artists: [
+              { name: "Nefast Project" },
+              { name: "Dancing Plague" }
+            ],
+            song: "u better run - Dancing Plague Remix"
+          },
+          {
+            endSec: 1840,
+            artists: [{ name: "With Shadows" }],
+            song: "Heart Of Glass - Hi-NRG Mix"
+          },
+          {
+            endSec: 2114,
+            artists: [{ name: "Soft Crash" }],
+            song: "Breaking The Ice"
+          },
+          {
+            endSec: 2406,
+            artists: [
+              { name: "Exhausted Modern" },
+              { name: "Annechoic" }
+            ],
+            song: "Apathy Eats You Alive - Annechoic Remix"
+          },
+          {
+            endSec: 2712,
+            artists: [{ name: "RNXRX" }],
+            song: "Cybele"
+          },
+          {
+            endSec: 2936,
+            artists: [{ name: "Sansibar" }],
+            song: "Technology"
+          },
+          {
+            endSec: 3120,
+            artists: [
+              { name: "GLOAM" },
+              { name: "Fevr" }
+            ],
+            song: "SHADOWS"
+          },
+          {
+            endSec: 3488,
+            artists: [{ name: "L.F.T." }],
+            song: "Cursed Ship"
+          },
+          {
+            endSec: 3728,
+            artists: [{ name: "Crossover Network" }],
+            song: "Perpetual Apocalypse"
+          }
+        ]
+      },
+      {
+        number: "023",
+        title: "Mix 023",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/023.mp3",
+        durationSec: 3533,
+        tracks: [
+          {
+            endSec: 262,
+            artists: [{ name: "Brice Kelly" }],
+            song: "Mold You and Control You"
+          },
+          {
+            endSec: 616,
+            artists: [{ name: "THX" }],
+            song: "No Travel - Immortal Mix"
+          },
+          {
+            endSec: 909,
+            artists: [{ name: "Happy707" }],
+            song: "Metallic Sky"
+          },
+          {
+            endSec: 1281,
+            artists: [{ name: "Facets" }],
+            song: "Reveal Yourself"
+          },
+          {
+            endSec: 1573,
+            artists: [
+              { name: "Tronik Youth" },
+              { name: "Velax" }
+            ],
+            song: "Last Judgement"
+          },
+          {
+            endSec: 1926,
+            artists: [{ name: "PANICO EN DIRECTO" }],
+            song: "Hija de Satán"
+          },
+          {
+            endSec: 2108,
+            artists: [{ name: "Ortorasce" }],
+            song: "Shatter"
+          },
+          {
+            endSec: 2504,
+            artists: [{ name: "Greig Normaal" }],
+            song: "Covenant - Original Mix"
+          },
+          {
+            endSec: 2828,
+            artists: [
+              { name: "White Magik" },
+              { name: "Randolph" },
+              { name: "Mortimer" }
+            ],
+            song: "Total Ego Loss - Randolph & Mortimer Remix"
+          },
+          {
+            endSec: 3211,
+            artists: [
+              { name: "Karolina Bnv" },
+              { name: "Karina Jilaz" }
+            ],
+            song: "Unforgivable Decisions"
+          },
+          {
+            endSec: 3437,
+            artists: [{ name: "Elm" }],
+            song: "Vessel Of Violence - Nak Muay Mix"
+          },
+          {
+            endSec: 3533,
+            artists: [{ name: "Dot Wall" }],
+            song: "Systematic"
+          }
+        ]
+      },
+      {
+        number: "030",
+        title: "Mix 030",
+        mp3: "https://pub-2e7d1f1d1dd143109a88140a32dca5bf.r2.dev/030.mp3",
+        durationSec: 4229,
+        tracks: [
+          {
+            endSec: 302,
+            artists: [{ name: "Teral" }],
+            song: "Vox Simulator"
+          },
+          {
+            endSec: 529,
+            artists: [{ name: "Lakehop" }],
+            song: "Electric Eels"
+          },
+          {
+            endSec: 854,
+            artists: [{ name: "Stanny Abram" }],
+            song: "Patacon"
+          },
+          {
+            endSec: 1177,
+            artists: [
+              { name: "John Otis" },
+              { name: "Ali Schwarz" }
+            ],
+            song: "Of Pink - Ali Schwarz's Remix"
+          },
+          {
+            endSec: 1465,
+            artists: [
+              { name: "Clemens Neufeld" },
+              { name: "Tim Taylor (Missile Records)" }
+            ],
+            song: "Body Roxx - Edit Version"
+          },
+          {
+            endSec: 1682,
+            artists: [{ name: "Aserrín" }],
+            song: "Bust Out"
+          },
+          {
+            endSec: 2093,
+            artists: [{ name: "Gosub" }],
+            song: "Lost in our Ways"
+          },
+          {
+            endSec: 2346,
+            artists: [
+              { name: "FOG MAN" },
+              { name: "Your Planet Is Next" }
+            ],
+            song: "No Fog"
+          },
+          {
+            endSec: 2645,
+            artists: [{ name: "Terrestrial Access Network" }],
+            song: "Worm in the Network"
+          },
+          {
+            endSec: 2853,
+            artists: [{ name: "Hugo Carter" }],
+            song: "Muévete Muévete - Original Mix"
+          },
+          {
+            endSec: 3126,
+            artists: [{ name: "Cuthead" }],
+            song: "Headspin"
+          },
+          {
+            endSec: 3528,
+            artists: [
+              { name: "Tal Fussman" },
+              { name: "Yoürr" }
+            ],
+            song: "Deuce - Yoürr Remix"
+          },
+          {
+            endSec: 3865,
+            artists: [{ name: "Shit Control" }],
+            song: "Infinity"
+          },
+          {
+            endSec: 4229,
+            artists: [{ name: "Deemphasis" }],
+            song: "Reactivity"
+          }
+        ]
+      },
     ];
 
     const mixSequenceOffsets = (() => {
@@ -1069,6 +2837,14 @@
     let songText = "";
     let titleDisplayText = "";
     const expandedArtists = new Set();
+    const artistDiscoverRevealedKeys = new Set();
+    const ARTIST_DISCOVER_HINT_DELAY_MS = 1500;
+    const ARTIST_DISCOVER_HINT_DURATION_MS = 2800;
+    const ARTIST_DISCOVER_HINT_REPEAT_MS = 30000;
+    let artistDiscoverHintShowTimer = null;
+    let artistDiscoverHintHideTimer = null;
+    let artistDiscoverHintRepeatTimer = null;
+    let artistDiscoverHintBootScheduled = false;
     let titleDropdownPadCss = 0;
     const SLIDE_HOLD_MS = 8000;
     const SLIDE_GAP_MIN_MS = 3700;
@@ -1144,6 +2920,7 @@
     }
 
     function screenGlitchIntervalMs() {
+      if (CAERNARVON_HELL_MODE) return 5000;
       return SCREEN_GLITCH_MIN_MS + Math.random() * (SCREEN_GLITCH_MAX_MS - SCREEN_GLITCH_MIN_MS);
     }
 
@@ -1157,7 +2934,499 @@
     function beginScreenGlitchBurst() {
       screenGlitchBurstActive = true;
       screenGlitchBurstStart = performance.now();
-      screenGlitchBurstDuration = 30 + Math.random() * 60;
+      screenGlitchBurstDuration = CAERNARVON_HELL_MODE
+        ? 150 + Math.random() * 130
+        : 30 + Math.random() * 60;
+    }
+
+
+    const PG_GLITCH_DUR_MIN_MS = 30;
+    const PG_GLITCH_DUR_MAX_MS = 450;
+    const PG_GLITCH_BOOT_MIN_MS = 3000;
+    const PG_GLITCH_BOOT_MAX_MS = 12000;
+
+    function pgGlitchFlashIntervalMs() {
+      return PG_GLITCH_BOOT_MIN_MS + Math.random() * (PG_GLITCH_BOOT_MAX_MS - PG_GLITCH_BOOT_MIN_MS);
+    }
+
+    function pgGlitchRandomDurationMs() {
+      return PG_GLITCH_DUR_MIN_MS + Math.random() * (PG_GLITCH_DUR_MAX_MS - PG_GLITCH_DUR_MIN_MS);
+    }
+    const PG_TILE_CSS_H = 148;
+    const PG_TILE_PIXEL_BUDGET = 100000;
+    const PG_FLASH_FPS = 6;
+    const PG_FLASH_MAX_W = 1024;
+    const PG_FLASH_MAX_H = 576;
+    let pgGlitchLoopActive = false;
+    let purpleGreenFlashLoopTimer = null;
+    let purpleGreenFlashRafId = null;
+    let purpleGreenFlashHideTimer = null;
+    let purpleGreenFlashEndAt = 0;
+    let purpleGreenFlashNextFrameAt = 0;
+    let pgFlashTileH = 148;
+    let pgFlashRowTmp = null;
+    let pgFlashRowTmpW = 0;
+    let pgFlashPx = null;
+    let pgFlashImg = null;
+    let pgFlashPxW = 0;
+    let pgFlashPxH = 0;
+
+    function releasePgFlashPixelBuffer() {
+      pgFlashPx = null;
+      pgFlashImg = null;
+      pgFlashPxW = 0;
+      pgFlashPxH = 0;
+    }
+
+    function ensurePgFlashPixelBuffer(w, h) {
+      if (pgFlashPx && pgFlashPxW === w && pgFlashPxH === h) return;
+      pgFlashPxW = w;
+      pgFlashPxH = h;
+      pgFlashPx = new Uint32Array(w * h);
+      pgFlashImg = new ImageData(new Uint8ClampedArray(pgFlashPx.buffer), w, h);
+    }
+
+    function stopPurpleGreenGlitchFlashAnim() {
+      if (purpleGreenFlashRafId !== null) {
+        cancelAnimationFrame(purpleGreenFlashRafId);
+        purpleGreenFlashRafId = null;
+      }
+    }
+
+    function finishPurpleGreenGlitchFlash() {
+      stopPurpleGreenGlitchFlashAnim();
+      if (purpleGreenFlashHideTimer !== null) {
+        clearTimeout(purpleGreenFlashHideTimer);
+        purpleGreenFlashHideTimer = null;
+      }
+      purpleGreenFlashEndAt = 0;
+      purpleGreenFlashNextFrameAt = 0;
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) return;
+      cv.classList.remove("is-active");
+      cv.width = 1;
+      cv.height = 1;
+      const ctx = cv.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+      window.setTimeout(() => {
+        if (typeof recoverMainUiAfterPgGlitchFlash === "function") {
+          recoverMainUiAfterPgGlitchFlash();
+        }
+        scheduleNextPurpleGreenGlitchFlash();
+      }, 0);
+    }
+
+    function clearPurpleGreenGlitchLoopTimer() {
+      if (purpleGreenFlashLoopTimer !== null) {
+        clearTimeout(purpleGreenFlashLoopTimer);
+        purpleGreenFlashLoopTimer = null;
+      }
+    }
+
+    function scheduleNextPurpleGreenGlitchFlash() {
+      clearPurpleGreenGlitchLoopTimer();
+      if (!pgGlitchLoopActive || document.hidden) return;
+      purpleGreenFlashLoopTimer = window.setTimeout(() => {
+        purpleGreenFlashLoopTimer = null;
+        triggerPurpleGreenGlitchFlash();
+      }, pgGlitchFlashIntervalMs());
+    }
+
+    function startPurpleGreenGlitchLoop() {
+      if (CAERNARVON_HELL_MODE) return;
+      if (pgGlitchLoopActive) return;
+      pgGlitchLoopActive = true;
+      resizePurpleGreenGlitchFlash();
+      clearPurpleGreenGlitchLoopTimer();
+      purpleGreenFlashLoopTimer = window.setTimeout(() => {
+        purpleGreenFlashLoopTimer = null;
+        triggerPurpleGreenGlitchFlash();
+      }, pgGlitchFlashIntervalMs());
+    }
+
+    function clearPurpleGreenGlitchFlash() {
+      clearPurpleGreenGlitchLoopTimer();
+      finishPurpleGreenGlitchFlash();
+    }
+
+    function pgInvertColorPx(v) {
+      if (v === 0xff000000) return v;
+      if (v === 0xc8ff009d) return 0xc805ff2c;
+      if (v === 0xc805ff2c) return 0xc8ff009d;
+      if (v === 0xaaff009d) return 0xaa05ff2c;
+      if (v === 0xaa05ff2c) return 0xaaff009d;
+      return v;
+    }
+
+    function ensurePgFlashRowTmp(w) {
+      if (!pgFlashRowTmp || pgFlashRowTmpW !== w) {
+        pgFlashRowTmpW = w;
+        pgFlashRowTmp = new Uint32Array(w);
+      }
+    }
+
+    function applyPgBandFx(buf, w, y0, bandH, ops) {
+      const y1 = y0 + bandH;
+      if (ops.shiftX) {
+        ensurePgFlashRowTmp(w);
+        const s = ops.shiftX;
+        for (let row = y0; row < y1; row++) {
+          const base = row * w;
+          pgFlashRowTmp.set(buf.subarray(base, base + w));
+          for (let x = 0; x < w; x++) {
+            buf[base + x] = pgFlashRowTmp[(x - s + w * 2) % w];
+          }
+        }
+      }
+      if (ops.reverseY) {
+        for (let row = 0; row < (bandH >> 1); row++) {
+          const a = (y0 + row) * w;
+          const b = (y1 - 1 - row) * w;
+          for (let x = 0; x < w; x++) {
+            const tmp = buf[a + x];
+            buf[a + x] = buf[b + x];
+            buf[b + x] = tmp;
+          }
+        }
+      }
+      if (ops.reverseX) {
+        for (let row = y0; row < y1; row++) {
+          const base = row * w;
+          for (let x = 0; x < (w >> 1); x++) {
+            const l = base + x;
+            const r = base + (w - 1 - x);
+            const tmp = buf[l];
+            buf[l] = buf[r];
+            buf[r] = tmp;
+          }
+        }
+      }
+      if (ops.invert) {
+        for (let row = y0; row < y1; row++) {
+          const base = row * w;
+          for (let x = 0; x < w; x++) {
+            buf[base + x] = pgInvertColorPx(buf[base + x]);
+          }
+        }
+      }
+    }
+
+    function randomPgBandOps() {
+      const ops = { reverseX: false, reverseY: false, invert: false, shiftX: 0 };
+      const roll = Math.random();
+      if (roll < 0.2) ops.reverseX = true;
+      else if (roll < 0.36) ops.reverseY = true;
+      else if (roll < 0.52) ops.invert = true;
+      else if (roll < 0.7) {
+        ops.reverseX = true;
+        ops.invert = true;
+      } else if (roll < 0.86) {
+        ops.reverseY = true;
+        ops.shiftX = ((Math.random() - 0.5) * 24) | 0;
+      } else {
+        ops.shiftX = ((Math.random() - 0.5) * 32) | 0;
+      }
+      if (Math.random() < 0.3) ops.shiftX = ((Math.random() - 0.5) * 20) | 0;
+      return ops;
+    }
+
+    function nextPgBandHeight(remaining, baseH) {
+      if (remaining <= baseH * 0.5) return remaining;
+      const minH = Math.max(36, (baseH * 0.45) | 0);
+      const maxH = Math.max(minH + 10, (baseH * 1.4) | 0);
+      return Math.min(remaining, minH + ((Math.random() * (maxH - minH)) | 0));
+    }
+
+    function paintPgLedStratum(buf, w, yTop, yBottom, budgetStart) {
+      if (yBottom <= yTop || budgetStart <= 0) return;
+      const COL_P = 0xc8ff009d;
+      const COL_G = 0xc805ff2c;
+      const COL_P2 = 0xaaff009d;
+      const COL_G2 = 0xaa05ff2c;
+      let budget = budgetStart;
+
+      function dot(x, y, purple) {
+        if (budget <= 0) return false;
+        x |= 0;
+        y |= 0;
+        if (x < 0 || x >= w || y < yTop || y >= yBottom) return false;
+        budget -= 1;
+        const pick = Math.random() < 0.35;
+        buf[y * w + x] = purple ? (pick ? COL_P2 : COL_P) : pick ? COL_G2 : COL_G;
+        return true;
+      }
+
+      function rect(x, y, rw, rh, purple) {
+        x |= 0;
+        y |= 0;
+        rw = Math.max(1, Math.min(rw | 0, 10));
+        rh = Math.max(1, Math.min(rh | 0, 10));
+        for (let yy = y; yy < y + rh && budget > 0; yy++) {
+          for (let xx = x; xx < x + rw && budget > 0; xx++) dot(xx, yy, purple);
+        }
+      }
+
+      function hline(x0, x1, y, purple) {
+        y |= 0;
+        if (y < yTop || y >= yBottom) return;
+        if (x0 > x1) {
+          const t = x0;
+          x0 = x1;
+          x1 = t;
+        }
+        x0 |= 0;
+        x1 |= 0;
+        const span = x1 - x0 + 1;
+        if (span > 220) x1 = x0 + 219;
+        for (let x = x0; x <= x1 && budget > 0; x++) dot(x, y, purple);
+      }
+
+      function vline(x, y0, y1, purple) {
+        x |= 0;
+        y0 = Math.max(yTop, y0 | 0);
+        y1 = Math.min(yBottom - 1, y1 | 0);
+        if (y0 > y1) return;
+        if (y1 - y0 > 120) y1 = y0 + 120;
+        for (let y = y0; y <= y1 && budget > 0; y++) dot(x, y, purple);
+      }
+
+      function ledModule(mx, my, mw, mh) {
+        if (budget <= 0) return;
+        const mx1 = Math.min(w, mx + mw);
+        const my1 = Math.min(yBottom, my + mh);
+        const panelW = mx1 - mx;
+        const panelH = my1 - my;
+        if (panelW < 4 || panelH < 4 || my >= yBottom || my1 <= yTop) return;
+
+        const seam = Math.random() < 0.85;
+        if (seam) {
+          const edge = (Math.random() * 4) | 0;
+          const p = Math.random() < 0.5;
+          if (edge === 0) vline(mx, my, my1 - 1, p);
+          else if (edge === 1) vline(mx1 - 1, my, my1 - 1, !p);
+          else if (edge === 2) hline(mx, mx1 - 1, my, p);
+          else hline(mx, mx1 - 1, my1 - 1, !p);
+        }
+
+        const kind = (Math.random() * 9) | 0;
+        const dx = ((Math.random() - 0.5) * 14) | 0;
+        const dy = ((Math.random() - 0.5) * 10) | 0;
+        const localBudget = Math.min(budget, 320, (panelW * panelH * 0.35) | 0);
+
+        if (kind === 0) {
+          let spent = 0;
+          while (spent < localBudget && budget > 0) {
+            const px = mx + ((Math.random() * panelW) | 0);
+            const py = my + ((Math.random() * panelH) | 0);
+            if (!dot(px + dx, py + dy, Math.random() < 0.5)) break;
+            spent++;
+          }
+        } else if (kind === 1) {
+          const step = 1 + ((Math.random() * 2) | 0);
+          let lines = 0;
+          for (let yy = my; yy < my1 && budget > 0 && lines < 28; yy += step, lines++) {
+            if (Math.random() < 0.72) hline(mx, mx1 - 1, yy + dy, Math.random() < 0.5);
+          }
+        } else if (kind === 2) {
+          const step = 1 + ((Math.random() * 3) | 0);
+          let cols = 0;
+          for (let xx = mx; xx < mx1 && budget > 0 && cols < 24; xx += step, cols++) {
+            if (Math.random() < 0.68) vline(xx + dx, my, my1 - 1, Math.random() < 0.5);
+          }
+        } else if (kind === 3) {
+          const squares = 4 + ((Math.random() * 12) | 0);
+          for (let s = 0; s < squares && budget > 0; s++) {
+            const sz = 1 + ((Math.random() * 5) | 0);
+            const sx = mx + ((Math.random() * Math.max(1, panelW - sz)) | 0);
+            const sy = my + ((Math.random() * Math.max(1, panelH - sz)) | 0);
+            rect(sx + dx, sy + dy, sz, sz, Math.random() < 0.5);
+          }
+        } else if (kind === 4) {
+          const cell = 2 + ((Math.random() * 3) | 0);
+          let cells = 0;
+          for (let yy = my; yy < my1 && budget > 0 && cells < 70; yy += cell) {
+            for (let xx = mx; xx < mx1 && budget > 0 && cells < 70; xx += cell, cells++) {
+              if (((xx + yy) / cell) & 1) {
+                rect(xx + dx, yy + dy, cell, cell, Math.random() < 0.5);
+              }
+            }
+          }
+        } else if (kind === 5) {
+          const cols = 2 + ((Math.random() * 8) | 0);
+          for (let c = 0; c < cols && budget > 0; c++) {
+            const xx = mx + ((Math.random() * panelW) | 0);
+            vline(xx + dx, my, my1 - 1, Math.random() < 0.5);
+          }
+        } else if (kind === 6) {
+          const bands = 2 + ((Math.random() * 5) | 0);
+          for (let b = 0; b < bands && budget > 0; b++) {
+            const by = my + ((Math.random() * Math.max(1, panelH - 2)) | 0);
+            const bh = 1 + ((Math.random() * 3) | 0);
+            const shift = ((Math.random() - 0.5) * 28) | 0;
+            rect(mx + shift, by, panelW, bh, Math.random() < 0.5);
+          }
+        } else if (kind === 7) {
+          const deadY = my + ((Math.random() * Math.max(1, panelH - 4)) | 0);
+          const deadH = 1 + ((Math.random() * 4) | 0);
+          hline(mx, mx1 - 1, deadY, Math.random() < 0.5);
+          hline(mx, mx1 - 1, deadY + deadH, Math.random() >= 0.5);
+          let fuzz = 0;
+          while (fuzz < localBudget * 0.35 && budget > 0) {
+            if (!dot(mx + ((Math.random() * panelW) | 0), my + ((Math.random() * panelH) | 0), Math.random() < 0.5)) break;
+            fuzz++;
+          }
+        } else {
+          let yy = my;
+          let rows = 0;
+          while (yy < my1 && budget > 0 && rows < 22) {
+            const rowH = 1 + ((Math.random() * 2) | 0);
+            const rowShift = ((Math.random() - 0.5) * 24) | 0;
+            for (let xx = mx; xx < mx1 && budget > 0; xx += 1 + ((Math.random() * 2) | 0)) {
+              if (Math.random() < 0.55) dot(xx + rowShift, yy, Math.random() < 0.5);
+            }
+            yy += rowH;
+            rows++;
+          }
+        }
+      }
+
+      let py = yTop;
+      let modulePasses = 0;
+      while (py < yBottom && budget > 0 && modulePasses < 5) {
+        const modH = 14 + ((Math.random() * 40) | 0);
+        let px = 0;
+        while (px < w && budget > 0) {
+          const modW = 20 + ((Math.random() * 56) | 0);
+          ledModule(px, py, modW, modH);
+          px += modW;
+        }
+        py += modH;
+        modulePasses++;
+      }
+
+      const ruptures = 4 + ((Math.random() * 6) | 0);
+      for (let r = 0; r < ruptures && budget > 0; r++) {
+        const y = yTop + ((Math.random() * (yBottom - yTop)) | 0);
+        hline((Math.random() * w) | 0, (Math.random() * w) | 0, y, Math.random() < 0.5);
+      }
+
+      let spill = 0;
+      while (budget > 0 && spill < 5000) {
+        spill++;
+        if (!dot((Math.random() * w) | 0, yTop + ((Math.random() * (yBottom - yTop)) | 0), Math.random() < 0.5)) break;
+      }
+    }
+
+    function paintPgLedTile(buf, w, yTop, yBottom, bandBudget) {
+      const bandH = yBottom - yTop;
+      if (bandH < 1) return;
+      const strata = 6;
+      const strataN = Math.min(strata, Math.max(1, bandH));
+      const slice = Math.max(400, (bandBudget / strataN) | 0);
+      for (let si = 0; si < strataN; si++) {
+        const sy0 = yTop + ((si * bandH) / strataN) | 0;
+        let sy1 = si === strataN - 1 ? yBottom : (yTop + (((si + 1) * bandH) / strataN) | 0);
+        if (sy1 <= sy0) sy1 = sy0 + 1;
+        if (sy1 > yBottom) sy1 = yBottom;
+        paintPgLedStratum(buf, w, sy0, sy1, slice);
+      }
+    }
+
+    function paintPurpleGreenGlitchFlash(ctx, w, h) {
+      ensurePgFlashPixelBuffer(w, h);
+      if (!pgFlashImg) return;
+      const buf = pgFlashPx;
+      buf.fill(0xff000000);
+
+      const baseH = Math.max(52, pgFlashTileH);
+      const bands = [];
+      let y = 0;
+      while (y < h) {
+        const bandH = nextPgBandHeight(h - y, baseH);
+        bands.push({ y0: y, bandH });
+        y += bandH;
+      }
+      const perBand = Math.max(900, (PG_TILE_PIXEL_BUDGET / bands.length) | 0);
+
+      for (let i = 0; i < bands.length; i++) {
+        const { y0, bandH } = bands[i];
+        paintPgLedTile(buf, w, y0, y0 + bandH, perBand);
+        applyPgBandFx(buf, w, y0, bandH, randomPgBandOps());
+      }
+
+      ctx.putImageData(pgFlashImg, 0, 0);
+    }
+
+    function purpleGreenGlitchFlashFrame(now) {
+      if (now >= purpleGreenFlashEndAt) {
+        finishPurpleGreenGlitchFlash();
+        return;
+      }
+      const cv = document.getElementById("pg-glitch-flash");
+      const ctx = cv && cv.getContext("2d");
+      if (!cv || !ctx) {
+        finishPurpleGreenGlitchFlash();
+        return;
+      }
+      if (now >= purpleGreenFlashNextFrameAt) {
+        purpleGreenFlashNextFrameAt = now + 1000 / PG_FLASH_FPS;
+        try {
+          paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
+        } catch (err) {
+          console.error("purpleGreenGlitchFlash frame", err);
+          finishPurpleGreenGlitchFlash();
+          return;
+        }
+      }
+      if (visualSchedulerRunning && !document.hidden && visualSchedulerRafId === null) {
+        visualSchedulerRafId = requestAnimationFrame(visualSchedulerTick);
+      }
+      purpleGreenGlitchRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
+    }
+
+    function triggerPurpleGreenGlitchFlash() {
+      try {
+        const cv = document.getElementById("pg-glitch-flash");
+        if (!cv) return;
+        finishPurpleGreenGlitchFlash();
+        resizePurpleGreenGlitchFlash();
+        const ctx = cv.getContext("2d");
+        if (!ctx || cv.width < 1 || cv.height < 1) return;
+        cv.classList.add("is-active");
+        const now = performance.now();
+        const durationMs = pgGlitchRandomDurationMs();
+        purpleGreenFlashEndAt = now + durationMs;
+        purpleGreenFlashNextFrameAt = now;
+        purpleGreenFlashHideTimer = window.setTimeout(
+          finishPurpleGreenGlitchFlash,
+          durationMs + 32
+        );
+        paintPurpleGreenGlitchFlash(ctx, cv.width, cv.height);
+        purpleGreenFlashRafId = requestAnimationFrame(purpleGreenGlitchFlashFrame);
+      } catch (err) {
+        console.error("purpleGreenGlitchFlash", err);
+        finishPurpleGreenGlitchFlash();
+      }
+    }
+
+    function resizePurpleGreenGlitchFlash() {
+      const cv = document.getElementById("pg-glitch-flash");
+      if (!cv) return;
+      const vw = Math.max(320, window.innerWidth || 800);
+      const vh = Math.max(240, window.innerHeight || 600);
+      const scale = Math.min(1, PG_FLASH_MAX_W / vw, PG_FLASH_MAX_H / vh);
+      const bw = Math.max(320, Math.round(vw * scale));
+      const bh = Math.max(200, Math.round(vh * scale));
+      pgFlashTileH = Math.max(40, Math.round(PG_TILE_CSS_H * scale));
+      if (cv.width !== bw || cv.height !== bh) {
+        cv.width = bw;
+        cv.height = bh;
+        releasePgFlashPixelBuffer();
+        pgFlashRowTmp = null;
+        pgFlashRowTmpW = 0;
+      }
+      cv.style.width = `${vw}px`;
+      cv.style.height = `${vh}px`;
     }
 
     function scheduleScreenGlitch() {
@@ -1188,6 +3457,19 @@
         return;
       }
       document.body.classList.add("is-screen-glitching");
+      if (CAERNARVON_HELL_MODE) {
+        const shake = strength * (26 + Math.random() * 20);
+        const dx = (Math.random() - 0.5) * shake;
+        const dy = (Math.random() - 0.5) * shake;
+        const skew = (Math.random() - 0.5) * 7 * strength;
+        const scaleX = 1 + (Math.random() - 0.5) * 0.12 * strength;
+        const scaleY = 1 + (Math.random() - 0.5) * 0.06 * strength;
+        document.body.style.filter =
+          `contrast(${2.3 + Math.random() * 1.2}) brightness(${0.48 + Math.random() * 0.32}) saturate(1.15)`;
+        document.body.style.transform =
+          `translate3d(${dx}px, ${dy}px, 0) skewX(${skew}deg) scale(${scaleX}, ${scaleY})`;
+        return;
+      }
       const shake = strength * 16;
       const dx = (Math.random() - 0.5) * shake;
       const dy = (Math.random() - 0.5) * shake * 0.7;
@@ -1872,6 +4154,7 @@
     }
 
 
+    /*
     function appendArtistExpandTrigger(host, box, artistIndex, artist) {
       if (!artistPlatformEntries(artist).length) return;
       const btn = document.createElement("button");
@@ -1916,6 +4199,376 @@
         host.appendChild(a);
       });
     }
+    */
+
+    function artistGoogleSearchUrl(artist) {
+      const name = String(artist.name).trim();
+      if (name === "1905") {
+        return "https://www.google.com/search?q=19+05+dj";
+      }
+      if (name === "Niko S.") {
+        return "https://www.google.com/search?q=Niko+S.+dj";
+      }
+      if (name === "XOPOWO") {
+        return "https://www.google.com/search?q=Xopowo+music";
+      }
+      if (name === "Primary") {
+        return "https://www.google.com/search?q=Primary+music+(X-IMG)";
+      }
+      if (name === "SAAH") {
+        return "https://www.google.com/search?q=SAAH+dj";
+      }
+      if (name === "Casino Times") {
+        return "https://www.google.com/search?q=Casino+Times+electronic+music";
+      }
+      if (name === "Adam Curtain") {
+        return "https://www.google.com/search?q=Adam+Curtain+electronic+music";
+      }
+      if (name === "Pseudopolis") {
+        return "https://www.google.com/search?q=Pseudopolis+electronic+music";
+      }
+      if (name === "Reptant") {
+        return "https://www.google.com/search?q=Reptant+electronic+music";
+      }
+      if (name === "Roza Terenzi") {
+        return "https://www.google.com/search?q=Roza+Terenzi+electronic+music";
+      }
+      if (name === "Daichi") {
+        return "https://www.google.com/search?q=Daichi+electronic+music";
+      }
+      if (name === "Baby Rollen") {
+        return "https://www.google.com/search?q=Baby+Rollen+electronic+music";
+      }
+      if (name === "Anterra") {
+        return "https://www.google.com/search?q=Anterra+electronic+music";
+      }
+      if (name === "djfix") {
+        return "https://www.google.com/search?q=djfix+electronic+music";
+      }
+      if (name === "Tom Carruthers") {
+        return "https://www.google.com/search?q=Tom+Carruthers+electronic+music";
+      }
+      if (name === "N-Gynn") {
+        return "https://www.google.com/search?q=N-Gynn+electronic+music";
+      }
+      if (name === "Zeta Reticula") {
+        return "https://www.google.com/search?q=Zeta+Reticula+electronic+music";
+      }
+      if (name === "JG Outsider") {
+        return "https://www.google.com/search?q=JG+Outsider+electronic+music";
+      }
+      if (name === "Maenad Veyl") {
+        return "https://www.google.com/search?q=Maenad+Veyl+electronic+music";
+      }
+      if (name === "Dataintrång") {
+        return "https://www.google.com/search?q=Dataintr%C3%A5ng+electronic+music";
+      }
+      if (name === "Luke Eargoggle") {
+        return "https://www.google.com/search?q=Luke+Eargoggle+electronic+music";
+      }
+      if (name === "Weith") {
+        return "https://www.google.com/search?q=Weith+electronic+music";
+      }
+      if (name === "Xosar") {
+        return "https://www.google.com/search?q=Xosar+electronic+music";
+      }
+      if (name === "Comfort Cure") {
+        return "https://www.google.com/search?q=Comfort+Cure+electronic+music";
+      }
+      if (name === "Nefast Project") {
+        return "https://www.google.com/search?q=Nefast+Project+electronic+music";
+      }
+      if (name === "Dancing Plague") {
+        return "https://www.google.com/search?q=Dancing+Plague+electronic+music";
+      }
+      if (name === "With Shadows") {
+        return "https://www.google.com/search?q=With+Shadows+electronic+music";
+      }
+      if (name === "Soft Crash") {
+        return "https://www.google.com/search?q=Soft+Crash+electronic+music";
+      }
+      if (name === "Exhausted Modern") {
+        return "https://www.google.com/search?q=Exhausted+Modern+electronic+music";
+      }
+      if (name === "Annechoic") {
+        return "https://www.google.com/search?q=Annechoic+electronic+music";
+      }
+      if (name === "RNXRX") {
+        return "https://www.google.com/search?q=RNXRX+electronic+music";
+      }
+      if (name === "Sansibar") {
+        return "https://www.google.com/search?q=Sansibar+electronic+music";
+      }
+      if (name === "GLOAM") {
+        return "https://www.google.com/search?q=GLOAM+electronic+music";
+      }
+      if (name === "Fevr") {
+        return "https://www.google.com/search?q=Fevr+electronic+music";
+      }
+      if (name === "L.F.T.") {
+        return "https://www.google.com/search?q=L.F.T.+electronic+music+producer";
+      }
+      if (name === "Crossover Network") {
+        return "https://www.google.com/search?q=Crossover+Network+electronic+music";
+      }
+      if (name === "Brice Kelly") {
+        return "https://www.google.com/search?q=Brice+Kelly+electronic+music";
+      }
+      if (name === "THX") {
+        return "https://www.google.com/search?q=THX+electronic+music";
+      }
+      if (name === "Happy707") {
+        return "https://www.google.com/search?q=Happy707+electronic+music";
+      }
+      if (name === "Facets") {
+        return "https://www.google.com/search?q=Facets+electronic+music";
+      }
+      if (name === "Tronik Youth") {
+        return "https://www.google.com/search?q=Tronik+Youth+electronic+music";
+      }
+      if (name === "Velax") {
+        return "https://www.google.com/search?q=Velax+electronic+music";
+      }
+      if (name === "PANICO EN DIRECTO") {
+        return "https://www.google.com/search?q=PANICO+EN+DIRECTO+electronic+music";
+      }
+      if (name === "Ortorasce") {
+        return "https://www.google.com/search?q=Ortorasce+electronic+music";
+      }
+      if (name === "Greig Normaal") {
+        return "https://www.google.com/search?q=Greig+Normaal+electronic+music";
+      }
+      if (name === "White Magik") {
+        return "https://www.google.com/search?q=White+Magik+electronic+music";
+      }
+      if (name === "Randolph") {
+        return "https://www.google.com/search?q=Randolph+electronic+music";
+      }
+      if (name === "Mortimer") {
+        return "https://www.google.com/search?q=Mortimer+electronic+music";
+      }
+      if (name === "Karolina Bnv") {
+        return "https://www.google.com/search?q=Karolina+Bnv+electronic+music";
+      }
+      if (name === "Karina Jilaz") {
+        return "https://www.google.com/search?q=Karina+Jilaz+electronic+music";
+      }
+      if (name === "Elm") {
+        return "https://www.google.com/search?q=Elm+electronic+music";
+      }
+      if (name === "Dot Wall") {
+        return "https://www.google.com/search?q=Dot+Wall+electronic+music";
+      }
+      if (name === "Teral") {
+        return "https://www.google.com/search?q=Teral+electronic+music";
+      }
+      if (name === "Lakehop") {
+        return "https://www.google.com/search?q=Lakehop+electronic+music";
+      }
+      if (name === "Stanny Abram") {
+        return "https://www.google.com/search?q=Stanny+Abram+electronic+music";
+      }
+      if (name === "John Otis") {
+        return "https://www.google.com/search?q=John+Otis+electronic+music";
+      }
+      if (name === "Ali Schwarz") {
+        return "https://www.google.com/search?q=Ali+Schwarz+electronic+music";
+      }
+      if (name === "Clemens Neufeld") {
+        return "https://www.google.com/search?q=Clemens+Neufeld+electronic+music";
+      }
+      if (name === "Tim Taylor (Missile Records)") {
+        return "https://www.google.com/search?q=Tim+Taylor+%28Missile+Records%29+electronic+music";
+      }
+      if (name === "Aserrín") {
+        return "https://www.google.com/search?q=Aserr%C3%ADn+electronic+music";
+      }
+      if (name === "Gosub") {
+        return "https://www.google.com/search?q=Gosub+electronic+music";
+      }
+      if (name === "FOG MAN") {
+        return "https://www.google.com/search?q=FOG+MAN+electronic+music";
+      }
+      if (name === "Your Planet Is Next") {
+        return "https://www.google.com/search?q=Your+Planet+Is+Next+electronic+music";
+      }
+      if (name === "Terrestrial Access Network") {
+        return "https://www.google.com/search?q=Terrestrial+Access+Network+electronic+music";
+      }
+      if (name === "Hugo Carter") {
+        return "https://www.google.com/search?q=Hugo+Carter+electronic+music";
+      }
+      if (name === "Cuthead") {
+        return "https://www.google.com/search?q=Cuthead+electronic+music";
+      }
+      if (name === "Tal Fussman") {
+        return "https://www.google.com/search?q=Tal+Fussman+electronic+music";
+      }
+      if (name === "Yoürr") {
+        return "https://www.google.com/search?q=Yo%C3%BCrr+electronic+music";
+      }
+      if (name === "Shit Control") {
+        return "https://www.google.com/search?q=Shit+Control+electronic+music";
+      }
+      if (name === "Deemphasis") {
+        return "https://www.google.com/search?q=Deemphasis+electronic+music";
+      }
+      const q = `${artist.name} music`;
+      return `https://www.google.com/search?${new URLSearchParams({ q })}`;
+    }
+
+    function artistDiscoverTapExpandMode() {
+      return window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    }
+
+    function artistDiscoverPadCss(probe, yScale) {
+      const lineH = muteTextMetrics(probe, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+      return Math.max(1, Math.ceil(lineH * yScale));
+    }
+
+    function artistDiscoverRevealKey(artistIndex) {
+      return `${nowPlayingMixIndex}:${nowPlayingTrackIndex}:${artistIndex}`;
+    }
+
+    function isArtistDiscoverRevealed(artistIndex) {
+      return artistDiscoverRevealedKeys.has(artistDiscoverRevealKey(artistIndex));
+    }
+
+    function anyArtistDiscoverRevealed() {
+      if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return false;
+      const prefix = `${nowPlayingMixIndex}:${nowPlayingTrackIndex}:`;
+      for (const key of artistDiscoverRevealedKeys) {
+        if (key.startsWith(prefix)) return true;
+      }
+      return false;
+    }
+
+    function forEachArtistDiscoverLink(fn) {
+      if (!titleLinksHost) return;
+      titleLinksHost.querySelectorAll(".title-artist-discover").forEach((link) => {
+        const artistIndex = Number(link.dataset.artistIndex);
+        if (Number.isFinite(artistIndex)) fn(link, artistIndex);
+      });
+    }
+
+    function setArtistDiscoverHintActive(active) {
+      forEachArtistDiscoverLink((link, artistIndex) => {
+        link.classList.toggle("is-discover-hint", active);
+        syncArtistDiscoverRevealFromLink(link, artistIndex);
+      });
+    }
+
+    function runArtistDiscoverHintPulse() {
+      if (!titleLinksHost?.querySelector(".title-artist-discover")) return;
+      if (artistDiscoverHintHideTimer != null) {
+        window.clearTimeout(artistDiscoverHintHideTimer);
+        artistDiscoverHintHideTimer = null;
+      }
+      setArtistDiscoverHintActive(true);
+      artistDiscoverHintHideTimer = window.setTimeout(() => {
+        artistDiscoverHintHideTimer = null;
+        setArtistDiscoverHintActive(false);
+      }, ARTIST_DISCOVER_HINT_DURATION_MS);
+    }
+
+    function scheduleArtistDiscoverLoadHint() {
+      if (artistDiscoverHintBootScheduled) return;
+      artistDiscoverHintBootScheduled = true;
+      artistDiscoverHintShowTimer = window.setTimeout(() => {
+        artistDiscoverHintShowTimer = null;
+        runArtistDiscoverHintPulse();
+        artistDiscoverHintRepeatTimer = window.setInterval(
+          runArtistDiscoverHintPulse,
+          ARTIST_DISCOVER_HINT_REPEAT_MS
+        );
+      }, ARTIST_DISCOVER_HINT_DELAY_MS);
+    }
+
+    function syncArtistDiscoverRevealFromLink(link, artistIndex) {
+      const hoverReveal =
+        !artistDiscoverTapExpandMode() &&
+        (link.matches(":hover") || link.matches(":active"));
+      const on =
+        link.classList.contains("is-discover-hint") ||
+        link.classList.contains("is-expanded") ||
+        hoverReveal ||
+        link.matches(":focus-visible");
+      link.classList.toggle("is-reveal", on);
+      const key = artistDiscoverRevealKey(artistIndex);
+      const had = artistDiscoverRevealedKeys.has(key);
+      if (on) artistDiscoverRevealedKeys.add(key);
+      else artistDiscoverRevealedKeys.delete(key);
+      if (had !== on) visualMarkTitleDirty();
+    }
+
+    function appendArtistDiscoverLink(host, box, artist, artistIndex) {
+      const padTop = box.discoverPad ?? 0;
+      const scale = box.fontScale ?? 1;
+      const probe = layers.white.getContext("2d");
+      const discoverW =
+        muteTextMetrics(probe, "[DISCOVER", fontSize, TITLE_LETTER_SPACING).width * scale;
+      const bracketW =
+        muteTextMetrics(probe, "]", fontSize, TITLE_LETTER_SPACING).width * scale;
+      const nameW = Math.max(1, box.width);
+      const linkW = Math.max(nameW + bracketW, discoverW);
+
+      const a = document.createElement("a");
+      a.className = "title-artist-discover";
+      a.href = artistGoogleSearchUrl(artist);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.setAttribute("aria-label", `Discover ${artist.name} — search in Google`);
+      a.setAttribute("aria-expanded", "false");
+      a.dataset.artistIndex = String(artistIndex);
+      a.style.left = `${box.left}px`;
+      a.style.top = `${box.top - padTop}px`;
+      a.style.width = `${linkW}px`;
+      a.style.minWidth = `${linkW}px`;
+      a.style.height = `${Math.max(1, box.height + padTop)}px`;
+      a.style.fontSize = `${fontSize * scale}px`;
+
+      const stack = document.createElement("span");
+      stack.className = "title-artist-discover-stack";
+
+      const rowTop = document.createElement("span");
+      rowTop.className = "title-artist-discover-row-top";
+      rowTop.textContent = "[DISCOVER";
+
+      const rowName = document.createElement("span");
+      rowName.className = "title-artist-discover-row-name";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "title-artist-discover-name";
+      nameSpan.setAttribute("aria-hidden", "true");
+      nameSpan.textContent = artist.name.toUpperCase();
+
+      const bracketClose = document.createElement("span");
+      bracketClose.className = "title-artist-discover-bracket-close";
+      bracketClose.textContent = "]";
+
+      rowName.append(nameSpan, bracketClose);
+      stack.append(rowTop, rowName);
+      a.appendChild(stack);
+
+      a.addEventListener("click", (e) => {
+        if (!artistDiscoverTapExpandMode()) return;
+        if (!a.classList.contains("is-expanded")) {
+          e.preventDefault();
+          e.stopPropagation();
+          a.classList.add("is-expanded");
+          a.setAttribute("aria-expanded", "true");
+          syncArtistDiscoverRevealFromLink(a, artistIndex);
+          visualMarkTitleDirty();
+          return;
+        }
+      });
+
+      ["mouseenter", "mouseleave", "focusin", "focusout"].forEach((evt) => {
+        a.addEventListener(evt, () => syncArtistDiscoverRevealFromLink(a, artistIndex));
+      });
+
+      host.appendChild(a);
+    }
 
 
     function titleDropdownPadDev(bctx, track) {
@@ -1946,15 +4599,15 @@
     }
 
     function artistPlatformStackHeight(bctx, lineCount) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, HUD_LETTER_SPACING, false).height;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
       const n = Math.max(0, lineCount ?? ARTIST_PLATFORM_ORDER.length);
       return n > 0 ? artistPlatformLineStep(lineH) * n : 0;
     }
 
     function drawArtistPlatformStacks(bctx, regions, fillStyle) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, HUD_LETTER_SPACING, false).height;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
       const step = artistPlatformLineStep(lineH);
-      bctx.letterSpacing = HUD_LETTER_SPACING;
+      bctx.letterSpacing = TITLE_LETTER_SPACING;
       bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
       bctx.textAlign = "left";
@@ -1993,11 +4646,11 @@
     }
 
     function artistPlatformBaselines(region, bctx, artist) {
-      const lineH = muteTextMetrics(bctx, "Hg", fontSize, HUD_LETTER_SPACING, false).height;
+      const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
       const step = artistPlatformLineStep(lineH);
       const entries = artistPlatformEntries(artist);
       return entries.map((entry, index) => {
-        const metrics = muteTextMetrics(bctx, entry.label, fontSize, HUD_LETTER_SPACING, false);
+        const metrics = muteTextMetrics(bctx, entry.label, fontSize, TITLE_LETTER_SPACING);
         return {
           label: entry.label,
           href: entry.href,
@@ -2013,15 +4666,14 @@
       titleDropdownPadCss = titleDropdownPadCssForTrack(track, probe);
       const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      fontSize = CAERNARVON_FULL_BLEED_TITLE
-        ? computeCaernarvonTitleFontSize(probe, cssW, cssH - titleDropdownPadCss)
-        : FIXED_FONT_PX;
+      fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
       syncTitleVerticalPosition();
       layoutTitleLinks(track);
       visualMarkTitleDirty();
     }
 
+    /*
     function toggleArtistExpand(artistIndex) {
       if (nowPlayingMixIndex < 0 || nowPlayingTrackIndex < 0) return;
       const key = artistExpandKey(nowPlayingMixIndex, nowPlayingTrackIndex, artistIndex);
@@ -2031,6 +4683,7 @@
         broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
       );
     }
+    */
 
     function drawPlainTitleText(bctx, text, x, y, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
@@ -2046,9 +4699,8 @@
     function drawArtistColumnInk(bctx, artist, artistIndex, x, baselineY, fillStyle) {
       const label = artist.name.toUpperCase();
       const nameMetrics = muteTextMetrics(bctx, label, fontSize, TITLE_LETTER_SPACING);
-      bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = titleInkFontOf(fontSize);
       drawLabeledLine(bctx, label, x, baselineY, nameMetrics, fontSize, fillStyle, titlePanel);
+      /* Legacy artist social platform ink (expand menu) — disabled for Artist Discovery links.
       if (!isArtistExpanded(artistIndex)) return;
       const lineH = nameMetrics.height;
       const step = artistPlatformLineStep(lineH);
@@ -2057,6 +4709,7 @@
         const y = artistPlatformBaselineY(baselineY, step, index, entries.length);
         drawPlainTitleText(bctx, entry.label, x, y, fillStyle);
       });
+      */
     }
 
     function titleSegmentWidth(bctx, text) {
@@ -2092,9 +4745,17 @@
       return { artists, gap, song };
     }
 
+    function drawArtistDiscoverInkAt(bctx, nameX, nameW, baselineY, fillStyle, allowDiscoverLabel = true) {
+      if (allowDiscoverLabel) {
+        const lineH = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING).height;
+        drawPlainTitleText(bctx, "[DISCOVER", nameX, baselineY - lineH, fillStyle);
+      }
+      drawPlainTitleText(bctx, "]", nameX + nameW, baselineY, fillStyle);
+    }
+
     function drawTitleInkArtistsOnly(bctx, track, textXDev, textY, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = titleInkFontOf(fontSize);
+      bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
       bctx.textAlign = "left";
       bctx.textBaseline = "alphabetic";
@@ -2123,7 +4784,139 @@
         x += nameW;
       });
       clearVcrTextSoftness(bctx);
-      drawArtistPlatformStacks(bctx, regions, fillStyle);
+      regions.forEach((region) => {
+        if (isArtistDiscoverRevealed(region.artistIndex)) {
+          drawArtistDiscoverInkAt(
+            bctx,
+            region.x,
+            region.w,
+            region.baselineY,
+            fillStyle,
+          );
+        }
+      });
+      // drawArtistPlatformStacks(bctx, regions, fillStyle);
+    }
+
+    function drawInkSegmentHudHighlight(bctx, x, textY, w, metrics) {
+      const inset = hudPanelInsets(fontSize);
+      const barX = x - inset.x;
+      const barY = textY - metrics.ascent - inset.y;
+      const barW = w + inset.x * 2;
+      const barH = metrics.height + inset.y * 2;
+      drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
+    }
+
+    function drawTitleLineHudHighlights(bctx, track, songUpper, textXDev, textY, block, blockTop) {
+      if (!anyArtistDiscoverRevealed()) {
+        drawHudHighlight(
+          bctx,
+          textXDev - block.inset.x,
+          blockTop,
+          block.blockW,
+          block.blockH,
+          titlePanel
+        );
+        return;
+      }
+      const metrics = block.metrics;
+      let x = textXDev;
+      track.artists.forEach((artist, index) => {
+        if (index > 0) {
+          const sep = ", ";
+          const sepW = titleSegmentWidth(bctx, sep);
+          if (!isArtistDiscoverRevealed(index - 1) && !isArtistDiscoverRevealed(index)) {
+            drawInkSegmentHudHighlight(bctx, x, textY, sepW, metrics);
+          }
+          x += sepW;
+        }
+        const label = artist.name.toUpperCase();
+        const w = titleSegmentWidth(bctx, label);
+        if (!isArtistDiscoverRevealed(index)) {
+          drawInkSegmentHudHighlight(bctx, x, textY, w, metrics);
+        }
+        x += w;
+      });
+      drawTitleSongHudHighlight(bctx, track, songUpper, textXDev, textY);
+    }
+
+    function drawMobileTitleHudHighlights(bctx, mobile, blockTop, w, track) {
+      const blockLeft = (w - mobile.blockW) / 2;
+      const anchorH = mobile.anchorBlockH || mobile.blockH;
+      if (!track || !anyArtistDiscoverRevealed()) {
+        drawHudHighlight(bctx, blockLeft, blockTop, mobile.blockW, anchorH, titlePanel);
+        return;
+      }
+      const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
+      regions.forEach((region) => {
+        if (isArtistDiscoverRevealed(region.artistIndex)) return;
+        const inset = mobile.inset;
+        const bandTop = region.baselineY - mobile.lineMetrics.ascent;
+        drawHudHighlight(
+          bctx,
+          region.x - inset.x,
+          bandTop - inset.y,
+          region.w + inset.x * 2,
+          mobile.lineH + inset.y * 2,
+          titlePanel
+        );
+      });
+      drawMobileSongHudHighlight(bctx, mobile, blockTop, w);
+    }
+
+    function titleDiscoverRevealEndX(bctx, track, textXDev) {
+      let x = textXDev;
+      let revealEnd = textXDev;
+      const bracketW = titleSegmentWidth(bctx, "]");
+      const letterSpaceW = titleSegmentWidth(bctx, " ");
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(bctx, ", ");
+        const nameW = titleSegmentWidth(bctx, artist.name.toUpperCase());
+        if (isArtistDiscoverRevealed(index)) {
+          revealEnd = Math.max(revealEnd, x + nameW + bracketW + letterSpaceW);
+        }
+        x += nameW;
+      });
+      return revealEnd;
+    }
+
+    function drawTitleSongHudHighlight(bctx, track, songUpper, textXDev, textY) {
+      let x = textXDev;
+      track.artists.forEach((artist, index) => {
+        if (index > 0) x += titleSegmentWidth(bctx, ", ");
+        x += titleSegmentWidth(bctx, artist.name.toUpperCase());
+      });
+      const gapStart = x;
+      const gap = "   ";
+      const gapW = titleSegmentWidth(bctx, gap);
+      const songTextStart = gapStart + gapW;
+      const songW = titleSegmentWidth(bctx, songUpper);
+      const inset = hudPanelInsets(fontSize);
+      const metrics = muteTextMetrics(bctx, songUpper, fontSize, TITLE_LETTER_SPACING);
+      const barY = textY - metrics.ascent - inset.y;
+      const barH = metrics.height + inset.y * 2;
+      let barX = gapStart - inset.x;
+      let barW = gapW + songW + inset.x * 2;
+      if (anyArtistDiscoverRevealed()) {
+        const revealEnd = titleDiscoverRevealEndX(bctx, track, textXDev);
+        barX = Math.max(revealEnd, songTextStart);
+        barW = Math.max(0, songTextStart + songW + inset.x - barX);
+      }
+      if (barW <= 0) return;
+      drawHudHighlight(bctx, barX, barY, barW, barH, titlePanel);
+    }
+
+    function drawMobileSongHudHighlight(bctx, mobile, blockTop, w) {
+      if (!mobile.songLines.length) return;
+      const songStartY = mobileSongStartYDev(blockTop, mobile);
+      const contentH =
+        mobile.songLines.length * mobile.lineH +
+        Math.max(0, mobile.songLines.length - 1) * mobile.lineGap;
+      const blockLeft = (w - mobile.blockW) / 2;
+      const inset = mobile.inset;
+      const barY = songStartY - mobile.lineMetrics.ascent - inset.y;
+      const barH = contentH + inset.y * 2;
+      drawHudHighlight(bctx, blockLeft, barY, mobile.blockW, barH, titlePanel);
     }
 
     function drawTitleInkSegments(bctx, track, songUpper, textXDev, textY, fillStyle) {
@@ -2134,9 +4927,23 @@
         x += titleSegmentWidth(bctx, artist.name.toUpperCase());
       });
       const gap = "   ";
+      const gapStart = x;
+      const gapW = titleSegmentWidth(bctx, gap);
+      const gapEnd = gapStart + gapW;
+      let gapDrawX = gapStart;
+      if (anyArtistDiscoverRevealed()) {
+        gapDrawX = Math.max(gapStart, titleDiscoverRevealEndX(bctx, track, textXDev));
+      }
       applyVcrTextSoftness(bctx);
-      bctx.fillText(gap, x, textY);
-      x += titleSegmentWidth(bctx, gap);
+      if (gapDrawX < gapEnd) {
+        const spaceW = titleSegmentWidth(bctx, " ");
+        let sx = gapDrawX;
+        while (sx + spaceW * 0.45 <= gapEnd) {
+          bctx.fillText(" ", sx, textY);
+          sx += spaceW;
+        }
+      }
+      x = gapEnd;
       bctx.fillText(songUpper, x, textY);
       clearVcrTextSoftness(bctx);
     }
@@ -2227,7 +5034,8 @@
           mobile.lineMetrics,
           lineIndex,
           mobile.lineH,
-          mobile.lineGap
+          mobile.lineGap,
+          mobile.discoverHeadroom || 0
         );
         regions.push({
           x: Math.min(xStartDev, xEndDev),
@@ -2258,9 +5066,24 @@
       const midYDev = titleContentMidY(canvas.height, padDev);
       const anchorH = mobile.anchorBlockH || mobile.blockH;
       const blockTopDev = midYDev - anchorH / 2;
+      const discoverPad = artistDiscoverPadCss(probe, yScale);
       eachArtistMobileRegion(track, probe, mobile, blockTopDev, wDev).forEach((region) => {
         const bandTop = (region.baselineY - mobile.lineMetrics.ascent) * yScale;
         const bandH = mobile.lineH * yScale;
+        appendArtistDiscoverLink(
+          titleLinksHost,
+          {
+            left: region.x * xScale,
+            top: bandTop,
+            width: Math.max(1, region.w * xScale),
+            height: bandH,
+            discoverPad,
+            fontScale: yScale
+          },
+          region.artist,
+          region.artistIndex
+        );
+        /*
         appendArtistExpandTrigger(
           titleLinksHost,
           {
@@ -2275,6 +5098,7 @@
         if (isArtistExpanded(region.artistIndex)) {
           appendArtistPlatformLinkRows(titleLinksHost, region, region.artist, probe, xScale, yScale);
         }
+        */
       });
 
       const songStartY = mobileSongStartYDev(blockTopDev, mobile);
@@ -2298,10 +5122,6 @@
       if (!titleLinksHost || !canvas) return;
       titleLinksHost.innerHTML = "";
 
-      if (CAERNARVON_FULL_BLEED_TITLE) {
-        layoutTitleLinksCaernarvon(track);
-        return;
-      }
       if (useWrappedTitleLayout()) {
         layoutTitleLinksMobile(track);
         return;
@@ -2338,8 +5158,23 @@
       addShield("title-gap-shield", toCss(segs.gap.x, segs.gap.w));
       addShield("title-song-shield", toCss(segs.song.x, segs.song.w));
 
+      const discoverPad = artistDiscoverPadCss(probe, yScale);
       segs.artists.forEach((seg, artistIndex) => {
         const box = toCss(seg.x, seg.w);
+        appendArtistDiscoverLink(
+          titleLinksHost,
+          {
+            left: box.left,
+            top: bandTop,
+            width: Math.max(1, box.width),
+            height: bandH,
+            discoverPad,
+            fontScale: yScale
+          },
+          track.artists[artistIndex],
+          artistIndex
+        );
+        /*
         appendArtistExpandTrigger(
           titleLinksHost,
           { left: box.left, top: bandTop, width: Math.max(1, box.width), height: bandH },
@@ -2357,11 +5192,13 @@
             yScale
           );
         }
+        */
       });
     }
 
     function applyNowPlaying(track) {
       expandedArtists.clear();
+      artistDiscoverRevealedKeys.clear();
       titleDropdownPadCss = 0;
       const artistLine = artistLineFor(track);
       artistText = artistLine.toUpperCase();
@@ -2624,6 +5461,9 @@
     }
 
     const scannerPhosphorRgb = [132, 255, 178];
+    const scannerGridRgb = [0, 95, 48];
+    const scannerGlowRgb = [45, 255, 125];
+    const scannerSweepRgb = [150, 255, 190];
 
     function scannerPhosphorRgba(a, channelAlpha = 1) {
       const [r, g, b] = scannerPhosphorRgb;
@@ -2638,7 +5478,8 @@
       bctx.clip();
 
       const step = Math.max(2, Math.round(plot.width / 22));
-      bctx.strokeStyle = `rgba(0, 95, 48, ${0.22 * channelAlpha})`;
+      const [gridR, gridG, gridB] = scannerGridRgb;
+      bctx.strokeStyle = `rgba(${gridR}, ${gridG}, ${gridB}, ${0.22 * channelAlpha})`;
       bctx.lineWidth = 1;
       for (let x = plot.x; x < plot.x + plot.width; x += step) {
         bctx.beginPath();
@@ -2669,7 +5510,8 @@
         const glowW = lw * (thin ? 1.15 : 1.55);
         const coreBoost = thin ? 0.85 : 1;
 
-        bctx.fillStyle = `rgba(45, 255, 125, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
+        const [glowR, glowG, glowB] = scannerGlowRgb;
+        bctx.fillStyle = `rgba(${glowR}, ${glowG}, ${glowB}, ${(0.03 + v * 0.2) * (0.7 + widthT * 0.55) * channelAlpha})`;
         bctx.fillRect(x - glowW / 2, plotTop, glowW, plotH);
 
         const core = bctx.createLinearGradient(0, plotTop, 0, plotBottom);
@@ -2706,7 +5548,8 @@
       }
 
       const sweepX = plot.x + plot.width - 1;
-      bctx.strokeStyle = `rgba(150, 255, 190, ${0.5 * channelAlpha})`;
+      const [swR, swG, swB] = scannerSweepRgb;
+      bctx.strokeStyle = `rgba(${swR}, ${swG}, ${swB}, ${0.5 * channelAlpha})`;
       bctx.lineWidth = 1;
       bctx.beginPath();
       bctx.moveTo(sweepX, plotTop);
@@ -2809,45 +5652,288 @@
 
       scheduleTitleGlitch();
       scheduleScreenGlitch();
+      window.addEventListener("resize", resizePurpleGreenGlitchFlash);
+      resizePurpleGreenGlitchFlash();
     }
 
-    const colors = {
-      white: "rgba(205, 255, 228, 0.96)",
-      red: "rgba(120, 185, 155, 0.14)",
-      cyan: "rgba(105, 200, 170, 0.11)"
+    // UI palette presets — baseline from d452d66; alt1 → 8321879; alt2 → 78ca13e
+    const UI_PALETTE_PRESETS = {
+      baseline: {
+        colors: {
+          white: "rgba(205, 255, 228, 0.96)",
+          red: "rgba(120, 185, 155, 0.14)",
+          cyan: "rgba(105, 200, 170, 0.11)"
+        },
+        hudGrayColors: {
+          white: "rgba(178, 186, 192, 0.96)",
+          red: "rgba(165, 172, 178, 0.07)",
+          cyan: "rgba(168, 178, 186, 0.09)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(132, 255, 178, 0.94)",
+          red: "rgba(92, 228, 138, 0.12)",
+          cyan: "rgba(108, 255, 196, 0.1)"
+        },
+        titleColors: {
+          white: "rgba(255, 108, 108, 0.98)",
+          red: "rgba(230, 70, 70, 0.14)",
+          cyan: "rgba(255, 140, 120, 0.1)"
+        },
+        titlePanel: {
+          fill: "rgba(58, 14, 18, 0.97)",
+          border: "rgba(118, 36, 44, 0.8)"
+        },
+        scannerPhosphorRgb: [132, 255, 178],
+        scannerGridRgb: [0, 95, 48],
+        scannerGlowRgb: [45, 255, 125],
+        scannerSweepRgb: [150, 255, 190],
+        timeSludgeUseAccentGreen: false,
+        glitchSpeckStyle: "baseline",
+        vcrTextShadowFallback: "rgba(205, 255, 228, 0.9)",
+        focusOutline: "rgba(255, 255, 255, 0.45)"
+      },
+      alt1: {
+        colors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.11)"
+        },
+        hudGrayColors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.07)",
+          cyan: "rgba(157, 0, 255, 0.09)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(157, 0, 255, 0.94)",
+          red: "rgba(157, 0, 255, 0.12)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titleColors: {
+          white: "rgba(157, 0, 255, 0.98)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titlePanel: {
+          fill: "rgba(58, 14, 18, 0.97)",
+          border: "rgba(118, 36, 44, 0.8)"
+        },
+        scannerPhosphorRgb: [157, 0, 255],
+        scannerGridRgb: [72, 0, 118],
+        scannerGlowRgb: [157, 0, 255],
+        scannerSweepRgb: [157, 0, 255],
+        timeSludgeUseAccentGreen: false,
+        glitchSpeckStyle: "purple",
+        vcrTextShadowFallback: "rgba(157, 0, 255, 0.9)",
+        focusOutline: "rgba(157, 0, 255, 0.45)"
+      },
+      hell: {
+        colors: {
+          white: "rgba(255, 36, 28, 0.96)",
+          red: "rgba(160, 0, 0, 0.26)",
+          cyan: "rgba(0, 0, 0, 0.34)"
+        },
+        hudGrayColors: {
+          white: "rgba(255, 42, 32, 0.94)",
+          red: "rgba(120, 0, 0, 0.16)",
+          cyan: "rgba(0, 0, 0, 0.2)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(255, 40, 30, 0.94)",
+          red: "rgba(190, 0, 0, 0.2)",
+          cyan: "rgba(0, 0, 0, 0.22)"
+        },
+        titleColors: {
+          white: "rgba(255, 44, 34, 0.98)",
+          red: "rgba(150, 0, 0, 0.22)",
+          cyan: "rgba(80, 0, 0, 0.18)"
+        },
+        titlePanel: {
+          fill: "rgba(48, 0, 0, 0.97)",
+          border: "rgba(170, 28, 28, 0.88)"
+        },
+        scannerPhosphorRgb: [255, 52, 38],
+        scannerGridRgb: [102, 0, 0],
+        scannerGlowRgb: [255, 42, 32],
+        scannerSweepRgb: [255, 32, 24],
+        timeSludgeUseAccentGreen: false,
+        glitchSpeckStyle: "hell",
+        vcrTextShadowFallback: "rgba(255, 78, 58, 0.9)",
+        focusOutline: "rgba(255, 90, 70, 0.52)"
+      },
+      alt2: {
+        colors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.11)"
+        },
+        hudGrayColors: {
+          white: "rgba(157, 0, 255, 0.96)",
+          red: "rgba(157, 0, 255, 0.07)",
+          cyan: "rgba(157, 0, 255, 0.09)"
+        },
+        scannerGlitchColors: {
+          white: "rgba(157, 0, 255, 0.94)",
+          red: "rgba(157, 0, 255, 0.12)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titleColors: {
+          white: "rgba(157, 0, 255, 0.98)",
+          red: "rgba(157, 0, 255, 0.14)",
+          cyan: "rgba(157, 0, 255, 0.1)"
+        },
+        titlePanel: {
+          fill: "rgba(44, 255, 5, 0.22)",
+          border: "rgba(44, 255, 5, 0.8)"
+        },
+        scannerPhosphorRgb: [157, 0, 255],
+        scannerGridRgb: [72, 0, 118],
+        scannerGlowRgb: [157, 0, 255],
+        scannerSweepRgb: [157, 0, 255],
+        timeSludgeUseAccentGreen: true,
+        glitchSpeckStyle: "purple",
+        vcrTextShadowFallback: "rgba(157, 0, 255, 0.9)",
+        focusOutline: "rgba(157, 0, 255, 0.45)"
+      }
     };
 
-    const hudGrayColors = {
-      white: "rgba(178, 186, 192, 0.96)",
-      red: "rgba(165, 172, 178, 0.07)",
-      cyan: "rgba(168, 178, 186, 0.09)"
+    const colors = { ...UI_PALETTE_PRESETS.hell.colors };
+    const hudGrayColors = { ...UI_PALETTE_PRESETS.hell.hudGrayColors };
+    const accentHudGreenColors = {
+      white: "rgba(44, 255, 5, 0.96)",
+      red: "rgba(44, 255, 5, 0.07)",
+      cyan: "rgba(44, 255, 5, 0.09)"
     };
-
-    const scannerGlitchColors = {
-      white: "rgba(132, 255, 178, 0.94)",
-      red: "rgba(92, 228, 138, 0.12)",
-      cyan: "rgba(108, 255, 196, 0.1)"
-    };
+    const scannerGlitchColors = { ...UI_PALETTE_PRESETS.hell.scannerGlitchColors };
 
     const hudPanel = {
-      fill: "rgba(18, 20, 24, 0.97)",
-      border: "rgba(38, 40, 46, 0.72)"
+      fill: "rgba(36, 4, 4, 0.97)",
+      border: "rgba(120, 22, 22, 0.78)"
     };
 
-    const titleColors = {
-      white: "rgba(255, 108, 108, 0.98)",
-      red: "rgba(230, 70, 70, 0.14)",
-      cyan: "rgba(255, 140, 120, 0.1)"
-    };
+    const titleColors = { ...UI_PALETTE_PRESETS.hell.titleColors };
+    const titlePanel = { ...UI_PALETTE_PRESETS.hell.titlePanel };
 
-    const titlePanel = {
-      fill: "rgba(58, 14, 18, 0.97)",
-      border: "rgba(118, 36, 44, 0.8)"
-    };
+    let uiTimeSludgeUseAccentGreen = false;
+    let uiGlitchSpeckStyle = CAERNARVON_HELL_MODE ? "hell" : "baseline";
+    let uiVcrTextShadowFallback = UI_PALETTE_PRESETS.hell.vcrTextShadowFallback;
+    let uiPalettePhase = "hell";
+    let uiPaletteNextBurstAtMs = 0;
+    let uiPaletteBurstSeq = 0;
+    let uiPaletteScheduledAfterSeq = -1;
+    const UI_PALETTE_WAIT_MIN_MS = 10 * 1000;
+    const UI_PALETTE_WAIT_MAX_MS = 12 * 60 * 1000;
+    const UI_PALETTE_ALT1_MS = 400;
+    const UI_PALETTE_ALT2_MS = 100;
+    const UI_PALETTE_BURST_MS = UI_PALETTE_ALT1_MS + UI_PALETTE_ALT2_MS;
+
+    function randomUiPaletteWaitMs() {
+      return (
+        UI_PALETTE_WAIT_MIN_MS +
+        Math.random() * (UI_PALETTE_WAIT_MAX_MS - UI_PALETTE_WAIT_MIN_MS)
+      );
+    }
+
+    function scheduleNextUiPaletteBurst(fromMs) {
+      uiPaletteNextBurstAtMs = fromMs + randomUiPaletteWaitMs();
+      uiPaletteBurstSeq += 1;
+    }
+
+    function assignChannelPalette(target, source) {
+      target.white = source.white;
+      target.red = source.red;
+      target.cyan = source.cyan;
+    }
+
+    function applyUiPalette(preset) {
+      assignChannelPalette(colors, preset.colors);
+      assignChannelPalette(hudGrayColors, preset.hudGrayColors);
+      assignChannelPalette(scannerGlitchColors, preset.scannerGlitchColors);
+      assignChannelPalette(titleColors, preset.titleColors);
+      titlePanel.fill = preset.titlePanel.fill;
+      titlePanel.border = preset.titlePanel.border;
+      scannerPhosphorRgb[0] = preset.scannerPhosphorRgb[0];
+      scannerPhosphorRgb[1] = preset.scannerPhosphorRgb[1];
+      scannerPhosphorRgb[2] = preset.scannerPhosphorRgb[2];
+      scannerGridRgb[0] = preset.scannerGridRgb[0];
+      scannerGridRgb[1] = preset.scannerGridRgb[1];
+      scannerGridRgb[2] = preset.scannerGridRgb[2];
+      scannerGlowRgb[0] = preset.scannerGlowRgb[0];
+      scannerGlowRgb[1] = preset.scannerGlowRgb[1];
+      scannerGlowRgb[2] = preset.scannerGlowRgb[2];
+      scannerSweepRgb[0] = preset.scannerSweepRgb[0];
+      scannerSweepRgb[1] = preset.scannerSweepRgb[1];
+      scannerSweepRgb[2] = preset.scannerSweepRgb[2];
+      uiTimeSludgeUseAccentGreen = preset.timeSludgeUseAccentGreen;
+      uiGlitchSpeckStyle = preset.glitchSpeckStyle;
+      uiVcrTextShadowFallback = preset.vcrTextShadowFallback;
+      document.documentElement.style.setProperty("--ui-focus-outline", preset.focusOutline);
+      document.documentElement.style.setProperty("--title-ink-color", preset.titleColors.white);
+    }
+
+    function hudTimeSludgeInk(name) {
+      const palette = uiTimeSludgeUseAccentGreen ? accentHudGreenColors : hudGrayColors;
+      return palette[name];
+    }
+
+    function uiGlitchSpeckFill(bright, soft) {
+      if (uiGlitchSpeckStyle === "hell") {
+        return bright
+          ? `rgba(255, ${24 + Math.random() * 24}, ${16 + Math.random() * 16}, ${0.45 + Math.random() * (soft ? 0.5 : 0.45)})`
+          : `rgba(0, 0, 0, ${0.5 + Math.random() * (soft ? 0.4 : 0.35)})`;
+      }
+      if (uiGlitchSpeckStyle === "purple") {
+        return bright
+          ? `rgba(200, 80, 255, ${0.35 + Math.random() * (soft ? 0.5 : 0.45)})`
+          : `rgba(157, 0, 255, ${0.4 + Math.random() * (soft ? 0.4 : 0.35)})`;
+      }
+      return bright
+        ? `rgba(255, 255, 255, ${0.35 + Math.random() * (soft ? 0.5 : 0.45)})`
+        : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * (soft ? 0.4 : 0.35)})`;
+    }
+
+    function uiGlitchTrackingFill() {
+      if (uiGlitchSpeckStyle === "hell") return "rgba(255, 45, 35, 0.45)";
+      return uiGlitchSpeckStyle === "purple"
+        ? "rgba(157, 0, 255, 0.35)"
+        : "rgba(255, 255, 255, 0.35)";
+    }
+
+    function resolveUiPalettePhase(nowMs) {
+      if (nowMs < uiPaletteNextBurstAtMs) return "baseline";
+      const elapsed = nowMs - uiPaletteNextBurstAtMs;
+      if (elapsed >= UI_PALETTE_BURST_MS) return "baseline";
+      if (elapsed < UI_PALETTE_ALT1_MS) return "alt1";
+      return "alt2";
+    }
+
+    function syncUiPaletteCycle(nowMs) {
+      if (CAERNARVON_HELL_MODE) return false;
+      const burstEnd = uiPaletteNextBurstAtMs + UI_PALETTE_BURST_MS;
+      if (nowMs >= burstEnd && uiPaletteScheduledAfterSeq !== uiPaletteBurstSeq) {
+        uiPaletteScheduledAfterSeq = uiPaletteBurstSeq;
+        scheduleNextUiPaletteBurst(nowMs);
+      }
+
+      const phase = resolveUiPalettePhase(nowMs);
+      if (phase === uiPalettePhase) return false;
+      uiPalettePhase = phase;
+      applyUiPalette(UI_PALETTE_PRESETS[phase]);
+      visualMarkAllDirty();
+      return true;
+    }
+
+    function repaintUiPaletteSurfaces(now) {
+      tickTitleVisual(now);
+      tickDatetimeVisual();
+      tickMuteVisual();
+      tickSludgeVisual();
+      tickDockBarVisual();
+      tickScannerVisual();
+    }
 
     const mutePanel = {
-      fill: "rgba(48, 38, 6, 0.97)",
-      border: "rgba(130, 100, 28, 0.82)"
+      fill: "rgba(52, 6, 6, 0.97)",
+      border: "rgba(160, 32, 32, 0.85)"
     };
 
     function makeLayerSetFrom(palette) {
@@ -2897,9 +5983,9 @@
     const PLAY_HIDDEN_MS = 300;
     const DOT_SIZE_SCALES = [0.25, 0.5, 1];
 
-    const hudFontFamily = '"IBM Plex Mono", monospace';
-    const titleInkFontFamily = '"Old English Gothic Pixel", "IBM Plex Mono", monospace';
-    const titleFont = titleInkFontFamily;
+    const titleFont = CAERNARVON_HELL_MODE
+      ? '"Cs Bonfuse Refracted", "IBM Plex Mono", monospace'
+      : '"IBM Plex Mono", monospace';
     const TITLE_LETTER_SPACING = "0.11em";
     const ARTIST_PLATFORM_ORDER = ["AM", "AP", "BC", "BP", "DC", "DZ", "FB", "IG", "MO", "RA", "SC", "SP", "VK", "WEB", "X", "YM", "YT"];
     const ARTIST_PLATFORM_LABELS = {
@@ -2942,11 +6028,7 @@
     let frozenMuteBar = { left: 0, width: 0 };
 
     function fontOf(size) {
-      return `400 ${size}px ${hudFontFamily}`;
-    }
-
-    function titleInkFontOf(size) {
-      return `400 ${size}px ${titleInkFontFamily}`;
+      return `400 ${size}px ${titleFont}`;
     }
 
     function hudPanelInsets(size) {
@@ -3060,9 +6142,8 @@
       }
     }
 
-    function muteTextMetrics(bctx, label, size = hudFontSize, letterSpacing = HUD_LETTER_SPACING, useTitleInkFont = null) {
-      const titleInk = useTitleInkFont ?? letterSpacing === TITLE_LETTER_SPACING;
-      bctx.font = titleInk ? titleInkFontOf(size) : fontOf(size);
+    function muteTextMetrics(bctx, label, size = hudFontSize, letterSpacing = HUD_LETTER_SPACING) {
+      bctx.font = fontOf(size);
       bctx.letterSpacing = letterSpacing;
       const metrics = bctx.measureText(label);
       const ascent = Math.max(metrics.actualBoundingBoxAscent || 0, size * 0.78);
@@ -3408,9 +6489,9 @@
     }
 
     const bgGlitchColors = {
-      white: "rgba(160, 200, 178, 0.08)",
-      red: "rgba(80, 120, 100, 0.028)",
-      cyan: "rgba(70, 120, 105, 0.024)"
+      white: "rgba(255, 38, 28, 0.24)",
+      red: "rgba(190, 0, 0, 0.16)",
+      cyan: "rgba(0, 0, 0, 0.38)"
     };
     const bgCanvas = document.getElementById("bg-tv");
     const bgCtx = bgCanvas.getContext("2d");
@@ -3425,7 +6506,7 @@
       const w = bgCanvas.width;
       const h = bgCanvas.height;
       if (!w || !h) return "";
-      return `${w}x${h}:v3`;
+      return `${w}x${h}:${CAERNARVON_HELL_MODE ? "hellrect2" : "v3"}`;
     }
 
     function ensureBgLayerCache() {
@@ -3469,7 +6550,87 @@
       invalidateBgLayerCache();
     }
 
+    function caernarvonHellRedFill(seed) {
+      if (seed & 7) {
+        const reds = ["#120000", "#240000", "#3a0000", "#520000", "#740000", "#9c0000", "#c81810", "#ff2a20"];
+        return reds[(seed >> 3) % reds.length];
+      }
+      return "#000000";
+    }
+
+    function paintCaernarvonHellRectScene(bctx, w, h, phase) {
+      const dpr = Math.max(1, w / Math.max(1, window.innerWidth));
+      const line = Math.max(1, Math.round(2 * dpr));
+
+      bctx.fillStyle = "#000000";
+      bctx.fillRect(0, 0, w, h);
+
+      const tiles = 118 + (phase % 52);
+      for (let i = 0; i < tiles; i++) {
+        const seed = (phase * 733 + i * 6151) >>> 0;
+        const rw = (6 + (seed % 140) + ((seed >> 4) % 80)) * dpr;
+        const rh = (4 + ((seed >> 8) % 96) + ((seed >> 12) % 60)) * dpr;
+        const rx = ((seed % 997) / 997) * Math.max(1, w - rw);
+        const ry = ((seed >> 10) % 983) / 983 * Math.max(1, h - rh);
+        const jx = ((seed >> 16) % 31) - 15;
+        const jy = ((seed >> 21) % 31) - 15;
+        bctx.fillStyle = caernarvonHellRedFill(seed);
+        bctx.fillRect((rx + jx) | 0, (ry + jy) | 0, rw | 0, rh | 0);
+      }
+
+      const tears = 9 + (phase % 11);
+      for (let i = 0; i < tears; i++) {
+        const seed = (phase * 401 + i * 8761) >>> 0;
+        const ty = ((seed % 1000) / 1000) * h;
+        const th = (2 + (seed % 37)) * line;
+        const shift = (((seed >> 9) % 61) - 30) | 0;
+        bctx.fillStyle = seed & 4 ? "#ff2418" : "#000000";
+        bctx.fillRect(shift, ty | 0, w, th | 0);
+        if (seed & 16) {
+          bctx.fillStyle = seed & 32 ? "#8a0000" : "#000000";
+          const pw = (12 + (seed % 90)) * dpr;
+          bctx.fillRect((shift + ((seed >> 14) % 200)) | 0, ty | 0, pw | 0, th | 0);
+        }
+      }
+
+      const columns = 6 + (phase % 8);
+      for (let i = 0; i < columns; i++) {
+        const seed = (phase * 193 + i * 3907) >>> 0;
+        const x = ((seed % 1000) / 1000) * w;
+        const cw = (1 + (seed % 6)) * line;
+        bctx.fillStyle = seed & 2 ? "#cc1008" : "#000000";
+        bctx.fillRect(x | 0, 0, cw | 0, h);
+      }
+
+      const step = 3 + (phase % 9);
+      for (let y = (phase * 7) % step; y < h; y += step) {
+        const seed = (y + phase * 13) >>> 0;
+        if (seed % 5 < 2) {
+          bctx.fillStyle = seed % 7 ? "#5a0000" : "#000000";
+          bctx.fillRect((((seed >> 4) % 43) - 21) | 0, y | 0, w, line);
+        }
+      }
+
+      const slabs = 14 + (phase % 10);
+      for (let i = 0; i < slabs; i++) {
+        const seed = (phase * 907 + i * 12011) >>> 0;
+        const sx = ((seed % 950) / 950) * w;
+        const sy = ((seed >> 11) % 940) / 940 * h;
+        const sw = (20 + (seed % 200)) * dpr;
+        const sh = (5 + ((seed >> 7) % 55)) * dpr;
+        bctx.fillStyle = seed & 1 ? "#ff3028" : "#000000";
+        bctx.globalAlpha = seed & 8 ? 0.55 : 0.92;
+        bctx.fillRect(sx | 0, sy | 0, sw | 0, sh | 0);
+        bctx.globalAlpha = 1;
+      }
+    }
+
     function paintBgScene(bctx, w, h) {
+      if (CAERNARVON_HELL_MODE) {
+        paintCaernarvonHellRectScene(bctx, w, h, 0);
+        return;
+      }
+
       const cx = w * 0.5;
       const cy = h * 0.46;
       const g = bctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.72);
@@ -3578,10 +6739,30 @@
     }
 
     function tickBgVisual() {
-      ensureBgLayerCache();
       const w = bgCanvas.width;
       const h = bgCanvas.height;
       const onBurst = screenGlitchIntensity > 0;
+
+      if (CAERNARVON_HELL_MODE) {
+        ensureBgLayerCache();
+        visualGlitchIdlePhase = (visualGlitchIdlePhase + 1) % 8192;
+        bgCtx.globalAlpha = 1;
+        bgCtx.imageSmoothingEnabled = false;
+        paintCaernarvonHellRectScene(bgCtx, w, h, visualGlitchIdlePhase);
+        if (onBurst) {
+          renderGlitch(bgCtx, bgCachedLayers, w, h, false);
+        } else {
+          const split = 1 + (visualGlitchIdlePhase % 11);
+          bgCtx.globalAlpha = 0.34;
+          bgCtx.drawImage(bgCachedLayers.red, split, 0, w, h);
+          bgCtx.globalAlpha = 0.42;
+          bgCtx.drawImage(bgCachedLayers.red, -split * 2, 0, w, h);
+          bgCtx.globalAlpha = 1;
+        }
+        return;
+      }
+
+      ensureBgLayerCache();
       bgCtx.globalAlpha = onBurst ? 0.28 : 0.14;
       if (visualGlitchIdle()) {
         renderBgIdleComposite(bgCtx, bgCachedLayers, w, h);
@@ -3684,9 +6865,7 @@
       const specks = 10 + (phase % 7);
       for (let i = 0; i < specks; i++) {
         const bright = ((phase + i * 17) % 10) > 3;
-        outCtx.fillStyle = bright
-          ? `rgba(255, 255, 255, ${0.35 + Math.random() * 0.45})`
-          : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * 0.35})`;
+        outCtx.fillStyle = uiGlitchSpeckFill(bright, true);
         outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + (i % 4) * 3, 1);
       }
 
@@ -3736,14 +6915,12 @@
       const specks = soft ? 10 : 36;
       for (let i = 0; i < specks; i++) {
         const bright = Math.random() > 0.4;
-        outCtx.fillStyle = bright
-          ? `rgba(255, 255, 255, ${0.35 + Math.random() * 0.5})`
-          : `rgba(${160 + Math.random() * 80}, ${40 + Math.random() * 40}, 255, ${0.4 + Math.random() * 0.4})`;
+        outCtx.fillStyle = uiGlitchSpeckFill(bright, soft);
         outCtx.fillRect(Math.random() * w, (Math.random() * h) | 0, 2 + Math.random() * (soft ? 10 : 18), 1);
       }
 
       if (tracking && !soft) {
-        outCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        outCtx.fillStyle = uiGlitchTrackingFill();
         outCtx.fillRect(0, tearAt, w, Math.max(2, tearSize * 0.18));
       }
 
@@ -3762,7 +6939,7 @@
     function applyVcrTextSoftness(bctx) {
       bctx.shadowBlur = VCR_TEXT_SHADOW_BLUR;
       const fs = bctx.fillStyle;
-      bctx.shadowColor = typeof fs === "string" ? fs : "rgba(205, 255, 228, 0.9)";
+      bctx.shadowColor = typeof fs === "string" ? fs : uiVcrTextShadowFallback;
       bctx.shadowOffsetX = 0;
       bctx.shadowOffsetY = 0;
     }
@@ -3790,7 +6967,6 @@
 
     /** Artist block + song block; word-wrap at the same bitmap font size as full width. */
     function useWrappedTitleLayout() {
-      if (CAERNARVON_FULL_BLEED_TITLE) return true;
       if (isMobileTitleLayout()) return true;
       const cssW = titleLayoutCssWidth();
       if (cssW < LAYOUT_CSS_W) return true;
@@ -3802,9 +6978,6 @@
     }
 
     function titleLayoutCssWidth() {
-      if (CAERNARVON_FULL_BLEED_TITLE) {
-        return Math.max(280, Math.round(window.innerWidth));
-      }
       if (isMobileTitleLayout()) {
         return Math.max(280, Math.round(window.innerWidth - TITLE_MOBILE_H_PAD * 2));
       }
@@ -3835,15 +7008,6 @@
     }
 
     function mobileTitleBlockMetrics(bctx, artist, song, canvasWidthDev, track = null) {
-      if (CAERNARVON_FULL_BLEED_TITLE) {
-        return caernarvonFullBleedBlockMetrics(
-          bctx,
-          artist,
-          song,
-          canvasWidthDev,
-          canvas?.height || canvasWidthDev
-        );
-      }
       const inset = hudPanelInsets(fontSize);
       const lineMetrics = muteTextMetrics(bctx, "Hg", fontSize, TITLE_LETTER_SPACING);
       const lineH = lineMetrics.height;
@@ -3861,7 +7025,10 @@
       }
       const blockW = inset.x * 2 + contentW;
       const wrappedLineCount = Math.max(0, artistLines.length + songLines.length - 2);
+      const discoverHeadroom =
+        artistLines.length > 0 ? lineH + inset.y : 0;
       const anchorBlockH =
+        discoverHeadroom +
         inset.y * 2 +
         artistLines.length * lineH +
         (artistLines.length > 0 && songLines.length > 0 ? blockGap : 0) +
@@ -3878,6 +7045,7 @@
         blockW,
         blockH,
         anchorBlockH,
+        discoverHeadroom,
         platformH,
         inset,
         lineMetrics,
@@ -3890,13 +7058,25 @@
       return (canvasWidthDev - w) / 2;
     }
 
-    function lineBaselineY(blockTopDev, inset, lineMetrics, lineIndex, lineH, lineGap) {
-      return blockTopDev + inset.y + lineMetrics.ascent + lineIndex * (lineH + lineGap);
+    function lineBaselineY(blockTopDev, inset, lineMetrics, lineIndex, lineH, lineGap, discoverHeadroom = 0) {
+      return (
+        blockTopDev +
+        discoverHeadroom +
+        inset.y +
+        lineMetrics.ascent +
+        lineIndex * (lineH + lineGap)
+      );
+    }
+
+    function mobileArtistStartYDev(blockTop, mobile) {
+      return (
+        blockTop + (mobile.discoverHeadroom || 0) + mobile.inset.y + mobile.lineMetrics.ascent
+      );
     }
 
     function drawWrappedTitleLines(bctx, lines, canvasWidthDev, startY, fillStyle) {
       bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = titleInkFontOf(fontSize);
+      bctx.font = fontOf(fontSize);
       bctx.fillStyle = fillStyle;
       bctx.textAlign = "left";
       bctx.textBaseline = "alphabetic";
@@ -3915,7 +7095,7 @@
     function titleLineMetrics(bctx, line, size = fontSize) {
       if (!line) return null;
       bctx.letterSpacing = TITLE_LETTER_SPACING;
-      bctx.font = titleInkFontOf(size);
+      bctx.font = fontOf(size);
       const metrics = muteTextMetrics(bctx, line, size, TITLE_LETTER_SPACING);
       const inset = hudPanelInsets(size);
       const blockW = inset.x * 2 + metrics.width;
@@ -3929,7 +7109,7 @@
 
     function titleBlockHeight(probe, size, cssW = LAYOUT_CSS_W) {
       probe.letterSpacing = TITLE_LETTER_SPACING;
-      probe.font = titleInkFontOf(size);
+      probe.font = fontOf(size);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       let tallest = 0;
       for (const mix of broadcastMixes) {
@@ -3950,14 +7130,11 @@
     }
 
     function titleLayoutCssHeight(probe, cssW) {
-      if (CAERNARVON_FULL_BLEED_TITLE) {
-        return caernarvonTitleAreaCssHeight();
-      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const track = currentNowPlayingTrack();
       if (useWrappedTitleLayout() && artistText && songText) {
         const { blockH } = mobileTitleBlockMetrics(probe, artistText, songText, cssW * dpr, track);
-        return Math.max(72, Math.ceil(blockH / dpr) + 12);
+        return Math.max(72, Math.ceil(blockH / dpr) + 16);
       }
       if (artistText && songText && !useWrappedTitleLayout()) {
         const line = titleLineText(artistText, songText);
@@ -3970,7 +7147,7 @@
 
     function widestTitleLine(probe, size) {
       probe.letterSpacing = TITLE_LETTER_SPACING;
-      probe.font = titleInkFontOf(size);
+      probe.font = fontOf(size);
       const inset = hudPanelInsets(size);
       let widest = 0;
       for (const mix of broadcastMixes) {
@@ -3984,9 +7161,10 @@
     }
 
     const LAYOUT_CSS_W = 1100;
-    const LAYOUT_TITLE_H = 260;
+    const LAYOUT_TITLE_H = CAERNARVON_HELL_MODE ? 320 : 260;
     const FIXED_HUD_FONT_PX = 40;
-    const FIXED_FONT_PX = FIXED_HUD_FONT_PX;
+    const FIXED_TITLE_FONT_PX = CAERNARVON_HELL_MODE ? 75 : FIXED_HUD_FONT_PX;
+    const FIXED_FONT_PX = FIXED_TITLE_FONT_PX;
 
     function lockTitleCanvasToLayout(cssW, cssH, dpr) {
       const bitmapW = Math.round(cssW * dpr);
@@ -4014,16 +7192,6 @@
       const titleEl = document.getElementById("title-wrap");
       if (!titleEl) return;
       const titleH = canvas?.clientHeight || LAYOUT_TITLE_H;
-
-      if (CAERNARVON_FULL_BLEED_TITLE) {
-        titleEl.style.top = "0";
-        titleEl.style.left = "0";
-        titleEl.style.right = "0";
-        titleEl.style.transform = "none";
-        titleEl.style.width = "100%";
-        titleEl.style.maxWidth = "none";
-        return;
-      }
 
       if (isMobileTitleLayout()) {
         const dateEl = document.querySelector(".vcr-date");
@@ -4055,7 +7223,7 @@
     }
 
     function mobileSongStartYDev(blockTop, mobile) {
-      const artistStartY = blockTop + mobile.inset.y + mobile.lineMetrics.ascent;
+      const artistStartY = mobileArtistStartYDev(blockTop, mobile);
       const afterArtists =
         artistStartY +
         mobile.artistLines.length * mobile.lineH +
@@ -4074,9 +7242,7 @@
       const probe = layers.white.getContext("2d");
       const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
 
-      fontSize = CAERNARVON_FULL_BLEED_TITLE
-        ? computeCaernarvonTitleFontSize(probe, cssW, cssH - titleDropdownPadCss)
-        : FIXED_FONT_PX;
+      fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
 
       resizeMuteCanvas(dpr);
@@ -4099,9 +7265,7 @@
       const cssW = titleLayoutCssWidth();
       const probe = layers.white.getContext("2d");
       const cssH = titleLayoutCssHeight(probe, cssW) + titleDropdownPadCss;
-      fontSize = CAERNARVON_FULL_BLEED_TITLE
-        ? computeCaernarvonTitleFontSize(probe, cssW, cssH - titleDropdownPadCss)
-        : FIXED_FONT_PX;
+      fontSize = FIXED_FONT_PX;
       lockTitleCanvasToLayout(cssW, cssH, dpr);
       syncTitleVerticalPosition();
       if (nowPlayingTrackIndex >= 0 && nowPlayingMixIndex >= 0) {
@@ -4117,27 +7281,24 @@
           ? broadcastMixes[nowPlayingMixIndex].tracks[nowPlayingTrackIndex]
           : null;
 
-      if (CAERNARVON_FULL_BLEED_TITLE) {
-        paintCaernarvonFullBleedTitle(bctx, w, h, fillStyle, track);
-        return;
-      }
-
       if (useWrappedTitleLayout()) {
         const mobile = mobileTitleBlockMetrics(bctx, artistText, songText, w, track);
         const anchorH = mobile.anchorBlockH || mobile.blockH;
         const blockTop = midY - anchorH / 2;
-        const blockLeft = (w - mobile.blockW) / 2;
-        drawHudHighlight(bctx, blockLeft, blockTop, mobile.blockW, anchorH, titlePanel);
-
-        const artistStartY = blockTop + mobile.inset.y + mobile.lineMetrics.ascent;
+        const artistStartY = mobileArtistStartYDev(blockTop, mobile);
+        drawMobileTitleHudHighlights(bctx, mobile, blockTop, w, track);
         if (track && mobile.artistLines.length === 1) {
           const textX = centeredLineX(bctx, mobile.artistLines[0], w);
           drawTitleInkArtistsOnly(bctx, track, textX, artistStartY, fillStyle);
         } else if (mobile.artistLines.length > 0) {
           drawWrappedTitleLines(bctx, mobile.artistLines, w, artistStartY, fillStyle);
-          if (track) {
+          if (track && anyArtistDiscoverRevealed()) {
             const regions = eachArtistMobileRegion(track, bctx, mobile, blockTop, w);
-            drawArtistPlatformStacks(bctx, regions, fillStyle);
+            regions.forEach((region) => {
+              if (isArtistDiscoverRevealed(region.artistIndex)) {
+                drawArtistDiscoverInkAt(bctx, region.x, region.w, region.baselineY, fillStyle);
+              }
+            });
           }
         }
 
@@ -4159,18 +7320,11 @@
       const textY = blockTop + block.inset.y + block.metrics.ascent;
 
       if (track) {
-        drawHudHighlight(
-          bctx,
-          textX - block.inset.x,
-          blockTop,
-          block.blockW,
-          block.blockH,
-          titlePanel
-        );
+        drawTitleLineHudHighlights(bctx, track, songText, textX, textY, block, blockTop);
         drawTitleInkSegments(bctx, track, songText, textX, textY, fillStyle);
       } else {
         bctx.letterSpacing = TITLE_LETTER_SPACING;
-        bctx.font = titleInkFontOf(fontSize);
+        bctx.font = fontOf(fontSize);
         bctx.textAlign = "left";
         bctx.textBaseline = "alphabetic";
         drawLabeledLine(bctx, block.line, textX, textY, block.metrics, fontSize, fillStyle, titlePanel);
@@ -4235,7 +7389,7 @@
       for (const [name, layer] of Object.entries(timeLayers)) {
         const bctx = layer.getContext("2d");
         bctx.clearRect(0, 0, w, h);
-        drawHudTextLine(bctx, box, datetimeTimeText, hudGrayColors[name]);
+        drawHudTextLine(bctx, box, datetimeTimeText, hudTimeSludgeInk(name));
       }
     }
 
@@ -4303,7 +7457,7 @@
           box.metrics.baselineForMid(rowY),
           box.metrics,
           hudFontSize,
-          hudGrayColors[name],
+          hudTimeSludgeInk(name),
           hudPanel,
           false
         );
@@ -4365,6 +7519,10 @@
       }
       const dt = visualSchedulerLastTs ? Math.min(120, now - visualSchedulerLastTs) : 16.7;
       visualSchedulerLastTs = now;
+
+      if (syncUiPaletteCycle(now)) {
+        repaintUiPaletteSurfaces(now);
+      }
 
       visualSchedulerAcc.screen += dt;
       const screenStep =
@@ -4433,6 +7591,11 @@
       visualSchedulerLastTs = 0;
       visualMarkAllDirty();
       const bootNow = performance.now();
+      uiPalettePhase = "baseline";
+      applyUiPalette(UI_PALETTE_PRESETS.baseline);
+      if (CAERNARVON_HELL_MODE) applyUiPalette(UI_PALETTE_PRESETS.hell);
+      else scheduleNextUiPaletteBurst(bootNow);
+      uiPaletteScheduledAfterSeq = -1;
       tickScreenGlitchVisual(bootNow);
       tickBgVisual();
       visualPerfStats.repaintBg++;
@@ -4459,6 +7622,7 @@
     }
 
     function pauseVisualScheduler() {
+      clearPurpleGreenGlitchFlash();
       visualSchedulerRunning = false;
       if (visualSchedulerRafId !== null) {
         cancelAnimationFrame(visualSchedulerRafId);
@@ -4471,6 +7635,28 @@
       if (document.hidden) return;
       visualMarkAllDirty();
       startVisualScheduler();
+      scheduleNextPurpleGreenGlitchFlash();
+    }
+
+    function recoverMainUiAfterPgGlitchFlash() {
+      if (document.hidden) return;
+      visualMarkAllDirty();
+      const now = performance.now();
+      if (!visualSchedulerRunning) {
+        startVisualScheduler();
+        return;
+      }
+      tickTitleVisual(now);
+      tickDatetimeVisual();
+      tickDockBarVisual();
+      tickMuteVisual();
+      tickSludgeVisual();
+      tickScannerVisual();
+      tickBgVisual();
+      tickHudStaticRgb();
+      if (visualSchedulerRafId === null) {
+        visualSchedulerRafId = requestAnimationFrame(visualSchedulerTick);
+      }
     }
 
     window.__visualSchedulerStats = () => ({
@@ -4538,104 +7724,8 @@
       }
     });
 
-
-    function initCaernarvonBloodDrip() {
-      if (!CAERNARVON_FULL_BLEED_TITLE) return;
-      const cv = document.getElementById("caernarvon-blood");
-      if (!cv) return;
-      const ctx = cv.getContext("2d");
-      const drips = [];
-      const DRIP_COUNT = 52;
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
-
-      function spawn() {
-        return {
-          x: Math.random() * Math.max(1, width),
-          y: -(Math.random() * 120 + 8),
-          speed: 0.35 + Math.random() * 2.4,
-          w: 3 + Math.random() * 11,
-          len: 40 + Math.random() * 220,
-          wobble: (Math.random() - 0.5) * 0.35
-        };
-      }
-
-      function resizeBloodCanvas() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        cv.width = Math.round(width * dpr);
-        cv.height = Math.round(height * dpr);
-        cv.style.width = `${width}px`;
-        cv.style.height = `${height}px`;
-      }
-
-      function drawTopPool() {
-        const poolH = Math.min(height * 0.11, 110) * dpr;
-        const g = ctx.createLinearGradient(0, 0, 0, poolH);
-        g.addColorStop(0, "rgba(8, 0, 0, 0.98)");
-        g.addColorStop(0.35, "rgba(45, 0, 0, 0.82)");
-        g.addColorStop(1, "rgba(55, 0, 0, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, cv.width, poolH);
-        ctx.fillStyle = "rgba(18, 0, 0, 1)";
-        ctx.fillRect(0, 0, cv.width, 8 * dpr);
-        ctx.fillStyle = "rgba(200, 30, 30, 0.35)";
-        ctx.fillRect(0, 0, cv.width, 2 * dpr);
-      }
-
-      function drawDrip(d) {
-        const x = (d.x + Math.sin(d.y * 0.018) * d.wobble * 22) * dpr;
-        const w = d.w * dpr;
-        const top = d.y * dpr;
-        const bottom = top + d.len * dpr;
-        const bodyH = Math.max(6 * dpr, bottom - top);
-        const grad = ctx.createLinearGradient(x - w, top, x + w, bottom);
-        grad.addColorStop(0, "rgba(8, 0, 0, 0.95)");
-        grad.addColorStop(0.4, "rgba(35, 0, 0, 0.88)");
-        grad.addColorStop(0.72, "rgba(120, 10, 10, 0.75)");
-        grad.addColorStop(1, "rgba(25, 0, 0, 0.15)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(x, top + w * 0.55, w * 1.15, w * 1.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(x - w * 0.42, top + w * 0.35, w * 0.84, bodyH);
-        ctx.fillStyle = "rgba(220, 50, 50, 0.22)";
-        ctx.fillRect(x - w * 0.12, top + w * 0.5, w * 0.18, bodyH * 0.85);
-        ctx.beginPath();
-        ctx.ellipse(x, bottom, w * 0.65, w * 1.05, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(15, 0, 0, 0.55)";
-        ctx.fill();
-      }
-
-      function tick() {
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        drawTopPool();
-        for (const d of drips) {
-          drawDrip(d);
-          d.y += d.speed;
-          d.len += 0.08 + d.speed * 0.04;
-          if (d.y - d.len * 0.2 > height + 40) {
-            Object.assign(d, spawn());
-          }
-        }
-        requestAnimationFrame(tick);
-      }
-
-      for (let i = 0; i < DRIP_COUNT; i++) {
-        const d = spawn();
-        d.y = Math.random() * height;
-        drips.push(d);
-      }
-      resizeBloodCanvas();
-      window.addEventListener("resize", resizeBloodCanvas);
-      tick();
-    }
-
     async function startTitle() {
-      await document.fonts.load(`400 40px ${titleInkFontFamily}`);
-      await document.fonts.load(`400 40px ${hudFontFamily}`);
+      await document.fonts.load(`400 ${FIXED_TITLE_FONT_PX}px ${titleFont}`);
       await document.fonts.ready;
       datetimeTimeText = vcrTimeLabel();
       datetimeDateText = vcrDateLabel();
@@ -4646,10 +7736,12 @@
       visualMarkAllDirty();
       initRadioAudio();
       startVisualScheduler();
-      initCaernarvonBloodDrip();
+      if (!CAERNARVON_HELL_MODE) startPurpleGreenGlitchLoop();
+      scheduleArtistDiscoverLoadHint();
     }
 
     startTitle();
   </script>
+  <canvas id="pg-glitch-flash" aria-hidden="true"></canvas>
 </body>
 </html>
