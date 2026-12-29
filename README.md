@@ -19,3 +19,12 @@ ln -sf /Users/avery/Desktop/sSLudGe/ssludge-radio/tools/ssludge-checkpoint ~/.lo
 ```
 
 Override repo path with `SSLUDGE_ROOT`. Set `SSLUDGE_CHECKPOINT_VERIFY_PAGES=0` to skip the HTTP check.
+
+## Analytics (GA4)
+
+Measurement ID `G-4ENPWRG369` loads from `index.html`. While the page is open, a `site_open_duration` event fires about every 60 seconds with cumulative `elapsed_seconds` (wall-clock since load, including background tabs). A final event is sent on tab close or navigation away.
+
+In Google Analytics 4:
+
+1. **Reports → Engagement → Events** — open `site_open_duration`.
+2. **Admin → Data display → Custom definitions → Create custom metric** — scope Event, parameter `elapsed_seconds`, so you can chart session length in explorations.

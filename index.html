@@ -429,6 +429,99 @@
       image-rendering: crisp-edges;
     }
   </style>
+  <!-- Google tag (gtag.js) — GA4 property G-4ENPWRG369 (ssludge.com). In GA4: Reports → Engagement → Events → site_open_duration; Admin → Custom definitions → register elapsed_seconds as a custom metric on that event. -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4ENPWRG369"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-4ENPWRG369");
+  </script>
+  <script>
+    (function () {
+      var GA_ID = "G-4ENPWRG369";
+      var TICK_MS = 60000;
+      var sessionStart = Date.now();
+      var tickTimer = null;
+      var finalSent = false;
+
+      function elapsedSeconds() {
+        return Math.floor((Date.now() - sessionStart) / 1000);
+      }
+
+      function emitSiteOpenDuration(isFinal) {
+        var elapsed = elapsedSeconds();
+        var params = { elapsed_seconds: elapsed };
+        if (isFinal) {
+          params.transport_type = "beacon";
+        }
+        gtag("event", "site_open_duration", params);
+        if (isFinal) {
+          beaconCollect(elapsed);
+        }
+      }
+
+      function beaconCollect(elapsed) {
+        if (!navigator.sendBeacon) return;
+        var cid;
+        try {
+          var m = document.cookie.match(/_ga=GA\d\.\d\.([^;]+)/);
+          cid = m && m[1];
+        } catch (e) {
+          return;
+        }
+        if (!cid) return;
+        var qs = new URLSearchParams({
+          v: "2",
+          tid: GA_ID,
+          cid: cid,
+          en: "site_open_duration",
+          "ep.elapsed_seconds": String(elapsed),
+          _s: "1",
+          seg: "1",
+        });
+        navigator.sendBeacon(
+          "https://www.google-analytics.com/g/collect?" + qs.toString()
+        );
+      }
+
+      function stopTick() {
+        if (tickTimer !== null) {
+          clearInterval(tickTimer);
+          tickTimer = null;
+        }
+      }
+
+      function startTick() {
+        if (tickTimer !== null) return;
+        tickTimer = setInterval(function () {
+          emitSiteOpenDuration(false);
+        }, TICK_MS);
+      }
+
+      function sendFinal() {
+        if (finalSent) return;
+        finalSent = true;
+        stopTick();
+        emitSiteOpenDuration(true);
+      }
+
+      startTick();
+
+      window.addEventListener("pagehide", function (ev) {
+        if (ev.persisted) {
+          stopTick();
+          return;
+        }
+        sendFinal();
+      });
+
+      window.addEventListener("pageshow", function (ev) {
+        if (!ev.persisted) return;
+        startTick();
+      });
+    })();
+  </script>
 </head>
 <body>
   <canvas id="bg-tv" aria-hidden="true"></canvas>
